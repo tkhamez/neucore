@@ -330,7 +330,7 @@ class EsiToolsTest extends TestCase
 
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage(
-            "Maximum permissible ESI rate limit reached for group 'char-detail'. Retry after "
+            "Maximum permissible ESI rate limit reached for group 'char-detail'. Retry after ",
         );
 
         $this->tools->esiRequest(12345, '/characters/12345/roles');

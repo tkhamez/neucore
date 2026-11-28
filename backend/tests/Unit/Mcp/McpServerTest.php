@@ -146,13 +146,13 @@ class McpServerTest extends TestCase
         $registry = $this->getRegistry();
 
         $toolNames = array_map(
-            static fn (Tool $tool): string => $tool->name,
+            static fn(Tool $tool): string => $tool->name,
             $registry->getTools()->references,
         );
         sort($toolNames);
 
         $resourceUris = array_map(
-            static fn (ResourceDefinition $resource): string => $resource->uri,
+            static fn(ResourceDefinition $resource): string => $resource->uri,
             $registry->getResources()->references,
         );
         sort($resourceUris);

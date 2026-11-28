@@ -108,7 +108,7 @@ class EsiTools
         };
         if ($message !== null) {
             throw new ToolCallException(
-                "$message Retry after " . max(1, $limit['retryAt'] - time() . " seconds.")
+                "$message Retry after " . max(1, $limit['retryAt'] - time() . " seconds."),
             );
         }
 
