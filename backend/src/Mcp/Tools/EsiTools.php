@@ -136,6 +136,10 @@ class EsiTools
 
         if ($statusCode >= 400) {
             $errorMessage = "ESI error ($statusCode): $responseBody";
+            $retryAfter = $response->getHeader(EsiClient::HEADER_RETRY_AFTER)[0] ?? '';
+            if ($retryAfter !== '') {
+                $errorMessage .= " Retry After $retryAfter seconds.";
+            }
             throw new ToolCallException($errorMessage);
         }
 
@@ -144,6 +148,15 @@ class EsiTools
             throw new ToolCallException('Failed to decode body.');
         }
 
-        return $decoded;
+        // Add value from X-Pages header to the result.
+        // Note: The new cursor based pagination already includes the
+        // before and after tokens in the body.
+        $content = $decoded;
+        $page = $response->getHeader(EsiClient::HEADER_PAGES)[0] ?? '';
+        if ($page !== '') {
+            $content = array_merge($content, ['x-pages' => $page]);
+        }
+
+        return $content;
     }
 }

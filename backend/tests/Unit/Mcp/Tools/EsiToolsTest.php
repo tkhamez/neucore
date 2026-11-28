@@ -90,6 +90,7 @@ class EsiToolsTest extends TestCase
         $result = $this->tools->esiRequest(12345, '/universe/stations/1');
 
         self::assertSame(['result' => 'data'], $result);
+        self::assertArrayNotHasKey('x-pages', $result);
     }
 
     #[Test]
@@ -150,6 +151,35 @@ class EsiToolsTest extends TestCase
         $result = $this->tools->esiRequest(12345, '/universe/stations/1', 'GET', null, '2025-06-15');
 
         self::assertSame([], $result);
+    }
+
+    #[Test]
+    public function testEsiRequest_success_withPagePagination(): void
+    {
+        $character = $this->createCharacterWithToken(valid: true);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getContents')->willReturn(json_encode(['result' => 'data']));
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')
+            ->willReturnCallback(fn(string $headerName) => $headerName === EsiClient::HEADER_PAGES ? ['5'] : []);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->esiClient
+            ->expects(self::once())
+            ->method('request')
+            ->willReturn($response);
+
+        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
+
+        self::assertSame([
+            'result' => 'data',
+            'x-pages' => '5',
+        ], $result);
     }
 
     #[Test]
@@ -412,6 +442,33 @@ class EsiToolsTest extends TestCase
         self::expectExceptionMessage('ESI error (404): Not found');
 
         $this->tools->esiRequest(12345, '/universe/stations/99999');
+    }
+
+    #[Test]
+    public function testEsiRequest_error_withRetryAfter(): void
+    {
+        $character = $this->createCharacterWithToken(valid: true);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getContents')->willReturn('Too many requests');
+        $response->method('getStatusCode')->willReturn(429);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')
+            ->willReturnCallback(fn(string $headerName) => $headerName === EsiClient::HEADER_RETRY_AFTER ? ['60'] : []);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->esiClient
+            ->expects(self::once())
+            ->method('request')
+            ->willReturn($response);
+
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('ESI error (429): Too many requests Retry After 60 seconds.');
+
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
