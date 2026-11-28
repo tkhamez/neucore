@@ -9,21 +9,19 @@ use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\ResponseBuilder;
 use Neucore\Service\AppAuth;
 
 class TrackingTools
 {
     public function __construct(
         private readonly RepositoryFactory $repositoryFactory,
-        private readonly ResponseBuilder $responseBuilder,
         private readonly AppAuth $appAuth,
     ) {}
 
     /**
      * @param int $corporationId The corporation ID
      * @param array<string, mixed> $filter Filter criteria for corporation member tracking
-     * @return array<string, mixed>
+     * @return array<string, mixed>[]
      */
     #[McpTool(
         name: 'get_member_tracking',
@@ -89,8 +87,6 @@ class TrackingTools
 
         $members = $repository->findMatching($corporationId);
 
-        return $this->responseBuilder->success(
-            array_map(fn(CorporationMember $member) => $member->jsonSerialize(), $members),
-        );
+        return array_map(fn(CorporationMember $member) => $member->jsonSerialize(), $members);
     }
 }

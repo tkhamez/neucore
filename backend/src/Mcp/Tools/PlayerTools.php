@@ -11,7 +11,6 @@ use Neucore\Entity\Character;
 use Neucore\Entity\Group;
 use Neucore\Entity\Player;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\ResponseBuilder;
 use Neucore\Service\AppAuth;
 use Neucore\Service\PluginService;
 
@@ -19,7 +18,6 @@ class PlayerTools
 {
     public function __construct(
         private readonly RepositoryFactory $repositoryFactory,
-        private readonly ResponseBuilder $responseBuilder,
         private readonly PluginService $pluginService,
         private readonly AppAuth $appAuth,
     ) {}
@@ -44,12 +42,12 @@ class PlayerTools
             throw new ToolCallException('Forbidden');
         }
 
-        return $this->responseBuilder->success($player->jsonSerialize(withoutInternalInfo: true));
+        return $player->jsonSerialize(withoutInternalInfo: true);
     }
 
     /**
      * @param string $name The player name to search for (minimum 3 characters)
-     * @return array<string, mixed>
+     * @return array<string, mixed>[]
      */
     #[McpTool(
         name: 'find_players',
@@ -71,14 +69,12 @@ class PlayerTools
         $players = $qb->getQuery()->getResult();
         $players = $this->appAuth->filterAllowedPlayers($players);
 
-        return $this->responseBuilder->success(
-            array_map(fn(Player $player) => $player->jsonSerialize(true), $players),
-        );
+        return array_map(fn(Player $player) => $player->jsonSerialize(true), $players);
     }
 
     /**
      * @param string $name The character name to search for (minimum 3 characters)
-     * @return array<string, mixed>
+     * @return array<string, mixed>[]
      */
     #[McpTool(
         name: 'find_characters',
@@ -99,10 +95,10 @@ class PlayerTools
         $characters = $qb->getQuery()->getResult();
         $characters = $this->appAuth->filterAllowedCharacters($characters);
 
-        return $this->responseBuilder->success(array_map(
+        return array_map(
             fn(Character $character) => $character->jsonSerialize(true, withPlayerId: true),
             $characters,
-        ));
+        );
     }
 
     /**
@@ -126,9 +122,7 @@ class PlayerTools
             throw new ToolCallException('Forbidden');
         }
 
-        return $this->responseBuilder->success(
-            $character->jsonSerialize(true, withPlayerId: true),
-        );
+        return $character->jsonSerialize(true, withPlayerId: true);
     }
 
     /**
@@ -146,7 +140,7 @@ class PlayerTools
             throw new ToolCallException('Corporation not found');
         }
 
-        return $this->responseBuilder->success($corporation->jsonSerialize());
+        return $corporation->jsonSerialize();
     }
 
     /**
@@ -164,12 +158,12 @@ class PlayerTools
             throw new ToolCallException('Alliance not found');
         }
 
-        return $this->responseBuilder->success($alliance->jsonSerialize());
+        return $alliance->jsonSerialize();
     }
 
     /**
      * @param int $playerId The Neucore player ID
-     * @return array<string, mixed>
+     * @return array<string, mixed>[]
      */
     #[McpTool(
         name: 'get_groups',
@@ -202,14 +196,12 @@ class PlayerTools
             fn(Group $group) => in_array($group->getId(), $appGroupIds, true),
         ));
 
-        return $this->responseBuilder->success(
-            array_map(fn(Group $group) => $group->jsonSerialize(true), $groups),
-        );
+        return array_map(fn(Group $group) => $group->jsonSerialize(true), $groups);
     }
 
     /**
      * @param int $groupId The group ID
-     * @return array<string, mixed>
+     * @return array<string, mixed>[]
      */
     #[McpTool(
         name: 'get_group_members',
@@ -225,12 +217,34 @@ class PlayerTools
         $players = $group->getPlayers();
         $players = $this->appAuth->filterAllowedPlayers($players);
 
-        return $this->responseBuilder->success(
-            array_map(fn(Player $player) => [
-                'id' => $player->getId(),
-                'name' => $player->getName(),
-            ], $players),
-        );
+        return array_map(fn(Player $player) => [
+            'id' => $player->getId(),
+            'name' => $player->getName(),
+        ], $players);
+    }
+
+    /**
+     * @param int $playerId The Neucore player ID
+     * @return array<string, mixed>[]
+     */
+    #[McpTool(
+        name: 'get_service_accounts',
+        description: 'Get all service accounts from active Neucore plugins for a player.',
+    )]
+    public function getServiceAccounts(int $playerId): array
+    {
+        $player = $this->repositoryFactory->getPlayerRepository()->find($playerId);
+        if ($player === null) {
+            throw new ToolCallException('Player not found');
+        }
+
+        if (!$this->appAuth->isPlayerAllowed($playerId)) {
+            throw new ToolCallException('Forbidden');
+        }
+
+        $accounts = $this->pluginService->getActiveServiceAccounts($player, true);
+
+        return array_map(fn(ServiceAccount $account) => $account->jsonSerialize(), $accounts);
     }
 
     /**
@@ -250,31 +264,5 @@ class PlayerTools
         }
 
         return false;
-    }
-
-    /**
-     * @param int $playerId The Neucore player ID
-     * @return array<string, mixed>
-     */
-    #[McpTool(
-        name: 'get_service_accounts',
-        description: 'Get all service accounts from active Neucore plugins for a player.',
-    )]
-    public function getServiceAccounts(int $playerId): array
-    {
-        $player = $this->repositoryFactory->getPlayerRepository()->find($playerId);
-        if ($player === null) {
-            throw new ToolCallException('Player not found');
-        }
-
-        if (!$this->appAuth->isPlayerAllowed($playerId)) {
-            throw new ToolCallException('Forbidden');
-        }
-
-        $accounts = $this->pluginService->getActiveServiceAccounts($player, true);
-
-        return $this->responseBuilder->success(
-            array_map(fn(ServiceAccount $account) => $account->jsonSerialize(), $accounts),
-        );
     }
 }

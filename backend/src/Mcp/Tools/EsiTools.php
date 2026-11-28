@@ -9,7 +9,6 @@ use Mcp\Exception\ToolCallException;
 use Neucore\Entity\EveLogin;
 use Neucore\Exception\RuntimeException;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\ResponseBuilder;
 use Neucore\Plugin\Core\EsiClientInterface;
 use Neucore\Service\AppAuth;
 use Neucore\Service\EsiClient;
@@ -23,7 +22,6 @@ class EsiTools
     public function __construct(
         private readonly RepositoryFactory $repositoryFactory,
         private readonly EsiClient $esiClient,
-        private readonly ResponseBuilder $responseBuilder,
         private readonly AppAuth $appAuth,
         private readonly EsiHeaderStorage $storage,
     ) {}
@@ -107,7 +105,7 @@ class EsiTools
         };
         if ($message !== null) {
             throw new ToolCallException(
-                "$message Retry after " . max(1, $limit['retryAt'] - time())
+                "$message Retry after " . max(1, $limit['retryAt'] - time() . " seconds.")
             );
         }
 
@@ -136,33 +134,9 @@ class EsiTools
         $statusCode = $response->getStatusCode();
         $responseBody = $response->getBody()->getContents();
 
-        $headers = [];
-        foreach ([
-            # old error limit
-            EsiClient::HEADER_ERROR_LIMIT_REMAIN,
-            EsiClient::HEADER_ERROR_LIMIT_RESET,
-            # new rate limit
-            EsiClient::HEADER_RATE_LIMIT_GROUP,
-            EsiClient::HEADER_RATE_LIMIT_LIMIT,
-            EsiClient::HEADER_RATE_LIMIT_REMAINING,
-            EsiClient::HEADER_RATE_LIMIT_USED,
-            EsiClient::HEADER_RETRY_AFTER,
-            # other
-            EsiClient::HEADER_PAGES,
-            EsiClient::HEADER_COMPATIBILITY_DATE,
-            EsiClient::HEADER_WARNING,
-            # cursor-based pagination (token-based)
-            EsiClient::HEADER_BEFORE,
-            EsiClient::HEADER_AFTER,
-        ] as $headerName) {
-            $headerValue = $response->getHeader($headerName)[0] ?? '';
-            if ($headerValue !== '') {
-                $headers[$headerName] = $headerValue;
-            }
-        }
-
         if ($statusCode >= 400) {
-            throw new ToolCallException("ESI error ($statusCode): $responseBody");
+            $errorMessage = "ESI error ($statusCode): $responseBody";
+            throw new ToolCallException($errorMessage);
         }
 
         $decoded = json_decode($responseBody, true);
@@ -170,6 +144,6 @@ class EsiTools
             throw new ToolCallException('Failed to decode body.');
         }
 
-        return $this->responseBuilder->success($decoded, $headers);
+        return $decoded;
     }
 }

@@ -15,7 +15,6 @@ use Neucore\Entity\Corporation;
 use Neucore\Entity\Group;
 use Neucore\Entity\Player;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\ResponseBuilder;
 use Neucore\Mcp\Tools\PlayerTools;
 use Neucore\Repository\AllianceRepository;
 use Neucore\Repository\CharacterRepository;
@@ -34,8 +33,6 @@ class PlayerToolsTest extends TestCase
 
     private RepositoryFactory&MockObject $repositoryFactory;
 
-    private ResponseBuilder&MockObject $responseBuilder;
-
     private PluginService&MockObject $pluginService;
 
     private App&MockObject $app;
@@ -43,7 +40,6 @@ class PlayerToolsTest extends TestCase
     protected function setUp(): void
     {
         $this->repositoryFactory = $this->createMock(RepositoryFactory::class);
-        $this->responseBuilder = $this->createMock(ResponseBuilder::class);
         $this->pluginService = $this->createMock(PluginService::class);
         $this->app = $this->createMock(App::class);
         $appAuth = $this->createMock(AppAuth::class);
@@ -75,30 +71,9 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with([
-                'id' => 1,
-                'name' => 'Test Player',
-                'status' => 'active',
-                'roles' => [],
-                'characters' => [],
-                'groups' => [],
-                'managerGroups' => [],
-                'managerApps' => [],
-            ])
-            ->willReturn([
-                'success' => true,
-                'statusCode' => 200,
-                'body' => ['id' => 1, 'name' => 'Test Player'],
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getPlayer(1);
 
-        self::assertTrue($result['success']);
-        self::assertSame('Test Player', $result['body']['name']);
+        self::assertSame('Test Player', $result['name']);
     }
 
     #[Test]
@@ -137,21 +112,11 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->findPlayers('Test');
 
-        self::assertTrue($result['success']);
-        self::assertCount(2, $result['body']);
-        self::assertSame('Test Player', $result['body'][0]['name']);
-        self::assertSame('Another Player', $result['body'][1]['name']);
+        self::assertCount(2, $result);
+        self::assertSame('Test Player', $result[0]['name']);
+        self::assertSame('Another Player', $result[1]['name']);
     }
 
     #[Test]
@@ -172,19 +137,9 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->findPlayers('Nonexistent');
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -235,35 +190,8 @@ class PlayerToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with([
-                [
-                    'id' => 12345,
-                    'name' => 'Test Character',
-                    'corporation' => ['id' => 101, 'name' => 'Test Corp'],
-                    'playerId' => 1,
-                    'main' => true,
-                ],
-                [
-                    'id' => 67890,
-                    'name' => 'Another Character',
-                    'corporation' => null,
-                    'playerId' => 2,
-                    'main' => false,
-                ],
-            ])
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->findCharacters('Test');
 
-        self::assertTrue($result['success']);
         self::assertSame([
             [
                 'id' => 12345,
@@ -279,7 +207,7 @@ class PlayerToolsTest extends TestCase
                 'playerId' => 2,
                 'main' => false,
             ],
-        ], $result['body']);
+        ], $result);
     }
 
     #[Test]
@@ -300,19 +228,9 @@ class PlayerToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->findCharacters('Nonexistent');
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -341,25 +259,9 @@ class PlayerToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($this->createCharacterRepository($character));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with([
-                'id' => 12345,
-                'name' => 'Test Character',
-                'corporation' => null,
-            ])
-            ->willReturn([
-                'success' => true,
-                'statusCode' => 200,
-                'body' => ['id' => 12345, 'name' => 'Test Character'],
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getCharacter(12345);
 
-        self::assertTrue($result['success']);
-        self::assertSame('Test Character', $result['body']['name']);
+        self::assertSame('Test Character', $result['name']);
     }
 
     #[Test]
@@ -390,26 +292,9 @@ class PlayerToolsTest extends TestCase
             ->method('getCorporationRepository')
             ->willReturn($this->createCorporationRepository($corporation));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with([
-                'id' => 101,
-                'name' => 'Test Corporation',
-                'ticker' => 'TEST',
-                'alliance' => null,
-            ])
-            ->willReturn([
-                'success' => true,
-                'statusCode' => 200,
-                'body' => ['id' => 101, 'name' => 'Test Corporation'],
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getCorporation(101);
 
-        self::assertTrue($result['success']);
-        self::assertSame('Test Corporation', $result['body']['name']);
+        self::assertSame('Test Corporation', $result['name']);
     }
 
     #[Test]
@@ -439,25 +324,9 @@ class PlayerToolsTest extends TestCase
             ->method('getAllianceRepository')
             ->willReturn($this->createAllianceRepository($alliance));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with([
-                'id' => 201,
-                'name' => 'Test Alliance',
-                'ticker' => 'TA',
-            ])
-            ->willReturn([
-                'success' => true,
-                'statusCode' => 200,
-                'body' => ['id' => 201, 'name' => 'Test Alliance'],
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getAlliance(201);
 
-        self::assertTrue($result['success']);
-        self::assertSame('Test Alliance', $result['body']['name']);
+        self::assertSame('Test Alliance', $result['name']);
     }
 
     #[Test]
@@ -490,21 +359,11 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getGroups(1);
 
-        self::assertTrue($result['success']);
-        self::assertCount(2, $result['body']);
-        self::assertSame('Group 1', $result['body'][0]['name']);
-        self::assertSame('Group 2', $result['body'][1]['name']);
+        self::assertCount(2, $result);
+        self::assertSame('Group 1', $result[0]['name']);
+        self::assertSame('Group 2', $result[1]['name']);
     }
 
     #[Test]
@@ -517,19 +376,9 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getGroups(1);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -564,22 +413,12 @@ class PlayerToolsTest extends TestCase
             ->method('getGroupRepository')
             ->willReturn($this->createGroupRepository($group));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getGroupMembers(1);
 
-        self::assertTrue($result['success']);
         self::assertSame([
             ['id' => 1, 'name' => 'Player One'],
             ['id' => 2, 'name' => 'Player Two'],
-        ], $result['body']);
+        ], $result);
     }
 
     #[Test]
@@ -594,19 +433,9 @@ class PlayerToolsTest extends TestCase
             ->method('getGroupRepository')
             ->willReturn($this->createGroupRepository($group));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getGroupMembers(1);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -725,20 +554,10 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('filterAllowedPlayers')->willReturn([$player1]);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $tools->findPlayers('Test');
 
-        self::assertTrue($result['success']);
-        self::assertCount(1, $result['body']);
-        self::assertSame('Test Player', $result['body'][0]['name']);
+        self::assertCount(1, $result);
+        self::assertSame('Test Player', $result[0]['name']);
     }
 
     #[Test]
@@ -769,20 +588,10 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('filterAllowedCharacters')->willReturn([$character1]);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $tools->findCharacters('Test');
 
-        self::assertTrue($result['success']);
-        self::assertCount(1, $result['body']);
-        self::assertSame('Test Character', $result['body'][0]['name']);
+        self::assertCount(1, $result);
+        self::assertSame('Test Character', $result[0]['name']);
     }
 
     #[Test]
@@ -809,21 +618,11 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('getCurrentApp')->willReturn($this->app);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $tools->getGroupMembers(1);
 
-        self::assertTrue($result['success']);
         self::assertSame([
             ['id' => 1, 'name' => 'Player One'],
-        ], $result['body']);
+        ], $result);
     }
 
     #[Test]
@@ -845,22 +644,12 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getGroups(1);
 
-        self::assertTrue($result['success']);
         self::assertSame([
             ['id' => 1, 'name' => 'Group 1'],
             ['id' => 3, 'name' => 'Group 3'],
-        ], $result['body']);
+        ], $result);
     }
 
     #[Test]
@@ -885,7 +674,6 @@ class PlayerToolsTest extends TestCase
     {
         return new PlayerTools(
             $this->repositoryFactory,
-            $this->responseBuilder,
             $this->pluginService,
             $appAuth,
         );
@@ -942,24 +730,14 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getServiceAccounts(1);
 
-        self::assertTrue($result['success']);
         self::assertEquals([
             ['serviceId' => 1, 'serviceName' => 'S1', 'characterId' => 101,
                 'username' => 'u1', 'status' => 'Active', 'name' => 'Account 1'],
             ['serviceId' => 2, 'serviceName' => 'S2', 'characterId' => 102,
                 'username' => 'u2', 'status' => 'Pending', 'name' => 'Account 2'],
-        ], $result['body']);
+        ], $result);
     }
 
     #[Test]
@@ -975,19 +753,9 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getServiceAccounts(1);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]

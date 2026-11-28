@@ -15,7 +15,6 @@ use Neucore\Entity\EveLogin;
 use Neucore\Entity\Player;
 use Neucore\Exception\RuntimeException;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\ResponseBuilder;
 use Neucore\Mcp\Tools\EsiTools;
 use Neucore\Plugin\Core\EsiClientInterface;
 use Neucore\Repository\CharacterRepository;
@@ -37,15 +36,12 @@ class EsiToolsTest extends TestCase
 
     private EsiClient&MockObject $esiClient;
 
-    private ResponseBuilder&MockObject $responseBuilder;
-
     private EsiHeaderStorage&MockObject $storage;
 
     protected function setUp(): void
     {
         $this->repositoryFactory = $this->createMock(RepositoryFactory::class);
         $this->esiClient = $this->createMock(EsiClient::class);
-        $this->responseBuilder = $this->createMock(ResponseBuilder::class);
         $this->storage = $this->createMock(EsiHeaderStorage::class);
 
         // The app has no corporation restriction by default.
@@ -55,7 +51,6 @@ class EsiToolsTest extends TestCase
         $this->tools = new EsiTools(
             $this->repositoryFactory,
             $this->esiClient,
-            $this->responseBuilder,
             $appAuth,
             $this->storage,
         );
@@ -92,22 +87,9 @@ class EsiToolsTest extends TestCase
             )
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with(['result' => 'data'], [])
-            ->willReturn([
-                'success' => true,
-                'statusCode' => 200,
-                'body' => ['result' => 'data'],
-                'headers' => [],
-            ]);
-
         $result = $this->tools->esiRequest(12345, '/universe/stations/1');
 
-        self::assertTrue($result['success']);
-        self::assertSame(200, $result['statusCode']);
-        self::assertSame(['result' => 'data'], $result['body']);
+        self::assertSame(['result' => 'data'], $result);
     }
 
     #[Test]
@@ -139,86 +121,9 @@ class EsiToolsTest extends TestCase
             )
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body, $headers) => [
-                'success' => true,
-                'statusCode' => 201,
-                'body' => $body,
-                'headers' => $headers,
-            ]);
-
         $result = $this->tools->esiRequest(12345, '/corporations/1/blueprints', 'POST', (string) json_encode(['count' => 5]));
 
-        self::assertTrue($result['success']);
-        self::assertSame(201, $result['statusCode']);
-        self::assertSame(['created' => true], $result['body']);
-    }
-
-    #[Test]
-    public function testEsiRequest_success_withHeaders(): void
-    {
-        $character = $this->createCharacterWithToken(valid: true);
-        $response = $this->createMock(ResponseInterface::class);
-        $stream = $this->createMock(StreamInterface::class);
-        $stream->method('getContents')->willReturn(json_encode(['data']));
-        $response->method('getStatusCode')->willReturn(200);
-        $response->method('getBody')->willReturn($stream);
-        $response->method('getHeader')
-            ->willReturnCallback(function ($headerName) {
-                $headerValues = [
-                    EsiClient::HEADER_PAGES => ['5'],
-                    EsiClient::HEADER_COMPATIBILITY_DATE => ['2025-01-01'],
-                    EsiClient::HEADER_WARNING => ['1 test warning'],
-                    EsiClient::HEADER_RATE_LIMIT_GROUP => ['tranquility'],
-                    EsiClient::HEADER_RATE_LIMIT_REMAINING => ['149'],
-                    EsiClient::HEADER_RATE_LIMIT_LIMIT => ['150/15m'],
-                    EsiClient::HEADER_RATE_LIMIT_USED => ['1'],
-                    EsiClient::HEADER_RETRY_AFTER => ['30'],
-                    EsiClient::HEADER_ERROR_LIMIT_REMAIN => ['99'],
-                    EsiClient::HEADER_ERROR_LIMIT_RESET => ['45'],
-                    EsiClient::HEADER_BEFORE => ['prev-token'],
-                    EsiClient::HEADER_AFTER => ['next-token'],
-                ];
-                return $headerValues[$headerName] ?? [];
-            });
-
-        $this->repositoryFactory
-            ->method('getCharacterRepository')
-            ->willReturn($this->createCharacterRepository($character));
-
-        $this->esiClient
-            ->expects(self::once())
-            ->method('request')
-            ->willReturn($response);
-
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(function ($body, $headers) {
-                return [
-                    'success' => true,
-                    'statusCode' => 200,
-                    'body' => $body,
-                    'headers' => $headers,
-                ];
-            });
-
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertTrue($result['success']);
-        self::assertArrayHasKey(EsiClient::HEADER_PAGES, $result['headers']);
-        self::assertSame('5', $result['headers'][EsiClient::HEADER_PAGES]);
-        self::assertArrayHasKey(EsiClient::HEADER_COMPATIBILITY_DATE, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_WARNING, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_RATE_LIMIT_GROUP, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_RATE_LIMIT_REMAINING, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_RATE_LIMIT_LIMIT, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_RATE_LIMIT_USED, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_RETRY_AFTER, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_ERROR_LIMIT_REMAIN, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_ERROR_LIMIT_RESET, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_BEFORE, $result['headers']);
-        self::assertArrayHasKey(EsiClient::HEADER_AFTER, $result['headers']);
+        self::assertSame(['created' => true], $result);
     }
 
     #[Test]
@@ -242,13 +147,9 @@ class EsiToolsTest extends TestCase
             ->with('/universe/stations/1', 'GET', null, 12345, EveLogin::NAME_DEFAULT, false, '2025-06-15')
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturn(['success' => true, 'statusCode' => 200, 'body' => [], 'headers' => []]);
-
         $result = $this->tools->esiRequest(12345, '/universe/stations/1', 'GET', null, '2025-06-15');
 
-        self::assertTrue($result['success']);
+        self::assertSame([], $result);
     }
 
     #[Test]
@@ -335,7 +236,6 @@ class EsiToolsTest extends TestCase
         $tools = new EsiTools(
             $this->repositoryFactory,
             $this->esiClient,
-            $this->responseBuilder,
             $appAuth,
             $this->storage,
         );

@@ -8,7 +8,6 @@ use Mcp\Exception\ToolCallException;
 use Neucore\Entity\Corporation;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\ResponseBuilder;
 use Neucore\Mcp\Tools\TrackingTools;
 use Neucore\Repository\CorporationMemberRepository;
 use Neucore\Repository\CorporationRepository;
@@ -23,12 +22,9 @@ class TrackingToolsTest extends TestCase
 
     private RepositoryFactory&MockObject $repositoryFactory;
 
-    private ResponseBuilder&MockObject $responseBuilder;
-
     protected function setUp(): void
     {
         $this->repositoryFactory = $this->createMock(RepositoryFactory::class);
-        $this->responseBuilder = $this->createMock(ResponseBuilder::class);
 
         // The app has no corporation restriction by default.
         $appAuth = $this->createMock(AppAuth::class);
@@ -36,7 +32,6 @@ class TrackingToolsTest extends TestCase
 
         $this->tools = new TrackingTools(
             $this->repositoryFactory,
-            $this->responseBuilder,
             $appAuth,
         );
     }
@@ -65,20 +60,10 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100);
 
-        self::assertTrue($result['success']);
-        self::assertCount(2, $result['body']);
-        self::assertSame('Member 1', $result['body'][0]['name']);
+        self::assertCount(2, $result);
+        self::assertSame('Member 1', $result[0]['name']);
     }
 
     #[Test]
@@ -104,19 +89,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['active' => 30]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -142,19 +117,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['inactive' => 90]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -180,19 +145,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['account' => true]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -218,19 +173,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['account' => false]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -255,19 +200,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['account' => null]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -293,19 +228,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['tokenStatus' => 1]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -331,19 +256,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['tokenChanged' => 14]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -369,19 +284,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, ['mailCount' => 3]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -422,15 +327,6 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, [
             'active' => 30,
             'inactive' => 90,
@@ -440,8 +336,7 @@ class TrackingToolsTest extends TestCase
             'mailCount' => 3,
         ]);
 
-        self::assertTrue($result['success']);
-        self::assertEmpty($result['body']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -484,7 +379,6 @@ class TrackingToolsTest extends TestCase
         $appAuth->method('isCorporationAllowed')->willReturn(false);
         $tools = new TrackingTools(
             $this->repositoryFactory,
-            $this->responseBuilder,
             $appAuth,
         );
 
@@ -526,18 +420,9 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100);
 
-        self::assertTrue($result['success']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -571,15 +456,6 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->method('success')
-            ->willReturnCallback(fn($body) => [
-                'success' => true,
-                'statusCode' => 200,
-                'body' => $body,
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100, [
             'active' => 0,
             'inactive' => 0,
@@ -588,7 +464,7 @@ class TrackingToolsTest extends TestCase
             'mailCount' => 0,
         ]);
 
-        self::assertTrue($result['success']);
+        self::assertEmpty($result);
     }
 
     #[Test]
@@ -615,24 +491,12 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('success')
-            ->with([
-                ['id' => 1, 'name' => 'Member 1'],
-                ['id' => 2, 'name' => 'Member 2'],
-            ])
-            ->willReturn([
-                'success' => true,
-                'statusCode' => 200,
-                'body' => [['id' => 1, 'name' => 'Member 1'], ['id' => 2, 'name' => 'Member 2']],
-                'headers' => [],
-            ]);
-
         $result = $this->tools->getMemberTracking(100);
 
-        self::assertTrue($result['success']);
-        self::assertCount(2, $result['body']);
+        self::assertSame([
+            ['id' => 1, 'name' => 'Member 1'],
+            ['id' => 2, 'name' => 'Member 2'],
+        ], $result);
     }
 
     private function createCorporationRepository(?Corporation $corporation): CorporationRepository
