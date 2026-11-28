@@ -80,4 +80,36 @@ class RateLimitStateTest extends TestCase
 
         self::assertSame(['remain' => 30, 'reset' => 8.0], $state->get());
     }
+
+    public function testGetApp_initial(): void
+    {
+        $state = new RateLimitState();
+
+        self::assertSame(['remain' => null, 'reset' => null], $state->getApp());
+    }
+
+    public function testGetIp_initial(): void
+    {
+        $state = new RateLimitState();
+
+        self::assertSame(['remain' => null, 'reset' => null], $state->getIp());
+    }
+
+    public function testGetApp_ignoresIpState(): void
+    {
+        $state = new RateLimitState();
+        $state->setApp(42, 10.5);
+        $state->setIp(30, 8.0);
+
+        self::assertSame(['remain' => 42, 'reset' => 10.5], $state->getApp());
+    }
+
+    public function testGetIp_ignoresAppState(): void
+    {
+        $state = new RateLimitState();
+        $state->setApp(42, 10.5);
+        $state->setIp(30, 8.0);
+
+        self::assertSame(['remain' => 30, 'reset' => 8.0], $state->getIp());
+    }
 }

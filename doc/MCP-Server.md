@@ -29,6 +29,7 @@ The server supports only the modern protocol version 2026-07-28.
 | `get_service_accounts`   | Get all service accounts from active plugins for a player             |
 | `get_member_tracking`    | Get corporation member tracking data, with filters (1)                |
 | `esi_request`            | Make authenticated ESI API requests using a character's ESI token.    |
+| `get_rate_limits`        | Get remaining Neucore API rate limit quota and reset countdown        |
 
 (1) Filters for `get_member_tracking`: active days, inactive days, token status, token status changed date,
 missing character mail count, belongs to a player account.

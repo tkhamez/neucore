@@ -43,6 +43,7 @@ class DocResources
         return [
             'headers' => [RateLimit::HEADER_REMAIN, RateLimit::HEADER_RESET],
             'location' => 'HTTP response headers of the Neucore API. Not part of the MCP tool result.',
+            'current_status' => 'Use the get_rate_limits tool to check the remaining quota at any time.',
             'description' => 'Neucore API rate limit. ' . RateLimit::HEADER_REMAIN
                 . ' shows remaining requests in the current window. ' . RateLimit::HEADER_RESET
                 . ' is a countdown (in seconds) until the window resets.',

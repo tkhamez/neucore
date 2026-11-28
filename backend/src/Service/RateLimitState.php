@@ -36,21 +36,40 @@ class RateLimitState
     /**
      * @return array{remain: ?int, reset: ?float}
      */
+    public function getApp(): array
+    {
+        return [
+            'remain' => $this->appRemain,
+            'reset'  => $this->appReset,
+        ];
+    }
+
+    /**
+     * @return array{remain: ?int, reset: ?float}
+     */
+    public function getIp(): array
+    {
+        return [
+            'remain' => $this->ipRemain,
+            'reset'  => $this->ipReset,
+        ];
+    }
+
+    /**
+     * @return array{remain: ?int, reset: ?float}
+     */
     public function get(): array
     {
-        $remain = $this->appRemain;
-        $reset = $this->appReset;
+        $app = $this->getApp();
+        $ip = $this->getIp();
 
-        if ($this->ipRemain !== null) {
-            if ($remain === null || $this->ipRemain < $remain) {
-                $remain = $this->ipRemain;
-                $reset = $this->ipReset;
-            }
+        if (
+            $ip['remain'] !== null
+            && ($app['remain'] === null || $ip['remain'] < $app['remain'])
+        ) {
+            return $ip;
         }
 
-        return [
-            'remain' => $remain,
-            'reset'  => $reset,
-        ];
+        return $app;
     }
 }
