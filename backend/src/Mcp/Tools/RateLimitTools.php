@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\Config;
@@ -29,6 +30,7 @@ class RateLimitTools
             . 'this tool call. Use this to plan bulk operations (e.g. multi-page ESI fetches) '
             . 'instead of hitting a limit mid-batch. Null means the limit is not configured '
             . 'or not currently tracked.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getRateLimits(): array
     {

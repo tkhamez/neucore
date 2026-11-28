@@ -7,6 +7,7 @@ namespace Neucore\Mcp\Tools;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\ToolAnnotations;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AppAuth;
@@ -26,6 +27,7 @@ class TrackingTools
     #[McpTool(
         name: 'get_member_tracking',
         description: 'Get member tracking data for a corporation, if it is available on Neucore.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getMemberTracking(
         int $corporationId,

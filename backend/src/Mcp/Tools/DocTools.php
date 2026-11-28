@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Neucore\Mcp\Resources\DocResources;
 
 class DocTools
@@ -23,6 +24,7 @@ class DocTools
         name: 'doc_global_rate_limits',
         title: DocResources::TITLE_GLOBAL_RATE_LIMITS,
         description: DocResources::DESC_GLOBAL_RATE_LIMITS,
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function globalRateLimits(): array
     {
@@ -36,6 +38,7 @@ class DocTools
         name: 'doc_esi_rate_limits',
         title: DocResources::TITLE_ESI_RATE_LIMITS,
         description: DocResources::DESC_ESI_RATE_LIMITS,
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function esiRateLimits(): array
     {
@@ -49,6 +52,7 @@ class DocTools
         name: 'doc_esi_pagination',
         title: DocResources::TITLE_ESI_PAGINATION,
         description: DocResources::DESC_ESI_PAGINATION,
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function esiPagination(): array
     {
@@ -62,6 +66,7 @@ class DocTools
         name: 'doc_esi_assets',
         title: DocResources::TITLE_ESI_ASSETS,
         description: DocResources::DESC_ESI_ASSETS,
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function esiAssets(): array
     {

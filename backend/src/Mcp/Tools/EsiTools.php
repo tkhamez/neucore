@@ -6,6 +6,7 @@ namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\ToolAnnotations;
 use Neucore\Entity\EveLogin;
 use Neucore\Exception\RuntimeException;
 use Neucore\Factory\RepositoryFactory;
@@ -50,10 +51,12 @@ class EsiTools
             . 'and neucore://doc/esi-pagination. '
             . 'For an asset build & parse guide see neucore://doc/esi-assets. '
             . 'Key ESI endpoints include: '
-            . 'POST /universe/names; body: array[integer<int64>]; public; Resolve a set of IDs to names and categories. '
+            . 'POST /universe/names; body: array[integer<int64>]; '
+            . 'public; Resolve a set of IDs to names and categories. '
             . 'POST /universe/ids; body: array[string]; public; Resolve a set of names to IDs. '
             . 'POST /characters/affiliation; body: array[integer<int64>]; public; Bulk lookup of character '
             . 'IDs to corporation, alliance and faction.',
+        annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true, openWorldHint: true),
     )]
     public function esiRequest(
         int $characterId,

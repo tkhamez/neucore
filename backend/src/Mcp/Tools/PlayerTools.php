@@ -6,6 +6,7 @@ namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\ToolAnnotations;
 use Neucore\Data\ServiceAccount;
 use Neucore\Entity\Character;
 use Neucore\Entity\Group;
@@ -30,6 +31,7 @@ class PlayerTools
         name: 'get_player',
         description: 'Get a player (Neucore account) with all characters that they added '
             . '(including their corporation and its alliance) and Neucore their groups.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getPlayer(int $playerId): array
     {
@@ -54,6 +56,7 @@ class PlayerTools
         description: 'Find players (Neucore accounts) by their name '
             . '(which usually matches their main character\'s name). '
             . 'Returns the Neucore player ID and name for each player found.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function findPlayers(string $name): array
     {
@@ -80,6 +83,7 @@ class PlayerTools
         name: 'find_characters',
         description: 'Find characters that were added to Neucore by their name. Returns the '
             . 'character ID and name and the Neucore player ID for each character found.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function findCharacters(string $name): array
     {
@@ -110,6 +114,7 @@ class PlayerTools
         description: 'Get a character with their ID and name, '
             . 'their corporation and its alliance and the Neucore player ID, '
             . ' if it is available on Neucore.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getCharacter(int $characterId): array
     {
@@ -132,6 +137,7 @@ class PlayerTools
     #[McpTool(
         name: 'get_corporation',
         description: 'Get a corporation with its alliance, if it is available on Neucore.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getCorporation(int $corporationId): array
     {
@@ -150,6 +156,7 @@ class PlayerTools
     #[McpTool(
         name: 'get_alliance',
         description: 'Get an alliance, if it is available on Neucore.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getAlliance(int $allianceId): array
     {
@@ -168,6 +175,7 @@ class PlayerTools
     #[McpTool(
         name: 'get_groups',
         description: 'Get groups a player belongs to.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getGroups(int $playerId): array
     {
@@ -206,6 +214,7 @@ class PlayerTools
     #[McpTool(
         name: 'get_group_members',
         description: 'Get all players that belong to a group.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getGroupMembers(int $groupId): array
     {
@@ -230,6 +239,7 @@ class PlayerTools
     #[McpTool(
         name: 'get_service_accounts',
         description: 'Get all service accounts from active Neucore plugins for a player.',
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
     )]
     public function getServiceAccounts(int $playerId): array
     {
