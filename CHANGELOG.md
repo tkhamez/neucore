@@ -4,6 +4,33 @@
 - [2.0.0](#200)
 - [1.0.0](#100)
 
+## next
+
+dd mm yyyy
+
+**New**
+
+- New MCP tool `get_rate_limits`: reports the remaining Neucore API rate limit quota and the
+  reset countdown for the app-level limit, the IP-level limit and the effective (strictest) limit.
+- MCP: All tools now carry capability annotations. `esi_request` is marked as not read-only,
+  potentially destructive and open-world (it interacts with the external ESI API); all other
+  tools are marked as read-only and idempotent within the Neucore world.
+
+**Breaking Changes**
+
+- MCP: Tool responses no longer use the `{success, statusCode, body, headers}` envelope.
+  Tools now return the data directly, and failures are reported as MCP tool errors with a
+  message (previously: a `success: false` result with an error message).
+- MCP: `esi_request` no longer includes ESI response headers in the result. Instead:
+  - The total page count from the `X-Pages` header is added to the result as the `x-pages` key
+    (offset-based pagination). Cursor-based pagination tokens (`before`/`after`) are already
+    part of the ESI response body.
+  - HTTP error responses (status code >= 400) fail as a tool error with the message
+    "ESI error (STATUS): body". If ESI returns a `Retry-After` header, the wait time is
+    appended to the message.
+  - If a request is blocked by Neucore's ESI rate limit pre-checks, the tool error message
+    contains the wait time (... Retry after N seconds.).
+
 ## 3.4.0 
 
 21 Nov 2026
