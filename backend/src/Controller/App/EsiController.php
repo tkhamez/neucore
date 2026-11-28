@@ -381,8 +381,6 @@ class EsiController extends BaseController
             . EsiClient::HEADER_RATE_LIMIT_USED . ", "
             . EsiClient::HEADER_RETRY_AFTER . ", "
             . EsiClient::HEADER_PAGES . ", "
-            . EsiClient::HEADER_BEFORE . ", "
-            . EsiClient::HEADER_AFTER . ", "
             . EsiClient::HEADER_COMPATIBILITY_DATE . ", "
             . EsiClient::HEADER_WARNING . ". <br>"
             . "The HTTP status code from ESI is also passed through, so there may be more than the documented "
@@ -911,10 +909,8 @@ class EsiController extends BaseController
             EsiClient::HEADER_RATE_LIMIT_REMAINING,
             EsiClient::HEADER_RATE_LIMIT_USED,
             EsiClient::HEADER_RETRY_AFTER,
-            # cursor-based pagination
+            # old pagination (the tokens for new cursor based pagination are included in the body)
             EsiClient::HEADER_PAGES,
-            EsiClient::HEADER_BEFORE,
-            EsiClient::HEADER_AFTER,
             # other
             EsiClient::HEADER_COMPATIBILITY_DATE,
             EsiClient::HEADER_WARNING,

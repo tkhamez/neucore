@@ -40,10 +40,6 @@ class EsiClient
 
     public const HEADER_WARNING = 'Warning';
 
-    public const HEADER_BEFORE = 'before';
-
-    public const HEADER_AFTER = 'after';
-
     /**
      * @see GenerateEveApiFiles::replacePlaceholders()
      */

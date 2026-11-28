@@ -250,10 +250,8 @@ class EsiController extends BaseController
                 EsiClient::HEADER_RATE_LIMIT_REMAINING,
                 EsiClient::HEADER_RATE_LIMIT_USED,
                 EsiClient::HEADER_RETRY_AFTER,
-                # pagination
+                # old pagination (the tokens for new cursor based pagination are included in the body)
                 EsiClient::HEADER_PAGES,
-                EsiClient::HEADER_BEFORE,
-                EsiClient::HEADER_AFTER,
                 # other
                 EsiClient::HEADER_COMPATIBILITY_DATE,
                 EsiClient::HEADER_WARNING,
