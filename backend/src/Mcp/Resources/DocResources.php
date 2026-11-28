@@ -42,7 +42,7 @@ class DocResources
     {
         return [
             'headers' => [RateLimit::HEADER_REMAIN, RateLimit::HEADER_RESET],
-            'location' => "Included in the 'headers' field of the tool response.",
+            'location' => 'HTTP response headers of the Neucore API. Not part of the MCP tool result.',
             'description' => 'Neucore API rate limit. ' . RateLimit::HEADER_REMAIN
                 . ' shows remaining requests in the current window. ' . RateLimit::HEADER_RESET
                 . ' is a countdown (in seconds) until the window resets.',
@@ -62,6 +62,9 @@ class DocResources
     public function esiRateLimits(): array
     {
         return [
+            'note' => 'The esi_request tool does not expose ESI response headers. Neucore checks the '
+                . 'limits before sending the request; if a limit is reached, the tool fails with an '
+                . 'error message that already contains the wait time.',
             'new_rate_limits' => [
                 'headers' => [
                     EsiClient::HEADER_RATE_LIMIT_GROUP,
@@ -69,7 +72,8 @@ class DocResources
                     EsiClient::HEADER_RATE_LIMIT_REMAINING,
                     EsiClient::HEADER_RATE_LIMIT_USED,
                 ],
-                'location' => "Included in the 'headers' field of the tool response.",
+                'location' => 'ESI response headers (not exposed by esi_request; '
+                    . 'relevant when calling ESI directly).',
                 'description' => 'ESI floating window rate limit. Tokens are consumed per request '
                     . 'based on response status (2xx=2, 3xx=1, 4xx=5, 5xx=0). Tokens are released '
                     . 'back to the bucket after the window size has passed.',
@@ -85,13 +89,13 @@ class DocResources
                 ],
                 'monitoring' => 'Monitor ' . EsiClient::HEADER_RATE_LIMIT_REMAINING
                     . ' for each group. If it approaches 0, slow down.',
-                'on_429' => 'Use the ' . EsiClient::HEADER_RETRY_AFTER
-                    . ' header (in seconds) to determine how long to wait before retrying. '
-                    . 'Do not calculate from Limit and Remaining.',
+                'on_429' => 'The tool error message contains the wait time in seconds '
+                    . '("... Retry after N seconds."). Do not calculate from Limit and Remaining.',
             ],
             'legacy_rate_limits' => [
                 'headers' => [EsiClient::HEADER_ERROR_LIMIT_REMAIN, EsiClient::HEADER_ERROR_LIMIT_RESET],
-                'location' => "Included in the 'headers' field of the tool response.",
+                'location' => 'ESI response headers (not exposed by esi_request; '
+                    . 'relevant when calling ESI directly).',
                 'description' => 'Legacy error rate limit.',
                 'limit' => '100 non-2xx/3xx responses per 60-second window',
                 'status_code' => 420,
@@ -103,11 +107,14 @@ class DocResources
             'advice' => [
                 'general' => "Don't operate at the limit. Spread requests over time rather than bursting. "
                     . "Avoid */5 cronjobs; use staggered scheduling (e.g. 5 minutes after the last job finished).",
-                'esi_429' => 'Wait for the number of seconds in the ' . EsiClient::HEADER_RETRY_AFTER
-                    . ' header before retrying. Some internal EVE server routes may also return 429 '
-                    . 'without rate limit headers — this is being deprecated.',
-                'neucore_429' => 'Wait for the number of seconds in ' . RateLimit::HEADER_RESET
-                    . ' before retrying.',
+                'esi_429' => 'Wait for the number of seconds given in the tool error message before '
+                    . 'retrying: "... Retry after N seconds." (limits enforced by Neucore) or '
+                    . '"ESI error (429): ... Retry After N seconds." (raw ESI 429). If the message '
+                    . 'contains no wait time, slow down and retry later.',
+                'neucore_429' => 'If the Neucore API rate limit is exceeded, the request is rejected '
+                    . 'with HTTP 429 at the transport level (the MCP client receives an HTTP error, '
+                    . 'not a tool result). Wait until the window resets '
+                    . '(see neucore://doc/global-rate-limits) and retry.',
             ],
         ];
     }
@@ -123,30 +130,41 @@ class DocResources
     public function esiPagination(): array
     {
         return [
-            "location" => "Pagination headers are included in the 'headers' field of the tool response.",
+            "location" => "The tool result is the ESI response body itself. Offset-based: the total "
+                . "page count from the X-Pages header is added to the result as the 'x-pages' key "
+                . "(string). Cursor-based: the cursor tokens are part of the ESI body ('cursor' "
+                . "object) and pass through unchanged.",
             "offset_based" => [
                 "description" => "Legacy pagination style used by many standard ESI endpoints.",
                 "query_parameter" => "page=N (1-indexed integer)",
                 "response_headers" => ["X-Pages (total number of pages)"],
+                "tool_result" => "The X-Pages value is added to the result as the 'x-pages' key "
+                    . "(string, total number of pages).",
                 "page_size" => "Maximum page size varies by endpoint (commonly 5, 10, or 2000). "
                     . "Check the endpoint's OpenAPI spec.",
                 "how_to_use" => "Increment the page parameter starting from 1. "
-                    . "Continue until the requested page number equals the value in X-Pages.",
+                    . "Continue until the requested page number equals the 'x-pages' value in the result.",
             ],
             "token_based" => [
                 "description" => "Cursor-based pagination for modified-list endpoints (e.g., "
                     . "/v2/corporations/{id}/projects/). Returns objects based on their last modification time.",
-                "response_headers" => ["before (cursor for previous page)", "after (cursor for next page)"],
+                "response_body" => "The body contains a 'cursor' object with 'before' (cursor for the "
+                    . "previous page) and 'after' (cursor for the next page). The tokens are opaque "
+                    . "strings — never parse or modify them, just pass them back.",
                 "query_parameters" => [
                     "forward" => "?after=<token>",
                     "backward" => "?before=<token>",
+                    "limit" => "?limit=N (maximum number of records; fewer may be returned)",
                 ],
                 "end_condition" => "An empty response array [] indicates you have reached the end of the dataset.",
                 "duplicate_behavior" => "You may see the same record multiple times. "
                     . "Results are sorted by last-modified time; if a record is updated,"
-                    . " it moves in the sort order and can appear again in subsequent pages.",
+                    . " it moves in the sort order and can appear again in subsequent pages. "
+                    . "Handling: with 'before' keep your stored record (the duplicate is older), "
+                    . "with 'after' replace it (the duplicate is newer).",
                 "best_practice" => "To track changes over time, keep replaying the last 'after' "
-                    . "token until the API returns non-empty results. This ensures you capture all updates.",
+                    . "token until the API returns an empty result. This ensures you capture all "
+                    . "updates. Tokens remain valid for a long time.",
             ],
         ];
     }
@@ -166,8 +184,9 @@ class DocResources
                 'path' => 'GET /characters/{character_id}/assets',
                 'auth' => 'character token required (scope esi-assets.read_all.v1); via Neucore MCP '
                     . 'esi_request with characterId = the character named in the path',
-                'pagination' => 'offset-based; follow X-Pages to completion (mechanics: '
-                    . 'neucore://doc/esi-pagination) — asset lists frequently exceed one page',
+                'pagination' => 'offset-based; follow the "x-pages" key (total number of pages) '
+                    . 'to completion (mechanics: neucore://doc/esi-pagination) — asset lists '
+                    . 'frequently exceed one page',
                 'note' => 'large responses are frequently offloaded to a file by the client — parse '
                     . 'the file, not a truncated in-memory copy',
             ],
@@ -194,7 +213,8 @@ class DocResources
                     . 'ShipHangar=90, HangarAll=1000, AutoFit=0).',
             ],
             'build_algorithm' => [
-                'step_1_fetch_all_pages' => 'Fetch every page (X-Pages); build an item_id -> entry map.',
+                'step_1_fetch_all_pages' => 'Fetch all pages (the "x-pages" key gives the total); '
+                    . 'build an item_id -> entry map.',
                 'step_2_chain_walk' => 'See chain_walk below.',
                 'step_3_classify_ships' => 'See classification below.',
                 'step_4_contextualize_final_locations' => 'See final_locations below.',
@@ -214,7 +234,8 @@ class DocResources
                         '0. Did the walk end ON an item with location_flag "AssetSafety"? It is an Asset '
                         . 'Safety Wrap (see asset_safety): station_form -> resolve the station for context; '
                         . 'other_form (2004) -> stop, never resolve 2004',
-                        '1. Are all pages fetched? (re-check X-Pages — a missing page explains a "missing" parent)',
+                        '1. Are all pages fetched? (re-check the "x-pages" key — a missing page explains '
+                            . 'a "missing" parent)',
                         "2. Is it the current ship? compare with GET /characters/{id}/ship's ship_item_id",
                         '3. Structure: GET /universe/structures/{id} WITH the character token (auth — a '
                         . 'tokenless/public request returns 401, not 404): 200 = name + owner_id + system_id; '
