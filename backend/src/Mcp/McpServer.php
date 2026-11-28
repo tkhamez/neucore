@@ -4,18 +4,41 @@ declare(strict_types=1);
 
 namespace Neucore\Mcp;
 
-use Mcp\Schema\Enum\ProtocolVersion;
+use Mcp\Capability\Attribute\McpResource;
+use Mcp\Capability\Attribute\McpTool;
 use Mcp\Schema\ServerCapabilities;
 use Mcp\Server;
+use Mcp\Server\Builder;
 use Mcp\Server\Stateless\StatelessProtocol;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
+use Neucore\Mcp\Resources\DocResources;
+use Neucore\Mcp\Tools\DocTools;
+use Neucore\Mcp\Tools\EsiTools;
+use Neucore\Mcp\Tools\PlayerTools;
+use Neucore\Mcp\Tools\RateLimitTools;
+use Neucore\Mcp\Tools\TrackingTools;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
 class McpServer
 {
+    /**
+     * All classes that provide MCP tools or resources, listed explicitly instead of
+     * relying on filesystem discovery: deterministic, and no symfony/finder dependency.
+     *
+     * @var list<class-string>
+     */
+    private const ELEMENT_CLASSES = [
+        PlayerTools::class,
+        TrackingTools::class,
+        EsiTools::class,
+        RateLimitTools::class,
+        DocTools::class,
+        DocResources::class,
+    ];
+
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly RepositoryFactory $repositoryFactory,
@@ -24,13 +47,12 @@ class McpServer
 
     public function createServer(): StatelessProtocol
     {
-        return Server::builder()
+        $builder = Server::builder()
             ->setServerInfo(
                 $this->getName(),
                 NEUCORE_VERSION,
                 'MCP server for ' . NEUCORE_NAME . ' EVE Online data',
             )
-            ->setDiscovery(__DIR__, ['Tools', 'Resources'])
             ->setContainer($this->container)
             ->setInstructions(
                 'This server provides additional guidance on using its tools as resources. '
@@ -46,8 +68,74 @@ class McpServer
                     completions: false,
                 )),
             )
-            ->setLogger($this->getLogger())
-            ->buildStateless();
+            ->setLogger($this->getLogger());
+
+        foreach (self::ELEMENT_CLASSES as $class) {
+            $this->registerClass($builder, $class);
+        }
+
+        return $builder->buildStateless();
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function registerClass(Builder $builder, string $class): void
+    {
+        try {
+            $reflectionClass = new \ReflectionClass($class);
+        } catch (/* @phpstan-ignore catch.neverThrown */ \ReflectionException $e) {
+            $this->logger->critical($e->getMessage());
+            return;
+        }
+        foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            $this->registerElement($builder, $class, $method);
+        }
+    }
+
+    /**
+     * Registers a tool or resource element.
+     *
+     * The builder's manual registration does not read the McpTool or McpResource
+     * attributes for the element metadata (it only derives the input schema from
+     * them), so the metadata is passed explicitly here. The attributes remain
+     * the single source of truth for all element metadata.
+     *
+     * @param class-string $class
+     */
+    private function registerElement(Builder $builder, string $class, \ReflectionMethod $method): void
+    {
+        $toolAttributes = $method->getAttributes(McpTool::class);
+        if ([] !== $toolAttributes) {
+            $tool = $toolAttributes[0]->newInstance();
+            if ($tool instanceof McpTool) {
+                $builder->addTool(
+                    [$class, $method->getName()],
+                    name: $tool->name,
+                    title: $tool->title,
+                    description: $tool->description,
+                    annotations: $tool->annotations,
+                );
+            }
+
+            return;
+        }
+
+        $resourceAttributes = $method->getAttributes(McpResource::class);
+        if ([] !== $resourceAttributes) {
+            $resource = $resourceAttributes[0]->newInstance();
+            if ($resource instanceof McpResource) {
+                $builder->addResource(
+                    [$class, $method->getName()],
+                    $resource->uri,
+                    name: $resource->name,
+                    title: $resource->title,
+                    description: $resource->description,
+                    mimeType: $resource->mimeType,
+                    annotations: $resource->annotations,
+                );
+            }
+        }
     }
 
     private function getName(): string

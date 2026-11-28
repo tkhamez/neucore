@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp;
 
+use Mcp\Capability\RegistryInterface;
+use Mcp\Schema\ResourceDefinition;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\ListToolsHandler;
 use Mcp\Server\Stateless\StatelessProtocol;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\McpServer;
@@ -131,5 +135,68 @@ class McpServerTest extends TestCase
             ->with(LogLevel::WARNING, 'test warning', ['context' => 'data']);
 
         $filteredLogger->log(LogLevel::WARNING, 'test warning', ['context' => 'data']);
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testCreateServer_registersAllExpectedToolsAndResources(): void
+    {
+        $registry = $this->getRegistry();
+
+        $toolNames = array_map(
+            static fn (Tool $tool): string => $tool->name,
+            $registry->getTools()->references,
+        );
+        sort($toolNames);
+
+        $resourceUris = array_map(
+            static fn (ResourceDefinition $resource): string => $resource->uri,
+            $registry->getResources()->references,
+        );
+        sort($resourceUris);
+
+        self::assertSame([
+            'doc_esi_assets',
+            'doc_esi_pagination',
+            'doc_esi_rate_limits',
+            'doc_global_rate_limits',
+            'esi_request',
+            'find_characters',
+            'find_players',
+            'get_alliance',
+            'get_character',
+            'get_corporation',
+            'get_group_members',
+            'get_groups',
+            'get_member_tracking',
+            'get_player',
+            'get_rate_limits',
+            'get_service_accounts',
+        ], $toolNames);
+
+        self::assertSame([
+            'neucore://doc/esi-assets',
+            'neucore://doc/esi-pagination',
+            'neucore://doc/esi-rate-limits',
+            'neucore://doc/global-rate-limits',
+        ], $resourceUris);
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    private function getRegistry(): RegistryInterface
+    {
+        $protocol = $this->mcpServer->createServer();
+        $handlers = (new \ReflectionProperty($protocol, 'requestHandlers'))->getValue($protocol);
+        foreach ($handlers as $handler) {
+            if ($handler instanceof ListToolsHandler) {
+                return (new \ReflectionProperty($handler, 'registry'))->getValue($handler);
+            }
+        }
+
+        self::fail('ListToolsHandler not found in StatelessProtocol.');
     }
 }

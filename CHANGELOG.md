@@ -31,6 +31,10 @@ dd mm yyyy
   - If a request is blocked by Neucore's ESI rate limit pre-checks, the tool error message
     contains the wait time (... Retry after N seconds.).
 
+**Improvements**
+
+- MCP server: optimised tool registration
+
 ## 3.4.0 
 
 21 Nov 2026
