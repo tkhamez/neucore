@@ -30,7 +30,6 @@ class McpServer
                 NEUCORE_VERSION,
                 'MCP server for ' . NEUCORE_NAME . ' EVE Online data',
             )
-            ->setModernVersions([ProtocolVersion::V2026_07_28])
             ->setDiscovery(__DIR__, ['Tools', 'Resources'])
             ->setContainer($this->container)
             ->setInstructions(
