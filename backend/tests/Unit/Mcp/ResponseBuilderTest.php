@@ -85,36 +85,4 @@ class ResponseBuilderTest extends TestCase
 
         self::assertSame($body, $result['body']);
     }
-
-    public function testError_returnsCorrectStructure(): void
-    {
-        $result = $this->builder->error(404, 'Not found');
-
-        self::assertSame([
-            'success' => false,
-            'statusCode' => 404,
-            'error' => 'Not found',
-            'headers' => [],
-        ], $result);
-    }
-
-    public function testError_includesGlobalRateLimit(): void
-    {
-        $this->rateLimitState->setApp(0, 30.0);
-
-        $result = $this->builder->error(429, 'Rate limited');
-
-        self::assertSame(false, $result['success']);
-        self::assertSame(0, $result['headers']['X-Neucore-Rate-Limit-Remain']);
-        self::assertSame(30.0, $result['headers']['X-Neucore-Rate-Limit-Reset']);
-    }
-
-    public function testError_withAdditionalHeaders(): void
-    {
-        $result = $this->builder->error(500, 'Server error', ['X-Retry-After' => '60']);
-
-        self::assertSame(500, $result['statusCode']);
-        self::assertSame('Server error', $result['error']);
-        self::assertSame('60', $result['headers']['X-Retry-After']);
-    }
 }

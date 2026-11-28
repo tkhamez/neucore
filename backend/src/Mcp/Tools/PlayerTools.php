@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Exception\ToolCallException;
 use Neucore\Data\ServiceAccount;
 use Neucore\Entity\Character;
 use Neucore\Entity\Group;
@@ -36,11 +37,11 @@ class PlayerTools
     {
         $player = $this->repositoryFactory->getPlayerRepository()->find($playerId);
         if ($player === null) {
-            return $this->responseBuilder->error(0, 'Player not found');
+            throw new ToolCallException('Player not found');
         }
 
         if (!$this->appAuth->isPlayerAllowed($playerId)) {
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         return $this->responseBuilder->success($player->jsonSerialize(withoutInternalInfo: true));
@@ -59,7 +60,7 @@ class PlayerTools
     public function findPlayers(string $name): array
     {
         if (mb_strlen($name) < 3) {
-            return $this->responseBuilder->error(0, 'Name must be at least 3 characters long');
+            throw new ToolCallException('Name must be at least 3 characters long');
         }
 
         $repository = $this->repositoryFactory->getPlayerRepository();
@@ -87,7 +88,7 @@ class PlayerTools
     public function findCharacters(string $name): array
     {
         if (mb_strlen($name) < 3) {
-            return $this->responseBuilder->error(0, 'Name must be at least 3 characters long');
+            throw new ToolCallException('Name must be at least 3 characters long');
         }
 
         $repository = $this->repositoryFactory->getCharacterRepository();
@@ -118,11 +119,11 @@ class PlayerTools
     {
         $character = $this->repositoryFactory->getCharacterRepository()->find($characterId);
         if ($character === null) {
-            return $this->responseBuilder->error(0, 'Character not found');
+            throw new ToolCallException('Character not found');
         }
 
         if (!$this->appAuth->isPlayerAllowed($character->getPlayer()->getId())) {
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         return $this->responseBuilder->success(
@@ -142,7 +143,7 @@ class PlayerTools
     {
         $corporation = $this->repositoryFactory->getCorporationRepository()->find($corporationId);
         if ($corporation === null) {
-            return $this->responseBuilder->error(0, 'Corporation not found');
+            throw new ToolCallException('Corporation not found');
         }
 
         return $this->responseBuilder->success($corporation->jsonSerialize());
@@ -160,7 +161,7 @@ class PlayerTools
     {
         $alliance = $this->repositoryFactory->getAllianceRepository()->find($allianceId);
         if ($alliance === null) {
-            return $this->responseBuilder->error(0, 'Alliance not found');
+            throw new ToolCallException('Alliance not found');
         }
 
         return $this->responseBuilder->success($alliance->jsonSerialize());
@@ -178,17 +179,17 @@ class PlayerTools
     {
         $player = $this->repositoryFactory->getPlayerRepository()->find($playerId);
         if ($player === null) {
-            return $this->responseBuilder->error(0, 'Player not found');
+            throw new ToolCallException('Player not found');
         }
 
         if (!$this->appAuth->isPlayerAllowed($playerId)) {
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         $app = $this->appAuth->getCurrentApp();
         if ($app === null) {
             // This should not happen, isPlayerAllowed() requires an app.
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         // Only groups that are assigned to the app are returned (same as the REST endpoint).
@@ -218,7 +219,7 @@ class PlayerTools
     {
         $group = $this->repositoryFactory->getGroupRepository()->find($groupId);
         if ($group === null || !$this->isGroupAssignedToApp($group)) {
-            return $this->responseBuilder->error(0, 'Group not found');
+            throw new ToolCallException('Group not found');
         }
 
         $players = $group->getPlayers();
@@ -263,11 +264,11 @@ class PlayerTools
     {
         $player = $this->repositoryFactory->getPlayerRepository()->find($playerId);
         if ($player === null) {
-            return $this->responseBuilder->error(0, 'Player not found');
+            throw new ToolCallException('Player not found');
         }
 
         if (!$this->appAuth->isPlayerAllowed($playerId)) {
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         $accounts = $this->pluginService->getActiveServiceAccounts($player, true);

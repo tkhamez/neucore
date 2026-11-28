@@ -6,6 +6,7 @@ namespace Tests\Unit\Mcp\Tools;
 
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use Mcp\Exception\ToolCallException;
 use Neucore\Data\ServiceAccount;
 use Neucore\Entity\Alliance;
 use Neucore\Entity\App;
@@ -107,21 +108,10 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Player not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Player not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Player not found');
 
-        $result = $this->tools->getPlayer(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Player not found', $result['error']);
+        $this->tools->getPlayer(99999);
     }
 
     #[Test]
@@ -200,21 +190,10 @@ class PlayerToolsTest extends TestCase
     #[Test]
     public function testFindPlayers_tooShortName(): void
     {
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Name must be at least 3 characters long')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Name must be at least 3 characters long',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Name must be at least 3 characters long');
 
-        $result = $this->tools->findPlayers('A');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Name must be at least 3 characters long', $result['error']);
+        $this->tools->findPlayers('A');
     }
 
     #[Test]
@@ -339,21 +318,10 @@ class PlayerToolsTest extends TestCase
     #[Test]
     public function testFindCharacters_tooShortName(): void
     {
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Name must be at least 3 characters long')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Name must be at least 3 characters long',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Name must be at least 3 characters long');
 
-        $result = $this->tools->findCharacters('Ab');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Name must be at least 3 characters long', $result['error']);
+        $this->tools->findCharacters('Ab');
     }
 
     #[Test]
@@ -401,21 +369,10 @@ class PlayerToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($this->createCharacterRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Character not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Character not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Character not found');
 
-        $result = $this->tools->getCharacter(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Character not found', $result['error']);
+        $this->tools->getCharacter(99999);
     }
 
     #[Test]
@@ -462,21 +419,10 @@ class PlayerToolsTest extends TestCase
             ->method('getCorporationRepository')
             ->willReturn($this->createCorporationRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Corporation not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Corporation not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Corporation not found');
 
-        $result = $this->tools->getCorporation(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Corporation not found', $result['error']);
+        $this->tools->getCorporation(99999);
     }
 
     #[Test]
@@ -521,21 +467,10 @@ class PlayerToolsTest extends TestCase
             ->method('getAllianceRepository')
             ->willReturn($this->createAllianceRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Alliance not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Alliance not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Alliance not found');
 
-        $result = $this->tools->getAlliance(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Alliance not found', $result['error']);
+        $this->tools->getAlliance(99999);
     }
 
     #[Test]
@@ -604,21 +539,10 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Player not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Player not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Player not found');
 
-        $result = $this->tools->getGroups(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Player not found', $result['error']);
+        $this->tools->getGroups(99999);
     }
 
     #[Test]
@@ -692,21 +616,10 @@ class PlayerToolsTest extends TestCase
             ->method('getGroupRepository')
             ->willReturn($this->createGroupRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Group not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Group not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Group not found');
 
-        $result = $this->tools->getGroupMembers(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Group not found', $result['error']);
+        $this->tools->getGroupMembers(99999);
     }
 
     #[Test]
@@ -722,22 +635,10 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('isPlayerAllowed')->willReturn(false);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(403, 'Forbidden')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 403,
-                'error' => 'Forbidden',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Forbidden');
 
-        $result = $tools->getPlayer(1);
-
-        self::assertFalse($result['success']);
-        self::assertSame(403, $result['statusCode']);
-        self::assertSame('Forbidden', $result['error']);
+        $tools->getPlayer(1);
     }
 
     #[Test]
@@ -754,22 +655,10 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('isPlayerAllowed')->willReturn(false);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(403, 'Forbidden')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 403,
-                'error' => 'Forbidden',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Forbidden');
 
-        $result = $tools->getCharacter(12345);
-
-        self::assertFalse($result['success']);
-        self::assertSame(403, $result['statusCode']);
-        self::assertSame('Forbidden', $result['error']);
+        $tools->getCharacter(12345);
     }
 
     #[Test]
@@ -785,21 +674,10 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('isPlayerAllowed')->willReturn(false);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(403, 'Forbidden')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 403,
-                'error' => 'Forbidden',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Forbidden');
 
-        $result = $tools->getGroups(1);
-
-        self::assertFalse($result['success']);
-        self::assertSame(403, $result['statusCode']);
+        $tools->getGroups(1);
     }
 
     #[Test]
@@ -815,21 +693,10 @@ class PlayerToolsTest extends TestCase
         $appAuth->method('isPlayerAllowed')->willReturn(false);
         $tools = $this->createTools($appAuth);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(403, 'Forbidden')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 403,
-                'error' => 'Forbidden',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Forbidden');
 
-        $result = $tools->getServiceAccounts(1);
-
-        self::assertFalse($result['success']);
-        self::assertSame(403, $result['statusCode']);
+        $tools->getServiceAccounts(1);
     }
 
     #[Test]
@@ -1008,21 +875,10 @@ class PlayerToolsTest extends TestCase
 
         $this->app->method('getGroups')->willReturn([]);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Group not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Group not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Group not found');
 
-        $result = $this->tools->getGroupMembers(5);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Group not found', $result['error']);
+        $this->tools->getGroupMembers(5);
     }
 
     private function createTools(AppAuth $appAuth): PlayerTools
@@ -1141,21 +997,10 @@ class PlayerToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Player not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Player not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Player not found');
 
-        $result = $this->tools->getServiceAccounts(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Player not found', $result['error']);
+        $this->tools->getServiceAccounts(99999);
     }
 
     private function createGroupRepository(?Group $group): GroupRepository

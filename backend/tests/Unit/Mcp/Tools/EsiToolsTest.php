@@ -6,6 +6,7 @@ namespace Tests\Unit\Mcp\Tools;
 
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
+use Mcp\Exception\ToolCallException;
 use Neucore\Data\EsiErrorLimit;
 use Neucore\Data\EsiRateLimit;
 use Neucore\Entity\Character;
@@ -253,42 +254,19 @@ class EsiToolsTest extends TestCase
     #[Test]
     public function testEsiRequest_invalidCharacterId(): void
     {
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Character ID must be a positive integer')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Character ID must be a positive integer',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Character ID must be a positive integer');
 
-        $result = $this->tools->esiRequest(0, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame(0, $result['statusCode']);
-        self::assertSame('Character ID must be a positive integer', $result['error']);
+        $this->tools->esiRequest(0, '/universe/stations/1');
     }
 
     #[Test]
     public function testEsiRequest_negativeCharacterId(): void
     {
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Character ID must be a positive integer')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Character ID must be a positive integer',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Character ID must be a positive integer');
 
-        $result = $this->tools->esiRequest(-1, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Character ID must be a positive integer', $result['error']);
+        $this->tools->esiRequest(-1, '/universe/stations/1');
     }
 
     #[Test]
@@ -298,21 +276,10 @@ class EsiToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($this->createCharacterRepository(null));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Character not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Character not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Character not found');
 
-        $result = $this->tools->esiRequest(99999, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Character not found', $result['error']);
+        $this->tools->esiRequest(99999, '/universe/stations/1');
     }
 
     #[Test]
@@ -329,22 +296,10 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willThrowException(new RuntimeException(EsiClientInterface::ERROR_INVALID_ESI_PATH, 568422));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(400, EsiClientInterface::ERROR_INVALID_ESI_PATH)
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 400,
-                'error' => EsiClientInterface::ERROR_INVALID_ESI_PATH,
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage(EsiClientInterface::ERROR_INVALID_ESI_PATH);
 
-        $result = $this->tools->esiRequest(12345, 'evil.com/characters/12345/');
-
-        self::assertFalse($result['success']);
-        self::assertSame(400, $result['statusCode']);
-        self::assertSame(EsiClientInterface::ERROR_INVALID_ESI_PATH, $result['error']);
+        $this->tools->esiRequest(12345, 'evil.com/characters/12345/');
     }
 
     #[Test]
@@ -361,22 +316,10 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willThrowException(new RuntimeException(EsiClientInterface::ERROR_CHARACTER_NOT_FOUND, 568420));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(400, EsiClientInterface::ERROR_CHARACTER_NOT_FOUND)
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 400,
-                'error' => EsiClientInterface::ERROR_CHARACTER_NOT_FOUND,
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage(EsiClientInterface::ERROR_CHARACTER_NOT_FOUND);
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame(400, $result['statusCode']);
-        self::assertSame(EsiClientInterface::ERROR_CHARACTER_NOT_FOUND, $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -401,22 +344,10 @@ class EsiToolsTest extends TestCase
             ->expects(self::never())
             ->method('request');
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(403, 'Forbidden')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 403,
-                'error' => 'Forbidden',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Forbidden');
 
-        $result = $tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame(403, $result['statusCode']);
-        self::assertSame('Forbidden', $result['error']);
+        $tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -439,27 +370,10 @@ class EsiToolsTest extends TestCase
             ->expects(self::never())
             ->method('request');
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(
-                429,
-                'Maximum permissible ESI error limit reached.',
-                self::callback(fn(array $headers) => (int) ($headers[EsiClient::HEADER_RETRY_AFTER] ?? 0) >= 1
-                    && (int) ($headers[EsiClient::HEADER_RETRY_AFTER] ?? 0) <= 60),
-            )
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 429,
-                'error' => 'Maximum permissible ESI error limit reached.',
-                'headers' => [EsiClient::HEADER_RETRY_AFTER => '60'],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Maximum permissible ESI error limit reached. Retry after ');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame(429, $result['statusCode']);
-        self::assertSame('Maximum permissible ESI error limit reached.', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -484,27 +398,12 @@ class EsiToolsTest extends TestCase
             ->expects(self::never())
             ->method('request');
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(
-                429,
-                "Maximum permissible ESI rate limit reached for group 'char-detail'.",
-                self::callback(fn(array $headers) => (int) ($headers[EsiClient::HEADER_RETRY_AFTER] ?? 0) >= 1
-                    && (int) ($headers[EsiClient::HEADER_RETRY_AFTER] ?? 0) <= 900),
-            )
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 429,
-                'error' => "Maximum permissible ESI rate limit reached for group 'char-detail'.",
-                'headers' => [EsiClient::HEADER_RETRY_AFTER => '900'],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage(
+            "Maximum permissible ESI rate limit reached for group 'char-detail'. Retry after "
+        );
 
-        $result = $this->tools->esiRequest(12345, '/characters/12345/roles');
-
-        self::assertFalse($result['success']);
-        self::assertSame(429, $result['statusCode']);
-        self::assertSame("Maximum permissible ESI rate limit reached for group 'char-detail'.", $result['error']);
+        $this->tools->esiRequest(12345, '/characters/12345/roles');
     }
 
     #[Test]
@@ -515,21 +414,10 @@ class EsiToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($this->createCharacterRepository($character));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Character has no valid ESI token for the default login')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Character has no valid ESI token for the default login',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Character has no valid ESI token for the default login');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Character has no valid ESI token for the default login', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -546,21 +434,10 @@ class EsiToolsTest extends TestCase
             ->method('getCharacterRepository')
             ->willReturn($this->createCharacterRepository($character));
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Character has no valid ESI token for the default login')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Character has no valid ESI token for the default login',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Character has no valid ESI token for the default login');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Character has no valid ESI token for the default login', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -579,21 +456,10 @@ class EsiToolsTest extends TestCase
             ->willReturn($this->createMock(ResponseInterface::class))
             ->willThrowException($exception);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'ESI request failed: Connection refused')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'ESI request failed: Connection refused',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('ESI request failed: Connection refused');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertStringStartsWith('ESI request failed: Connection refused', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -616,22 +482,10 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(500, 'ESI error (500): Internal Server Error', [])
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 500,
-                'error' => 'ESI error (500): Internal Server Error',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('ESI error (500): Internal Server Error');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame(500, $result['statusCode']);
-        self::assertStringStartsWith('ESI error (500): Internal Server Error', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -654,22 +508,10 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(404, 'ESI error (404): Not found', [])
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 404,
-                'error' => 'ESI error (404): Not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('ESI error (404): Not found');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/99999');
-
-        self::assertFalse($result['success']);
-        self::assertSame(404, $result['statusCode']);
-        self::assertSame('ESI error (404): Not found', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/99999');
     }
 
     #[Test]
@@ -692,22 +534,10 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(200, 'Failed to decode body.', [])
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 200,
-                'error' => 'Failed to decode body.',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Failed to decode body.');
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
-
-        self::assertFalse($result['success']);
-        self::assertSame(200, $result['statusCode']);
-        self::assertSame('Failed to decode body.', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     #[Test]
@@ -730,20 +560,11 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willReturn($response);
 
-        $this->responseBuilder
-            ->method('error')
-            ->willReturnCallback(fn($code, $msg, $headers) => [
-                'success' => false,
-                'statusCode' => $code,
-                'error' => $msg,
-                'headers' => $headers,
-            ]);
-
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Failed to decode body.');
 
         // Empty body should fail to decode
-        self::assertFalse($result['success']);
-        self::assertSame('Failed to decode body.', $result['error']);
+        $this->tools->esiRequest(12345, '/universe/stations/1');
     }
 
     private function createCharacterWithToken(bool $valid): Character

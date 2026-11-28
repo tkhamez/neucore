@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Exception\ToolCallException;
 use Neucore\Entity\EveLogin;
 use Neucore\Exception\RuntimeException;
 use Neucore\Factory\RepositoryFactory;
@@ -69,21 +70,21 @@ class EsiTools
         }
 
         if ($characterId <= 0) {
-            return $this->responseBuilder->error(0, 'Character ID must be a positive integer');
+            throw new ToolCallException('Character ID must be a positive integer');
         }
 
         $character = $this->repositoryFactory->getCharacterRepository()->find($characterId);
         if ($character === null) {
-            return $this->responseBuilder->error(0, 'Character not found');
+            throw new ToolCallException('Character not found');
         }
 
         if (!$this->appAuth->isPlayerAllowed($character->getPlayer()->getId())) {
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         $esiToken = $character->getEsiToken(self::DEFAULT_EVE_LOGIN);
         if ($esiToken === null || $esiToken->getValidToken() !== true) {
-            return $this->responseBuilder->error(0, 'Character has no valid ESI token for the default login');
+            throw new ToolCallException('Character has no valid ESI token for the default login');
         }
 
         $limit = EsiClient::getLimitWaitTime(
@@ -105,10 +106,8 @@ class EsiTools
             default => null,
         };
         if ($message !== null) {
-            return $this->responseBuilder->error(
-                429,
-                $message,
-                [EsiClient::HEADER_RETRY_AFTER => (string) max(1, $limit['retryAt'] - time())],
+            throw new ToolCallException(
+                "$message Retry after " . max(1, $limit['retryAt'] - time())
             );
         }
 
@@ -123,19 +122,15 @@ class EsiTools
                 $compatibilityDate,
             );
         } catch (RuntimeException $e) {
-            $statusCode = match ($e->getCode()) {
-                568420, 568421, 568422 => 400,
-                default => 500,
-            };
             $errorMessage = match ($e->getCode()) {
                 568420 => EsiClientInterface::ERROR_CHARACTER_NOT_FOUND,
                 568421 => EsiClientInterface::ERROR_INVALID_TOKEN,
                 568422 => EsiClientInterface::ERROR_INVALID_ESI_PATH,
                 default => EsiClientInterface::ERROR_UNKNOWN,
             };
-            return $this->responseBuilder->error($statusCode, $errorMessage);
+            throw new ToolCallException($errorMessage);
         } catch (ClientExceptionInterface $e) {
-            return $this->responseBuilder->error(0, 'ESI request failed: ' . $e->getMessage());
+            throw new ToolCallException('ESI request failed: ' . $e->getMessage());
         }
 
         $statusCode = $response->getStatusCode();
@@ -167,16 +162,12 @@ class EsiTools
         }
 
         if ($statusCode >= 400) {
-            return $this->responseBuilder->error(
-                $statusCode,
-                "ESI error ($statusCode): $responseBody",
-                $headers,
-            );
+            throw new ToolCallException("ESI error ($statusCode): $responseBody");
         }
 
         $decoded = json_decode($responseBody, true);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            return $this->responseBuilder->error($statusCode, 'Failed to decode body.', $headers);
+            throw new ToolCallException('Failed to decode body.');
         }
 
         return $this->responseBuilder->success($decoded, $headers);

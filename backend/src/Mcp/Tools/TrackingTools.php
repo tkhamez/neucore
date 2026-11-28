@@ -6,6 +6,7 @@ namespace Neucore\Mcp\Tools;
 
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
+use Mcp\Exception\ToolCallException;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\ResponseBuilder;
@@ -52,11 +53,11 @@ class TrackingTools
     ): array {
         $corporation = $this->repositoryFactory->getCorporationRepository()->find($corporationId);
         if ($corporation === null) {
-            return $this->responseBuilder->error(0, 'Corporation not found');
+            throw new ToolCallException('Corporation not found');
         }
 
         if (!$this->appAuth->isCorporationAllowed($corporationId)) {
-            return $this->responseBuilder->error(403, 'Forbidden');
+            throw new ToolCallException('Forbidden');
         }
 
         $repository = $this->repositoryFactory->getCorporationMemberRepository();

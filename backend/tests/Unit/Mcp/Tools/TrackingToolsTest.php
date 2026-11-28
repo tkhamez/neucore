@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp\Tools;
 
+use Mcp\Exception\ToolCallException;
 use Neucore\Entity\Corporation;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
@@ -457,21 +458,10 @@ class TrackingToolsTest extends TestCase
             ->method('getCorporationMemberRepository')
             ->willReturn($repository);
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(0, 'Corporation not found')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 0,
-                'error' => 'Corporation not found',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Corporation not found');
 
-        $result = $this->tools->getMemberTracking(99999);
-
-        self::assertFalse($result['success']);
-        self::assertSame('Corporation not found', $result['error']);
+        $this->tools->getMemberTracking(99999);
     }
 
     #[Test]
@@ -498,22 +488,10 @@ class TrackingToolsTest extends TestCase
             $appAuth,
         );
 
-        $this->responseBuilder
-            ->expects(self::once())
-            ->method('error')
-            ->with(403, 'Forbidden')
-            ->willReturn([
-                'success' => false,
-                'statusCode' => 403,
-                'error' => 'Forbidden',
-                'headers' => [],
-            ]);
+        self::expectException(ToolCallException::class);
+        self::expectExceptionMessage('Forbidden');
 
-        $result = $tools->getMemberTracking(100);
-
-        self::assertFalse($result['success']);
-        self::assertSame(403, $result['statusCode']);
-        self::assertSame('Forbidden', $result['error']);
+        $tools->getMemberTracking(100);
     }
 
     #[Test]
