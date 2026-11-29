@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "postinstall": "node bin/install-swagger-ui.js",
-    "serve": "vite",
+    "dev": "vite",
     "build": "vite build",
     "license-checker": "license-checker-rseidelsohn --summary --onlyAllow 'MIT;Apache-2.0;0BSD;BSD-2-Clause;BSD-3-Clause;ISC;Python-2.0;PSF-2.0;CC-BY-3.0;CC-BY-4.0;CC0-1.0;MPL-2.0;BlueOak-1.0.0;Unlicense'",
     "license-checker:unknown": "license-checker-rseidelsohn --onlyunknown"

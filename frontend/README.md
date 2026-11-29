@@ -30,7 +30,7 @@ npm run build
 
 Compiles and hot-reloads for development:
 ```
-npm run serve
+npm run dev
 ```
 
 ## Style Guide
