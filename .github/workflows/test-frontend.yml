@@ -1,0 +1,52 @@
+name: Test Frontend
+
+on:
+  push:
+    branches: ['*']
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout # https://github.com/actions/checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Java # https://github.com/actions/setup-java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: 'temurin'
+          java-version: 17
+      - name: Setup Node.js # https://github.com/actions/setup-node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - name: Setup PHP # https://github.com/shivammathur/setup-php
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: 8.4
+          extensions: gmp
+          tools: composer:v2
+
+      - name: Generate OpenAPI Spec
+        run: |
+          cd backend
+          composer install --no-dev --no-interaction
+          composer openapi
+      - name: Generate OpenAPI client
+        run: |
+          cd frontend
+          ./openapi.sh
+
+      - name: Install OpenAPI client
+        run: |
+          cd frontend/neucore-js-client
+          npm install --ignore-scripts
+      - name: Install
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Test
+        run: |
+          cd frontend
+          npm test
