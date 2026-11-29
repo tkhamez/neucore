@@ -10,9 +10,8 @@
  *   import {calls, resetApiMock, respondApi} from "../mocks/neucoreJsClient.js";
  *   vi.mock("neucore-js-client", async () => import("../mocks/neucoreJsClient.js"));
  *
- * The mock level stays valid after the NeucoreApi adapter is introduced,
- * because the adapter imports "neucore-js-client" as well (see
- * REFACTOR-ENTITY-RELATION-EDIT.md, Part 0).
+ * Mocking at the package level (rather than at a higher wrapper) keeps the
+ * tests valid even if the client gets wrapped or replaced later.
  */
 
 /**
