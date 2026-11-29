@@ -57,16 +57,39 @@ function createApi(className) {
     });
 }
 
-class AllianceApi {
-    constructor() {
-        return createApi("AllianceApi");
-    }
+/**
+ * Creates an Api class whose constructor returns a recording Proxy.
+ *
+ * @param {string} className The class name recorded in `calls`.
+ * @returns {function(new): object}
+ */
+function createApiClass(className) {
+    return class {
+        constructor() {
+            return createApi(className);
+        }
+    };
 }
 
-class CorporationApi {
-    constructor() {
-        return createApi("CorporationApi");
-    }
-}
+/**
+ * Static configuration surface of the generated client. App.vue sets
+ * `ApiClient.instance.basePath` and `ApiClient.instance.plugins` on it.
+ */
+export const ApiClient = {
+    instance: {},
+};
 
-export {AllianceApi, CorporationApi};
+export const AllianceApi = createApiClass("AllianceApi");
+export const AppApi = createApiClass("AppApi");
+export const AuthApi = createApiClass("AuthApi");
+export const CharacterApi = createApiClass("CharacterApi");
+export const CorporationApi = createApiClass("CorporationApi");
+export const ESIApi = createApiClass("ESIApi");
+export const GroupApi = createApiClass("GroupApi");
+export const PlayerApi = createApiClass("PlayerApi");
+export const PluginAdminApi = createApiClass("PluginAdminApi");
+export const RoleApi = createApiClass("RoleApi");
+export const ServiceApi = createApiClass("ServiceApi");
+export const SettingsApi = createApiClass("SettingsApi");
+export const StatisticsApi = createApiClass("StatisticsApi");
+export const WatchlistApi = createApiClass("WatchlistApi");

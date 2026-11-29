@@ -176,11 +176,11 @@ export default {
             });
         },
 
-         /**
+        /**
          * @param {string} type Players, Alliances or Corporations
          * @param {number} id
          */
-         removeFromAllowlist(type, id) {
+        removeFromAllowlist(type, id) {
             if (!this.id) {
                 return;
             }
