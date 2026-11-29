@@ -35,6 +35,10 @@ dd mm yyyy
 
 - MCP server: optimised tool registration
 
+**Fixes**
+
+- Readded missing redirect parameter to login links from Markdown.
+
 ## 3.4.0 
 
 21 Nov 2026

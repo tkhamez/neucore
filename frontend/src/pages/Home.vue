@@ -339,7 +339,6 @@ export default {
 
         this.loginHost = Data.envVars.backendHost;
 
-        loginAddRedirect(this);
         getEveLogins(this);
     },
 
@@ -347,6 +346,7 @@ export default {
         settings() {
             this.markdownHtml = this.md.render(this.settings.customization_home_markdown);
             this.markdownLoginText = this.md.render(this.settings.customization_login_text);
+            loginAddRedirect(this);
         },
 
         player() {
@@ -434,7 +434,7 @@ function loginAddRedirect(vm) {
 
     vm.redirectQuery = `?redirect=${window.location.hash.substring(1)}`;
 
-    // Add redirect query to login links in custom markdown
+    // Add redirect query to log in links in custom markdown
     const markdownHtml = document.createElement("div");
     markdownHtml.innerHTML = vm.markdownLoginText;
     for (const link of markdownHtml.getElementsByTagName('a')) {
