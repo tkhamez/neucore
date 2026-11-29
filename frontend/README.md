@@ -8,6 +8,7 @@ The frontend is based on [Vue.js](https://vuejs.org) and [Bootstrap](https://get
 
 - [Install](#install)
 - [Development Server](#development-server)
+- [Testing](#testing)
 - [Style Guide](#style-guide)
 - [OpenAPI Client](#openapi-client)
 
@@ -32,6 +33,29 @@ Compiles and hot-reloads for development:
 ```
 npm run dev
 ```
+
+## Testing
+
+Tests are run with [Vitest](https://vitest.dev) in a happy-dom environment. The test
+configuration lives in `vitest.config.js` (separate from and not merged with
+`vite.config.js`; it only needs the Vue plugin and the multiselect alias).
+
+```
+npm test            # run all tests once
+npm run test:watch  # re-run on changes
+npm run test:coverage
+```
+
+Tests live in `frontend/tests/`, mirroring the `backend/tests/` layout
+(unit tests in `tests/Unit/`). Notes for writing tests:
+
+- `tests/helpers.js` provides `createTestStore()` and `mountWithGlobals()`, which
+  apply the same global setup as `main.js` (the `store` provide and the `emitter`
+  global property).
+- `bootstrap` is globally aliased to a no-op double (`tests/mocks/bootstrap.js`),
+  so individual tests do not need `vi.mock("bootstrap")`.
+- The generated client can be mocked at the source with
+  `vi.mock("neucore-js-client", …)`.
 
 ## Style Guide
 

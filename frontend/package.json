@@ -6,6 +6,9 @@
     "postinstall": "node bin/install-swagger-ui.js",
     "dev": "vite",
     "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "license-checker": "license-checker-rseidelsohn --summary --onlyAllow 'MIT;Apache-2.0;0BSD;BSD-2-Clause;BSD-3-Clause;ISC;Python-2.0;PSF-2.0;CC-BY-3.0;CC-BY-4.0;CC0-1.0;MPL-2.0;BlueOak-1.0.0;Unlicense'",
     "license-checker:unknown": "license-checker-rseidelsohn --onlyunknown"
   },
@@ -32,13 +35,17 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
+    "@vitest/coverage-v8": "^5.1.1",
     "@vue/compiler-sfc": "^3.5.30",
+    "@vue/test-utils": "^2.6.0",
     "dotenv": "^18.0.10",
     "dotenv-expand": "^1000.0.0",
+    "happy-dom": "^21.0.4",
     "license-checker-rseidelsohn": "^5.0.1",
     "rollup-plugin-license": "^3.7.2",
     "sass": "^1.98.0",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": "^24",

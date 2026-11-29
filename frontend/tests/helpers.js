@@ -1,0 +1,75 @@
+/**
+ * Helpers shared by the frontend tests.
+ */
+
+import {reactive, readonly} from "vue";
+import {createNanoEvents} from "nanoevents";
+import {mount} from "@vue/test-utils";
+
+/**
+ * Creates a minimal test store mirroring the structure of src/store.js
+ * (components use the injected store as `store.state.<section>`).
+ *
+ * @param {object} [stateOverrides] Optional section overrides for the state.
+ * @returns {object} The store object to provide as `store`.
+ */
+export function createTestStore(stateOverrides = {}) {
+    return {
+        state: readonly(reactive({
+            player: {
+                id: 0,
+                name: "",
+                hasPassword: false,
+                status: "",
+                roles: [],
+                characters: [],
+                groups: [],
+                managerGroups: [],
+                managerApps: [],
+            },
+            settings: {
+                esiHost: "",
+                esiCompatibilityDate: "",
+                repository: "",
+                customization_document_title: "",
+                customization_website: "",
+                customization_nav_title: "",
+            },
+            loadingCount: 0,
+            ...stateOverrides,
+        })),
+    };
+}
+
+/**
+ * Mounts a component with the same global setup that main.js applies to the
+ * app: the `store` provide and the `emitter` global property.
+ *
+ * @param {object} component The component definition to mount.
+ * @param {object} [options] Options for VTU's mount(). The optional `store`
+ *   property is consumed by this helper (state overrides for createTestStore)
+ *   and is not passed to mount().
+ * @returns {{wrapper: object, store: object, emitter: object}} The wrapper and
+ *   the store/emitter instances created for this mount, for assertions.
+ */
+export function mountWithGlobals(component, options = {}) {
+    const {store: stateOverrides, global, ...mountOptions} = options;
+    const store = createTestStore(stateOverrides);
+    const emitter = createNanoEvents();
+    const globalOptions = global || {};
+    const wrapper = mount(component, {
+        ...mountOptions,
+        global: {
+            ...globalOptions,
+            provide: {store, ...(globalOptions.provide || {})},
+            config: {
+                ...(globalOptions.config || {}),
+                globalProperties: {
+                    emitter,
+                    ...((globalOptions.config || {}).globalProperties || {}),
+                },
+            },
+        },
+    });
+    return {wrapper, store, emitter};
+}

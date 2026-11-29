@@ -39,6 +39,10 @@ dd mm yyyy
 
 - Readded missing redirect parameter to login links from Markdown.
 
+**Development**
+
+- Added frontend tests - finally
+
 ## 3.4.0 
 
 21 Nov 2026

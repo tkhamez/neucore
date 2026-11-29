@@ -69,6 +69,13 @@ Java is available in the `neucore_node` container for the OpenAPI Generator.
   (or `--filter TestName::method`).
 - Tests with coverage: `docker compose exec neucore_php vendor/bin/phpunit --coverage-clover=var/logs/clover.xml`.
 
+## Frontend tests
+
+- Vitest + Vue Test Utils (happy-dom); standalone config `frontend/vitest.config.js`.
+  Tests live in `frontend/tests/`, mirroring the backend layout. For helpers and
+  client-mocking details, see `frontend/README.md` (Testing).
+- Run: `docker compose exec neucore_node npm test` (or `npm run test:watch`, `npm run test:coverage`).
+
 ## Code style & static analysis
 
 - PHP style: PER CS, config `backend/config/php-cs-fixer.dist.php`.
@@ -77,7 +84,8 @@ Java is available in the `neucore_node` container for the OpenAPI Generator.
 - Max line length: **120 characters**. Not enforced by any tool, but it is a hard requirement in all new or
   modified code (backend and frontend).
 - Frontend: 4-space indent, 120 char line max. No linter/formatter — manual compliance.
-- Verification order: `composer style:check && composer phpstan && composer compat && composer test`.
+- Verification order: `composer style:check && composer phpstan && composer compat && composer test`,
+  plus `docker compose exec neucore_node npm test` for frontend changes.
 
 ## Build / codegen order
 

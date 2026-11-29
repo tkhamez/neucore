@@ -45,7 +45,7 @@ Backend:
 
 ## Code Style and Quality
 
-### PHP
+### Backend
 
 - **Standard**: [PER Coding Style](https://www.php-fig.org/per/coding-style/) 
 - **Static Analysis**: PHPStan Level 8 (configured in `backend/phpstan.neon`)
@@ -63,6 +63,11 @@ composer test           # Run tests
 
 - **Indent**: 4 spaces
 - **Line length**: Maximum 120 characters
+
+Run tests - in the `neucore_node` container:
+```bash
+npm test
+```
 
 ### Generated Files
 
