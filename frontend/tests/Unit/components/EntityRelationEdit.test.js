@@ -545,4 +545,91 @@ describe("EntityRelationEdit.vue", () => {
             expect(wrapper.vm.tableContent).toEqual([]);
         });
     });
+
+    /**
+     * Characterisation tests for getWithGroups() in
+     * src/components/EntityRelationEdit.vue.
+     *
+     * They pin down the current behaviour of the dynamic API dispatch
+     * (`api[method].apply(…)`): the method only runs for Group — corporations
+     * → CorporationApi.userCorporationWithGroups, alliances →
+     * AllianceApi.withGroups, any other content type → no call — and passes
+     * no entity parameter, that the loaded list is stored in withGroups, that
+     * the list is reset before loading, and that errors are handled silently.
+     *
+     * The component is mounted with type, contentType and typeId, so mounted()
+     * runs the full load sequence (getSelectContent, getTableContent,
+     * getWithGroups, fetchDirector) — the same sequence the app runs when a
+     * parent renders the component for an existing entity.
+     */
+    describe("getWithGroups()", () => {
+        const fn = expect.any(Function); // the trailing callback argument of every API call
+
+        it("loads the corporations with groups for Group when mounted", () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations", typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "corporations", args: [7, fn]},
+                {className: "CorporationApi", method: "userCorporationWithGroups", args: [fn]},
+            ]);
+            expect(wrapper.vm.withGroups).toEqual(corporationsData);
+        });
+
+        it("loads the alliances with groups for Group when mounted", () => {
+            respondApi(null, alliancesData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances", typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "alliances", args: [7, fn]},
+                {className: "AllianceApi", method: "withGroups", args: [fn]},
+            ]);
+            expect(wrapper.vm.withGroups).toEqual(alliancesData);
+        });
+
+        it("makes no withGroups call for corporations of other types", () => {
+            respondApi(null, {corporations: corporationsData}, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations", typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.withGroups).toEqual([]);
+        });
+
+        it("makes no withGroups call for other content types of Group", () => {
+            respondApi(null, managersData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers", typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "groupManagers", args: [fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.withGroups).toEqual([]);
+        });
+
+        it("stays silent and keeps the list empty when the request fails", () => {
+            respondApi("Error", null, 403);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Group", contentType: "alliances", typeId: 7});
+            const messages = collectMessages(emitter);
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "alliances", args: [7, fn]},
+                {className: "AllianceApi", method: "withGroups", args: [fn]},
+            ]);
+            expect(wrapper.vm.withGroups).toEqual([]);
+            expect(messages).toEqual([]);
+        });
+
+        it("resets the list on a subsequent failed request", () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations", typeId: 7});
+            respondApi("Error", null, 403);
+
+            wrapper.vm.getWithGroups();
+
+            expect(calls.length).toBe(3);
+            expect(wrapper.vm.withGroups).toEqual([]);
+        });
+    });
 });
