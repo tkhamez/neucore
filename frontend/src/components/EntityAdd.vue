@@ -37,7 +37,7 @@ import {toRef} from "vue";
 import {debounce} from "../classes/Debounce";
 import {Modal} from "bootstrap";
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {AllianceApi, CorporationApi} from 'neucore-js-client';
+import {apis, callApi} from "../classes/NeucoreApi";
 import Data from "../classes/Data";
 import Helper from "../classes/Helper";
 
@@ -123,34 +123,33 @@ const searchAlliCorpDelayed = debounce((vm, query) => {
     });
 }, 250);
 
-function addAlliCorp(vm) {
+async function addAlliCorp(vm) {
     if (!vm.searchSelected) {
         return;
     }
 
-    let api;
-    let method = 'add';
+    let fn;
     if (vm.addType === 'Corporation') {
-        api = new CorporationApi();
-        method = 'userCorporationAdd';
+        fn = apis.corporation.userCorporationAdd.bind(apis.corporation);
     } else if (vm.addType === 'Alliance') {
-        api = new AllianceApi();
+        fn = apis.alliance.add.bind(apis.alliance);
     } else {
         return;
     }
 
-    api[method].apply(api, [vm.searchSelected.id, (error, data, response) => {
-        if (response.statusCode === 409) {
+    try {
+        const data = await callApi(fn, vm.searchSelected.id);
+        vm.addAlliCorpModal.hide();
+        vm.h.message(`${vm.addType} "[${data.ticker}] ${data.name}" added.`, 'success');
+        vm.$emit('success');
+    } catch (error) {
+        if (error.status === 409) {
             vm.h.message(`${vm.addType} already exist.`, 'warning');
-        } else if (response.statusCode === 404) {
+        } else if (error.status === 404) {
             vm.h.message(`${vm.addType} not found.`, 'error');
-        } else if (error) {
-            vm.h.message(`Error adding ${vm.addType}.`, 'error');
         } else {
-            vm.addAlliCorpModal.hide();
-            vm.h.message(`${vm.addType} "[${data.ticker}] ${data.name}" added.`, 'success');
-            vm.$emit('success');
+            vm.h.message(`Error adding ${vm.addType}.`, 'error');
         }
-    }]);
+    }
 }
 </script>
