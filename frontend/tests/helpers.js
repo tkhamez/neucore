@@ -43,7 +43,7 @@ export function createTestStore(stateOverrides = {}) {
 
 /**
  * Mounts a component with the same global setup that main.js applies to the
- * app: the `store` provide and the `emitter` global property.
+ * app: the `store` provide and the `emitter`/`globalStore` global properties.
  *
  * @param {object} component The component definition to mount.
  * @param {object} [options] Options for VTU's mount(). The optional `store`
@@ -66,6 +66,7 @@ export function mountWithGlobals(component, options = {}) {
                 ...(globalOptions.config || {}),
                 globalProperties: {
                     emitter,
+                    globalStore: store,
                     ...((globalOptions.config || {}).globalProperties || {}),
                 },
             },
