@@ -476,6 +476,7 @@ export default {
 
             let api;
             let method;
+
             if (this.type === 'Group') {
                 api = new GroupApi();
             } else if (this.type === 'App') {
@@ -493,6 +494,7 @@ export default {
             } else if (this.type === 'Role') {
                 api = new RoleApi();
             }
+
             if (this.type === 'Group' && this.contentType === 'managers') {
                 method = 'userGroupManagers';
             } else if (this.type === 'App' && this.contentType === 'managers') {
@@ -543,6 +545,7 @@ export default {
             } else if (this.type === 'Role') {
                 method = 'userRoleRequiredGroups';
             }
+
             if (!api || !method) {
                 return;
             }

@@ -1,3 +1,5 @@
+// noinspection DuplicatedCode
+
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import EntityRelationEdit from "../../../src/components/EntityRelationEdit.vue";
 import {mountWithGlobals} from "../../helpers.js";
@@ -8,6 +10,9 @@ vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"
 const managersData = [{id: 5, name: "Manager One"}];
 const groupsData = [{id: 9, name: "Group One"}];
 const eveLoginsData = [{id: 77, login: "test.login", characterName: "Test Character"}];
+const corporationsData = [{id: 21, name: "Corporation One", ticker: "ONE"}];
+const alliancesData = [{id: 31, name: "Alliance One", ticker: "ALL"}];
+const playerData = {id: 7, name: "Test Account", groups: groupsData};
 
 function mountEntityRelationEdit(props) {
     return mountWithGlobals(EntityRelationEdit, {
@@ -156,6 +161,388 @@ describe("EntityRelationEdit.vue", () => {
             expect(calls.length).toBe(2);
             expect(wrapper.vm.selectContentLoaded).toEqual([]);
             expect(messages).toEqual([]);
+        });
+    });
+
+    /**
+     * Characterisation tests for getTableContent() in
+     * src/components/EntityRelationEdit.vue.
+     *
+     * They pin down the current behaviour of the dynamic API dispatch
+     * (`api[method].apply(…)`): which method of which API class is called for
+     * each (type, contentType) combination, which parameter is passed (typeId,
+     * except Role → typeName), how the response is transformed into
+     * tableContent, that combinations without a matching method make no API
+     * call, that the table content is reset before loading, and that errors
+     * are handled silently (Player additionally emits activePlayer with null).
+     *
+     * The component is mounted with type/contentType but without typeId, so
+     * mounted() runs only getSelectContent(). Setting typeId afterwards
+     * triggers the typeId watcher, which calls getTableContent() (and
+     * fetchDirector() for Corporation groups) — the same sequence the app
+     * runs when a parent sets the entity. getWithGroups() is not part of
+     * this flow (only mounted() and the contentType watcher call it).
+     */
+    describe("getTableContent()", () => {
+        const fn = expect.any(Function); // the trailing callback argument of every API call
+
+        it("loads the group managers for Group", async () => {
+            respondApi(null, managersData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "groupManagers", args: [fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(managersData);
+        });
+
+        it("loads the app managers for App", async () => {
+            respondApi(null, managersData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "managers"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "appManagers", args: [fn]},
+                {className: "AppApi", method: "managers", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(managersData);
+        });
+
+        it("loads the group corporations for Group", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "corporations", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(corporationsData);
+        });
+
+        it("loads the group alliances for Group", async () => {
+            respondApi(null, alliancesData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "alliances", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(alliancesData);
+        });
+
+        it("loads the app groups and takes data.groups", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("loads the app roles, converts them to objects and drops the app role", async () => {
+            respondApi(null, {roles: ["app", "tracking", "mcp"]}, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "roles"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual([
+                {id: "tracking", name: "tracking"},
+                {id: "mcp", name: "mcp"},
+            ]);
+        });
+
+        it("loads the app EVE logins and takes data.eveLogins", async () => {
+            respondApi(null, eveLoginsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "eveLogins"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {eveLogins: eveLoginsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "SettingsApi", method: "userSettingsEveLoginList", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(eveLoginsData);
+        });
+
+        it("loads the app corporations and takes data.corporations", async () => {
+            respondApi(null, {corporations: corporationsData}, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(corporationsData);
+        });
+
+        it("falls back to an empty list when the app response has no corporations", async () => {
+            respondApi(null, {}, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(wrapper.vm.tableContent).toEqual([]);
+        });
+
+        it("loads the app access groups and takes data.accessGroups", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "accessGroups"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {accessGroups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("falls back to an empty list when the app response has no access groups", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "accessGroups"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {}, 200);
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(wrapper.vm.tableContent).toEqual([]);
+        });
+
+        it("loads the player groups and passes the full data to the parent", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, playerData, 200);
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+            expect(wrapper.emitted("activePlayer")).toEqual([[playerData]]);
+        });
+
+        it("loads the required groups for Group", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "requiredGroups"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "requiredGroups", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("loads the forbidden groups for Group", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "forbiddenGroups"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "userGroupForbiddenGroups", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("loads the tracking groups for Corporation", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
+                {className: "CorporationApi", method: "corporationTrackingDirector", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("loads the groups for Watchlist", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("loads the manager groups for Watchlist", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groupsManage"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "WatchlistApi", method: "watchlistManagerGroupList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("loads the alliances for Watchlist", async () => {
+            respondApi(null, alliancesData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistAllianceList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(alliancesData);
+        });
+
+        it("loads the corporations for Watchlist", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistCorporationList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(corporationsData);
+        });
+
+        it("loads the alliances for WatchlistKicklist", async () => {
+            respondApi(null, alliancesData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(alliancesData);
+        });
+
+        it("loads the corporations for WatchlistKicklist", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(corporationsData);
+        });
+
+        it("loads the alliances for WatchlistAllowlist", async () => {
+            respondApi(null, alliancesData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(alliancesData);
+        });
+
+        it("loads the corporations for WatchlistAllowlist", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationList", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(corporationsData);
+        });
+
+        it("loads the required groups for Role using the type name as parameter", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Role", contentType: "groups"});
+
+            await wrapper.setProps({typeName: "user-chars"});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "RoleApi", method: "userRoleRequiredGroups", args: ["user-chars", fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+        });
+
+        it("makes no API call for player managers", async () => {
+            const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "managers"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls.length).toBe(0);
+            expect(wrapper.vm.tableContent).toEqual([]);
+        });
+
+        it("stays silent and keeps the table empty when the request fails", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
+            const messages = collectMessages(emitter);
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "groupManagers", args: [fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual([]);
+            expect(messages).toEqual([]);
+        });
+
+        it("emits an empty active player when the player request fails", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual([]);
+            expect(wrapper.emitted("activePlayer")).toEqual([[null]]);
+        });
+
+        it("resets the table content on a subsequent failed request", async () => {
+            respondApi(null, managersData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
+            await wrapper.setProps({typeId: 7});
+            respondApi("Error", null, 403);
+
+            wrapper.vm.getTableContent();
+
+            expect(calls.length).toBe(3);
+            expect(wrapper.vm.tableContent).toEqual([]);
         });
     });
 });
