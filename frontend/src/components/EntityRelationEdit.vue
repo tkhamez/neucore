@@ -502,13 +502,17 @@ export default {
             } else if (this.type === 'Group' && this.contentType === 'alliances') {
                 method = 'alliances';
             } else if (
-                this.type === 'App' &&
-                (this.contentType === 'groups' || this.contentType === 'roles' ||
-                    this.contentType === 'eveLogins' || this.contentType === 'corporations' ||
-                    this.contentType === 'accessGroups')
+                this.type === 'App'
+                && (
+                    this.contentType === 'groups'
+                    || this.contentType === 'roles'
+                    || this.contentType === 'eveLogins'
+                    || this.contentType === 'corporations'
+                    || this.contentType === 'accessGroups'
+                )
             ) {
                 method = 'show';
-            } else if ((this.type === 'App' || this.type === 'Player') && this.contentType === 'groups') {
+            } else if (this.type === 'Player' && this.contentType === 'groups') {
                 method = 'showById';
             } else if (this.type === 'Group' && this.contentType === 'requiredGroups') {
                 method = 'requiredGroups';
