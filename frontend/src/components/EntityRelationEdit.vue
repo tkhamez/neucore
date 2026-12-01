@@ -641,7 +641,7 @@ export default {
         },
 
         /**
-         * @param {number} id ID of the entity to be added or removed
+         * @param {number|string} id ID of the entity or role name to be added or removed
          * @param {string} action "add" or "remove"
          */
         addOrRemoveEntityToEntity(id, action) {

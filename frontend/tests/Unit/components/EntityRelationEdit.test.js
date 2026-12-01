@@ -2,6 +2,7 @@
 
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import EntityRelationEdit from "../../../src/components/EntityRelationEdit.vue";
+import Data from "../../../src/classes/Data.js";
 import {mountWithGlobals} from "../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
@@ -14,13 +15,14 @@ const corporationsData = [{id: 21, name: "Corporation One", ticker: "ONE"}];
 const alliancesData = [{id: 31, name: "Alliance One", ticker: "ALL"}];
 const playerData = {id: 7, name: "Test Account", groups: groupsData};
 
-function mountEntityRelationEdit(props) {
+function mountEntityRelationEdit(props, storeOverrides) {
     return mountWithGlobals(EntityRelationEdit, {
         props: {
             type: "",
             contentType: "",
             ...props,
         },
+        store: storeOverrides,
         global: {
             stubs: {Multiselect: true, CharacterSearch: true, CharacterResult: true},
         },
@@ -31,6 +33,12 @@ function collectMessages(emitter) {
     const messages = [];
     emitter.on("message", message => messages.push(message));
     return messages;
+}
+
+function collectPlayerChanges(emitter) {
+    const events = [];
+    emitter.on("playerChange", () => events.push("playerChange"));
+    return events;
 }
 
 describe("EntityRelationEdit.vue", () => {
@@ -630,6 +638,617 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls.length).toBe(3);
             expect(wrapper.vm.withGroups).toEqual([]);
+        });
+    });
+
+    /**
+     * Characterisation tests for addOrRemoveEntityToEntity() in
+     * src/components/EntityRelationEdit.vue.
+     *
+     * They pin down the current behaviour of the dynamic API dispatch
+     * (`api[method].apply(…)` via the module-level callApi() helper): which
+     * method of which API class is called for each (type, contentType)
+     * combination when adding and when removing, the parameter order
+     * ((typeId, id), inverted to (id, typeId) for Player, Group corporations
+     * and Group alliances; Role uses the type name), the HTTP 400 warning
+     * messages (without a table refresh), silent handling of other errors,
+     * and the post-success side effects (playerChange event, getWithGroups()
+     * for Group corporations/alliances, table refresh via getTableContent()).
+     *
+     * The component is mounted with type/contentType, typeId is set
+     * afterwards (typeId watcher: getTableContent + fetchDirector), and the
+     * method under test is then called directly. The routing tests use a
+     * failing response, so no refresh runs and the recorded calls after the
+     * baseline are exactly the add and remove calls.
+     */
+    describe("addOrRemoveEntityToEntity()", () => {
+        const fn = expect.any(Function); // the trailing callback argument of every API call
+
+        it("adds and removes groups of an App", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddGroup", args: [7, 9, fn]},
+                {className: "AppApi", method: "userAppRemoveGroup", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes roles of an App", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "roles"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity("tracking", "add");
+            wrapper.vm.addOrRemoveEntityToEntity("tracking", "remove");
+
+            expect(calls).toEqual([
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "addRole", args: [7, "tracking", fn]},
+                {className: "AppApi", method: "removeRole", args: [7, "tracking", fn]},
+            ]);
+        });
+
+        it("adds and removes EVE logins of an App", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "eveLogins"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(77, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(77, "remove");
+
+            expect(calls).toEqual([
+                {className: "SettingsApi", method: "userSettingsEveLoginList", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddEveLogin", args: [7, 77, fn]},
+                {className: "AppApi", method: "userAppRemoveEveLogin", args: [7, 77, fn]},
+            ]);
+        });
+
+        it("adds and removes corporations of an App", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(21, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
+
+            expect(calls).toEqual([
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddCorporation", args: [7, 21, fn]},
+                {className: "AppApi", method: "userAppRemoveCorporation", args: [7, 21, fn]},
+            ]);
+        });
+
+        it("adds and removes access groups of an App", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "accessGroups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddAccessGroup", args: [7, 9, fn]},
+                {className: "AppApi", method: "userAppRemoveAccessGroup", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes managers of an App", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "managers"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(5, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(5, "remove");
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "appManagers", args: [fn]},
+                {className: "AppApi", method: "managers", args: [7, fn]},
+                {className: "AppApi", method: "addManager", args: [7, 5, fn]},
+                {className: "AppApi", method: "removeManager", args: [7, 5, fn]},
+            ]);
+        });
+
+        it("adds and removes groups of a player (player ID as second parameter)", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "addMember", args: [9, 7, fn]},
+                {className: "GroupApi", method: "removeMember", args: [9, 7, fn]},
+            ]);
+        });
+
+        it("adds and removes corporations of a group (corporation ID as first parameter)", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(21, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "corporations", args: [7, fn]},
+                {className: "CorporationApi", method: "userCorporationAddGroup", args: [21, 7, fn]},
+                {className: "CorporationApi", method: "userCorporationRemoveGroup", args: [21, 7, fn]},
+            ]);
+        });
+
+        it("adds and removes alliances of a group (alliance ID as first parameter)", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(31, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "alliances", args: [7, fn]},
+                {className: "AllianceApi", method: "addGroup", args: [31, 7, fn]},
+                {className: "AllianceApi", method: "removeGroup", args: [31, 7, fn]},
+            ]);
+        });
+
+        it("adds and removes required groups of a group", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "requiredGroups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "requiredGroups", args: [7, fn]},
+                {className: "GroupApi", method: "addRequiredGroup", args: [7, 9, fn]},
+                {className: "GroupApi", method: "removeRequiredGroup", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes forbidden groups of a group", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "forbiddenGroups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "userGroupForbiddenGroups", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAddForbiddenGroup", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupRemoveForbiddenGroup", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes managers of a group", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(5, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(5, "remove");
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "groupManagers", args: [fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAddManager", args: [7, 5, fn]},
+                {className: "GroupApi", method: "userGroupRemoveManager", args: [7, 5, fn]},
+            ]);
+        });
+
+        it("adds and removes tracking groups of a corporation", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
+                {className: "CorporationApi", method: "corporationTrackingDirector", args: [7, fn]},
+                {className: "CorporationApi", method: "addGroupTracking", args: [7, 9, fn]},
+                {className: "CorporationApi", method: "removeGroupTracking", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes groups of a watchlist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groups"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistGroupAdd", args: [7, 9, fn]},
+                {className: "WatchlistApi", method: "watchlistGroupRemove", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes manager groups of a watchlist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groupsManage"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "WatchlistApi", method: "watchlistManagerGroupList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistManagerGroupAdd", args: [7, 9, fn]},
+                {className: "WatchlistApi", method: "watchlistManagerGroupRemove", args: [7, 9, fn]},
+            ]);
+        });
+
+        it("adds and removes alliances of a watchlist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(31, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistAllianceList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistAllianceAdd", args: [7, 31, fn]},
+                {className: "WatchlistApi", method: "watchlistAllianceRemove", args: [7, 31, fn]},
+            ]);
+        });
+
+        it("adds and removes corporations of a watchlist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(21, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistCorporationList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistCorporationAdd", args: [7, 21, fn]},
+                {className: "WatchlistApi", method: "watchlistCorporationRemove", args: [7, 21, fn]},
+            ]);
+        });
+
+        it("adds and removes alliances of the kicklist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(31, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceAdd", args: [7, 31, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceRemove", args: [7, 31, fn]},
+            ]);
+        });
+
+        it("adds and removes corporations of the kicklist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(21, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationAdd", args: [7, 21, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationRemove", args: [7, 21, fn]},
+            ]);
+        });
+
+        it("adds and removes alliances of the allowlist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(31, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceAdd", args: [7, 31, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceRemove", args: [7, 31, fn]},
+            ]);
+        });
+
+        it("adds and removes corporations of the allowlist", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(21, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
+
+            expect(calls).toEqual([
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationAdd", args: [7, 21, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationRemove", args: [7, 21, fn]},
+            ]);
+        });
+
+        it("adds and removes required groups of a role (type name as first parameter)", async () => {
+            respondApi("Error", null, 403);
+            const {wrapper} = mountEntityRelationEdit({type: "Role", contentType: "requiredGroups"});
+
+            await wrapper.setProps({typeName: "user-chars"});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "RoleApi", method: "userRoleRequiredGroups", args: ["user-chars", fn]},
+                {className: "RoleApi", method: "userRoleAddRequiredGroup", args: ["user-chars", 9, fn]},
+                {className: "RoleApi", method: "userRoleRemoveRequiredGroup", args: ["user-chars", 9, fn]},
+            ]);
+        });
+
+        it("refreshes the table after a successful add", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+            const playerChanges = collectPlayerChanges(emitter);
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddGroup", args: [7, 9, fn]},
+                {className: "AppApi", method: "show", args: [7, fn]}, // via getTableContent()
+            ]);
+            expect(playerChanges).toEqual([]);
+        });
+
+        it("reloads the with-groups list and the table after a successful add (Group corporations)", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(21, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "corporations", args: [7, fn]},
+                {className: "CorporationApi", method: "userCorporationAddGroup", args: [21, 7, fn]},
+                {className: "CorporationApi", method: "userCorporationWithGroups", args: [fn]}, // via getWithGroups()
+                {className: "GroupApi", method: "corporations", args: [7, fn]},
+            ]);
+        });
+
+        it("reloads the with-groups list and the table after a successful add (Group alliances)", async () => {
+            respondApi(null, alliancesData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(31, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "alliances", args: [7, fn]},
+                {className: "AllianceApi", method: "addGroup", args: [31, 7, fn]},
+                {className: "AllianceApi", method: "withGroups", args: [fn]}, // getWithGroups()
+                {className: "GroupApi", method: "alliances", args: [7, fn]},
+            ]);
+        });
+
+        it("emits playerChange after adding a tracking group (Corporation)", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Corporation", contentType: "groups"});
+            const playerChanges = collectPlayerChanges(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
+                {className: "CorporationApi", method: "corporationTrackingDirector", args: [7, fn]},
+                {className: "CorporationApi", method: "addGroupTracking", args: [7, 9, fn]},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
+            ]);
+            expect(playerChanges).toEqual(["playerChange"]);
+        });
+
+        it("emits playerChange after adding a watchlist group (Watchlist)", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Watchlist", contentType: "groups"});
+            const playerChanges = collectPlayerChanges(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistGroupAdd", args: [7, 9, fn]},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
+            ]);
+            expect(playerChanges).toEqual(["playerChange"]);
+        });
+
+        it("emits playerChange when the own player is edited (Player)", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Player", contentType: "groups"}, {
+                player: {
+                    id: 7, name: "", hasPassword: false, status: "", roles: [], characters: [],
+                    groups: [], managerGroups: [], managerApps: [],
+                },
+            });
+            const playerChanges = collectPlayerChanges(emitter);
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "addMember", args: [9, 7, fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+            ]);
+            expect(playerChanges).toEqual(["playerChange"]);
+        });
+
+        it("does not emit playerChange when another player is edited (Player)", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
+            const playerChanges = collectPlayerChanges(emitter);
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls.length).toBe(4);
+            expect(playerChanges).toEqual([]);
+        });
+
+        it("emits playerChange when the own account is added as manager (Group)", async () => {
+            respondApi(null, managersData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Group", contentType: "managers"}, {
+                player: {
+                    id: 9, name: "", hasPassword: false, status: "", roles: [], characters: [],
+                    groups: [], managerGroups: [], managerApps: [],
+                },
+            });
+            const playerChanges = collectPlayerChanges(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "groupManagers", args: [fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAddManager", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+            ]);
+            expect(playerChanges).toEqual(["playerChange"]);
+        });
+
+        it("does not emit playerChange when another account is added as manager (Group)", async () => {
+            respondApi(null, managersData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Group", contentType: "managers"}, {
+                player: {
+                    id: 9, name: "", hasPassword: false, status: "", roles: [], characters: [],
+                    groups: [], managerGroups: [], managerApps: [],
+                },
+            });
+            const playerChanges = collectPlayerChanges(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(5, "add");
+
+            expect(calls.length).toBe(4);
+            expect(playerChanges).toEqual([]);
+        });
+
+        it("shows the required-forbidden-group warning on 400 when adding a player", async () => {
+            respondApi("Error", null, 400);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
+            const messages = collectMessages(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "addMember", args: [9, 7, fn]},
+            ]);
+            expect(messages).toEqual([
+                {text: Data.messages.errorRequiredForbiddenGroup, type: "warning", timeout: null},
+            ]);
+        });
+
+        it("shows the role-required-group warning on 400 when adding a group manager", async () => {
+            respondApi("Error", null, 400);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
+            const messages = collectMessages(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "groupManagers", args: [fn]},
+                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAddManager", args: [7, 9, fn]},
+            ]);
+            expect(messages).toEqual([
+                {text: Data.messages.errorRoleRequiredGroup, type: "warning", timeout: null},
+            ]);
+        });
+
+        it("shows the role-required-group warning on 400 when adding an app manager", async () => {
+            respondApi("Error", null, 400);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "App", contentType: "managers"});
+            const messages = collectMessages(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "PlayerApi", method: "appManagers", args: [fn]},
+                {className: "AppApi", method: "managers", args: [7, fn]},
+                {className: "AppApi", method: "addManager", args: [7, 9, fn]},
+            ]);
+            expect(messages).toEqual([
+                {text: Data.messages.errorRoleRequiredGroup, type: "warning", timeout: null},
+            ]);
+        });
+
+        it("stays silent on 400 when removing a player", async () => {
+            respondApi("Error", null, 400);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
+            const messages = collectMessages(emitter);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "removeMember", args: [9, 7, fn]},
+            ]);
+            expect(messages).toEqual([]);
+        });
+
+        it("makes no API call for unsupported combinations", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groupsManage"});
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addOrRemoveEntityToEntity(9, "add");
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+            ]);
+            expect(wrapper.vm.tableContent).toEqual([]);
         });
     });
 });
