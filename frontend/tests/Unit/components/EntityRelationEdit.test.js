@@ -14,6 +14,11 @@ const eveLoginsData = [{id: 77, login: "test.login", characterName: "Test Charac
 const corporationsData = [{id: 21, name: "Corporation One", ticker: "ONE"}];
 const alliancesData = [{id: 31, name: "Alliance One", ticker: "ALL"}];
 const playerData = {id: 7, name: "Test Account", groups: groupsData};
+const selectData = [
+    {id: 9, name: "Group One"},
+    {id: 10, name: "Group Two"},
+    {id: 11, name: "Group Three"},
+];
 
 function mountEntityRelationEdit(props, storeOverrides) {
     return mountWithGlobals(EntityRelationEdit, {
@@ -1249,6 +1254,107 @@ describe("EntityRelationEdit.vue", () => {
                 {className: "GroupApi", method: "userGroupAll", args: [fn]},
             ]);
             expect(wrapper.vm.tableContent).toEqual([]);
+        });
+    });
+
+    /**
+     * Characterisation tests for addAllGroupsToApp() in
+     * src/components/EntityRelationEdit.vue.
+     *
+     * They pin down the current behaviour: the method only runs for an App
+     * with a typeId, adds every option from currentSelectContent (a copy —
+     * the list itself stays untouched) one after another via
+     * userAppAddGroup (typeId, group ID, in list order), refreshes the table
+     * via getTableContent() only after all adds succeeded, stops silently
+     * without a refresh when an add fails, and refreshes immediately when
+     * there is nothing left to add.
+     *
+     * The component is mounted with type/contentType, typeId is set
+     * afterwards, so currentSelectContent holds the select options that are
+     * not yet in the table (via removeSelectedOptions). Group One (id 9) is
+     * already in the table, so the chain starts with Group Two (id 10).
+     */
+    describe("addAllGroupsToApp()", () => {
+        const fn = expect.any(Function); // the trailing callback argument of every API call
+
+        it("adds all remaining groups one after another and refreshes the table", async () => {
+            respondApi(null, selectData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            wrapper.vm.addAllGroupsToApp();
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
+                {className: "AppApi", method: "userAppAddGroup", args: [7, 11, fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+            expect(wrapper.vm.currentSelectContent).toEqual([
+                {id: 10, name: "Group Two"},
+                {id: 11, name: "Group Three"},
+            ]);
+        });
+
+        it("stops without a refresh when an add fails", async () => {
+            respondApi(null, selectData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+            const messages = collectMessages(emitter);
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            respondApi("Error", null, 403);
+            wrapper.vm.addAllGroupsToApp();
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
+            ]);
+            expect(messages).toEqual([]);
+        });
+
+        it("refreshes the table without an add when nothing is left to add", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            expect(wrapper.vm.currentSelectContent).toEqual([]);
+            wrapper.vm.addAllGroupsToApp();
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+            ]);
+        });
+
+        it("makes no calls without a type ID", () => {
+            respondApi(null, selectData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+
+            wrapper.vm.addAllGroupsToApp();
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+            ]);
+        });
+
+        it("makes no calls for a non-App type", () => {
+            respondApi(null, selectData, 200);
+            const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "groups"});
+
+            wrapper.vm.addAllGroupsToApp();
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+            ]);
         });
     });
 });
