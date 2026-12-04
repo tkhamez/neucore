@@ -5,7 +5,7 @@ import {nextTick} from "vue";
 import EntityRelationEdit from "../../../src/components/EntityRelationEdit.vue";
 import Data from "../../../src/classes/Data.js";
 import {mountWithGlobals} from "../../helpers.js";
-import {calls, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
+import {calls, queueResponses, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
 
@@ -15,6 +15,7 @@ const eveLoginsData = [{id: 77, login: "test.login", characterName: "Test Charac
 const corporationsData = [{id: 21, name: "Corporation One", ticker: "ONE"}];
 const alliancesData = [{id: 31, name: "Alliance One", ticker: "ALL"}];
 const playerData = {id: 7, name: "Test Account", groups: groupsData};
+const directorsData = [{playerId: 1, name: "Director One"}];
 const selectData = [
     {id: 9, name: "Group One"},
     {id: 10, name: "Group Two"},
@@ -1409,6 +1410,66 @@ describe("EntityRelationEdit.vue", () => {
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: [fn]},
             ]);
+        });
+    });
+
+    /**
+     * Characterisation tests for fetchDirector() in
+     * src/components/EntityRelationEdit.vue: the remaining direct
+     * neucore-js-client call site of the component. It requests
+     * CorporationApi.corporationTrackingDirector only for the
+     * type/contentType combination Corporation/groups (the other mount
+     * calls already use the NeucoreApi wrapper). Success fills the
+     * directors list, an error (usually 403) keeps it empty and stays
+     * silent.
+     */
+    describe("fetchDirector()", () => {
+        it("fetches the directors for a corporation's groups", async () => {
+            queueResponses(
+                {error: null, data: groupsData, statusCode: 200},
+                {error: null, data: groupsData, statusCode: 200},
+                {error: null, data: directorsData, statusCode: 200},
+            );
+            const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups", typeId: 5});
+            await nextTick();
+
+            expect(calls.map(call => [call.className, call.method])).toEqual([
+                ["GroupApi", "userGroupAll"],
+                ["CorporationApi", "getGroupsTracking"],
+                ["CorporationApi", "corporationTrackingDirector"],
+            ]);
+            expect(calls[2].args).toEqual([5, expect.any(Function)]);
+            expect(wrapper.vm.directors).toEqual(directorsData);
+            expect(wrapper.vm.tableContent).toEqual(groupsData);
+            expect(wrapper.vm.selectContentLoaded).toEqual(groupsData);
+        });
+
+        it("keeps the directors empty and stays silent when the request fails", async () => {
+            queueResponses(
+                {error: null, data: groupsData, statusCode: 200},
+                {error: null, data: groupsData, statusCode: 200},
+                {error: "Error", data: null, statusCode: 403},
+            );
+            const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups", typeId: 5});
+            await nextTick();
+
+            expect(calls.length).toBe(3);
+            expect(wrapper.vm.directors).toEqual([]);
+        });
+
+        it("does not fetch directors for other type/contentType combinations", async () => {
+            queueResponses(
+                {error: null, data: groupsData, statusCode: 200},
+                {error: null, data: {groups: []}, statusCode: 200},
+            );
+            const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups", typeId: 5});
+            await nextTick();
+
+            expect(calls.map(call => [call.className, call.method])).toEqual([
+                ["GroupApi", "userGroupAll"],
+                ["AppApi", "show"],
+            ]);
+            expect(wrapper.vm.directors).toEqual([]);
         });
     });
 });
