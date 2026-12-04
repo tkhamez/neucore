@@ -22,11 +22,28 @@ export const calls = [];
 let response = {error: null, data: null, statusCode: 200, text: ""};
 
 /**
- * Clears the recorded calls and resets the configured response.
+ * @type {{error: *, data: *, statusCode: number, text: string}[]}
+ */
+let queue = [];
+
+/**
+ * Clears the recorded calls, the configured response and the response queue.
  */
 export function resetApiMock() {
     calls.length = 0;
+    queue.length = 0;
     response = {error: null, data: null, statusCode: 200, text: ""};
+}
+
+/**
+ * Queues responses for the next API calls (one response per call). While the
+ * queue is not empty, the next callback pops the first queued response;
+ * otherwise the response configured via respondApi() is used.
+ *
+ * @param {...{error: *, data: *, statusCode: number, text?: string}} responses
+ */
+export function queueResponses(...responses) {
+    queue.push(...responses);
 }
 
 /**
@@ -54,7 +71,13 @@ function createApi(className) {
                 calls.push({className, method: prop, args});
                 const callback = args[args.length - 1];
                 if (typeof callback === "function") {
-                    callback(response.error, response.data, {statusCode: response.statusCode, text: response.text});
+                    const next = queue.length > 0 ? queue.shift() : response;
+                    // the real SuperAgent response carries both `status` and `statusCode`
+                    callback(next.error, next.data, {
+                        statusCode: next.statusCode,
+                        status: next.statusCode,
+                        text: next.text ?? "",
+                    });
                 }
             };
         },
