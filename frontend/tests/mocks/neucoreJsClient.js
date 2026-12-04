@@ -32,7 +32,9 @@ export function resetApiMock() {
 /**
  * Configures what the callback of the next API call receives.
  *
- * @param {string|null} error Error message (truthy for non-2xx responses).
+ * @param {string|{message: string}|null} error Error value (truthy for non-2xx
+ *     responses; the real client passes an Error object, the tests use a string
+ *     or an object with a `message` property).
  * @param {*} data Response data (null for error responses).
  * @param {number} statusCode HTTP status code.
  */
