@@ -19,8 +19,7 @@ Input element to search for characters
 
 <script>
 import {debounce} from '../classes/Debounce';
-import {CharacterApi} from 'neucore-js-client';
-import Util from '../classes/Util';
+import {apis, callApi} from '../classes/NeucoreApi';
 
 export default {
     props: {
@@ -60,22 +59,23 @@ export default {
     },
 }
 
-const findCharacter = debounce(vm => {
-    const api = new CharacterApi();
-    const callback = (error, data) => {
-        if (error) {
-            vm.$emit('result', []);
-            return;
-        }
-        vm.$emit('result', data);
-    };
+const findCharacter = debounce(async vm => {
+    let fn;
+    const params = [vm.searchTerm];
     if (vm.admin) {
-        api.findCharacter(vm.searchTerm, {
+        fn = apis.character.findCharacter.bind(apis.character);
+        params.push({
             currentOnly: vm.currentOnly ? 'true' : 'false',
             plugin: vm.plugin ? 'true' : 'false',
-        }, callback);
+        });
     } else {
-        api.findPlayer(vm.searchTerm, callback);
+        fn = apis.character.findPlayer.bind(apis.character);
+    }
+    try {
+        const data = await callApi(fn, ...params);
+        vm.$emit('result', data);
+    } catch { // 403 usually
+        vm.$emit('result', []);
     }
 }, 250);
 </script>

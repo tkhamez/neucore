@@ -39,9 +39,10 @@ describe("Watchlist--Lists.vue", () => {
      * full call sequence, which includes these mount-time calls.
      */
     describe("mounted()", () => {
-        it("loads the exemption list, alliance list and corporation list in the allow tab", () => {
+        it("loads the exemption list, alliance list and corporation list in the allow tab", async () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7});
+            await nextTick();
 
             expect(calls).toEqual([
                 {className: "WatchlistApi", method: "watchlistExemptionList",
@@ -80,6 +81,7 @@ describe("Watchlist--Lists.vue", () => {
             expect(calls.length).toBe(3);
             respondApi(null, [], 200);
             await nextTick();
+            await nextTick();
             await wrapper.find("button").trigger("click");
             await nextTick();
 
@@ -100,7 +102,7 @@ describe("Watchlist--Lists.vue", () => {
             const messages = collectMessages(emitter);
 
             respondApi("Error", null, 500);
-            wrapper.vm.removeFromAllowlist("Players", 42);
+            await wrapper.vm.removeFromAllowlist("Players", 42);
             await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
@@ -180,6 +182,7 @@ describe("Watchlist--Lists.vue", () => {
             await nextTick();
 
             respondApi(null, [], 200);
+            await nextTick();
             await wrapper.find("button").trigger("click");
             await nextTick();
 
@@ -202,7 +205,7 @@ describe("Watchlist--Lists.vue", () => {
             const messages = collectMessages(emitter);
 
             respondApi("Error", null, 500);
-            wrapper.vm.addToAllowlist(42);
+            await wrapper.vm.addToAllowlist(42);
             await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
@@ -244,9 +247,10 @@ describe("Watchlist--Lists.vue", () => {
     describe("loadList() (via mount and the id/tab watchers)", () => {
         const entityData = [{id: 500, name: "Test Alliance", ticker: "TAL"}];
 
-        it("loads the warning list, the alliance config and the corporation config", () => {
+        it("loads the warning list, the alliance config and the corporation config", async () => {
             respondApi(null, entityData, 200);
             const {wrapper} = mountLists({id: 7, tab: "warnings"});
+            await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",
@@ -259,9 +263,10 @@ describe("Watchlist--Lists.vue", () => {
             expect(wrapper.vm.corporations).toEqual(entityData);
         });
 
-        it("loads the kicklist and its config", () => {
+        it("loads the kicklist and its config", async () => {
             respondApi(null, entityData, 200);
             const {wrapper} = mountLists({id: 7, tab: "kick"});
+            await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayersKicklist",
@@ -279,6 +284,7 @@ describe("Watchlist--Lists.vue", () => {
             const {wrapper, emitter} = mountLists({id: 7, tab: "warnings"});
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
+            await nextTick(); // let the initial loadList finish before the id change
 
             await wrapper.setProps({id: 8});
             await nextTick();

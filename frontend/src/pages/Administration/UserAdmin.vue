@@ -460,8 +460,7 @@
 <script>
 import {toRef} from "vue";
 import {Modal, Tooltip} from "bootstrap";
-import {CharacterApi, PlayerApi, SettingsApi} from 'neucore-js-client';
-import {apis, callApi} from "../../classes/NeucoreApi";
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Character from "../../classes/Character";
 import Data from "../../classes/Data";
 import Player from "../../classes/Player";
@@ -616,12 +615,12 @@ export default {
             this.activeList = '';
             this.playersChars = [];
             this.searchResult = [];
-            new PlayerApi().withRole(roleName, (error, data) => {
-                if (error) {
-                    return;
-                }
-                this.playersRole = data;
-            });
+            callApi(apis.player.withRole.bind(apis.player), roleName)
+                .then(data => {
+                    this.playersRole = data;
+                })
+                .catch(() => {
+                });
         },
 
         async getPlayers(listName) {
@@ -749,51 +748,56 @@ export default {
         },
 
         addCharacter(id) {
-            new CharacterApi().userCharacterAdd(id, (error, data, response) => {
-                if (response.statusCode === 201) {
-                    this.h.message('Account with character created.', 'success', 2500);
-                    this.addCharModal.hide();
-                } else if (response.statusCode === 403) {
-                    this.h.message('Forbidden.', 'warning');
-                } else if (response.statusCode === 404) {
-                    this.h.message('Character not found.', 'warning');
-                } else if (response.statusCode === 409) {
-                    this.h.message('The character already exists.', 'warning');
-                } else if (response.statusCode === 500) {
-                    this.h.message(JSON.parse(response.text), 'danger');
-                }
-            })
+            // the response branches on the status code only (no explicit error check)
+            return callApiWithResponse(apis.character.userCharacterAdd.bind(apis.character), id)
+                .then(
+                    ({response}) => this.addCharacterResult(response),
+                    error => this.addCharacterResult(error.response)
+                );
+        },
+
+        addCharacterResult(response) {
+            if (response.statusCode === 201) {
+                this.h.message('Account with character created.', 'success', 2500);
+                this.addCharModal.hide();
+            } else if (response.statusCode === 403) {
+                this.h.message('Forbidden.', 'warning');
+            } else if (response.statusCode === 404) {
+                this.h.message('Character not found.', 'warning');
+            } else if (response.statusCode === 409) {
+                this.h.message('The character already exists.', 'warning');
+            } else if (response.statusCode === 500) {
+                this.h.message(JSON.parse(response.text), 'danger');
+            }
         },
     },
 }
 
 function getPlayer(vm) {
-    const api = new PlayerApi();
-
-    api.showById(vm.playerId, (error, data) => {
-        if (error) {
+    callApi(apis.player.showById.bind(apis.player), vm.playerId)
+        .then(data => {
+            vm.playerEdit = data;
+            vm.characterMovements = Character.buildCharacterMovements(data);
+        })
+        .catch(() => {
             vm.playerEdit = null;
-            return;
-        }
-        vm.playerEdit = data;
-        vm.characterMovements = Character.buildCharacterMovements(data);
-    });
+        });
 
-    api.groupsDisabledById(vm.playerId, (error, data) => {
-        if (error) {
-            return;
-        }
-        vm.playerEditDeactivated = data;
-    });
+    callApi(apis.player.groupsDisabledById.bind(apis.player), vm.playerId)
+        .then(data => {
+            vm.playerEditDeactivated = data;
+        })
+        .catch(() => {
+        });
 }
 
 function getEveLogins(vm) {
-    new SettingsApi().userSettingsEveLoginList((error, data) => {
-        if (error) {
-            return;
-        }
-        vm.eveLogins = data;
-    });
+    callApi(apis.settings.userSettingsEveLoginList.bind(apis.settings))
+        .then(data => {
+            vm.eveLogins = data;
+        })
+        .catch(() => {
+        });
 }
 </script>
 

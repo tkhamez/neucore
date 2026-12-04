@@ -1,4 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import TrackingAdmin from "../../../../src/pages/Administration/TrackingAdmin.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -30,13 +31,14 @@ describe("TrackingAdmin.vue", () => {
     });
 
     describe("getCorporations() (on mount)", () => {
-        it("loads the tracked corporations on mount", () => {
+        it("loads the tracked corporations on mount", async () => {
             const corporationData = [
                 {id: 1, ticker: "CORP", name: "Corporation One"},
                 {id: 2, ticker: "TWO", name: "Corporation Two"},
             ];
             respondApi(null, corporationData, 200);
             const {wrapper} = mountTrackingAdmin();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -45,7 +47,7 @@ describe("TrackingAdmin.vue", () => {
             expect(wrapper.vm.corporations).toEqual(corporationData);
         });
 
-        it("keeps corporations empty and stays silent when the request fails", () => {
+        it("keeps corporations empty and stays silent when the request fails", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountTrackingAdmin();
             const messages = collectMessages(emitter);

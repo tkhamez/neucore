@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import GroupAdmin from "../../../../src/pages/Administration/GroupAdmin.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -65,9 +66,10 @@ describe("GroupAdmin.vue", () => {
     });
 
     describe("getGroups() (on mount)", () => {
-        it("loads the groups on mount and sets the data of the group from the route", () => {
+        it("loads the groups on mount and sets the data of the group from the route", async () => {
             respondApi(null, groupData, 200);
             const {wrapper} = mountGroupAdmin({props: {route: ["GroupAdmin", "4", "managers"]}});
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
@@ -79,9 +81,10 @@ describe("GroupAdmin.vue", () => {
             expect(wrapper.vm.contentType).toBe("managers");
         });
 
-        it("loads the members for the members content type", () => {
+        it("loads the members for the members content type", async () => {
             respondApi(null, groupData, 200);
             const {wrapper} = mountGroupAdmin({props: {route: ["GroupAdmin", "4", "members"]}});
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
@@ -92,7 +95,7 @@ describe("GroupAdmin.vue", () => {
             expect(wrapper.vm.membersLoaded).toBe(true);
         });
 
-        it("keeps groups empty and stays silent when the request fails", () => {
+        it("keeps groups empty and stays silent when the request fails", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
@@ -105,7 +108,7 @@ describe("GroupAdmin.vue", () => {
     });
 
     describe("create()", () => {
-        it("creates the group, closes the modal and reloads the groups", () => {
+        it("creates the group, closes the modal and reloads the groups", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter, editCalls} = mountGroupAdmin();
             const messages = collectMessages(emitter);
@@ -114,7 +117,7 @@ describe("GroupAdmin.vue", () => {
                 {error: null, data: groupData, statusCode: 200}, // reload
             );
 
-            wrapper.vm.create("My Group");
+            await wrapper.vm.create("My Group");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
@@ -127,44 +130,44 @@ describe("GroupAdmin.vue", () => {
             expect(window.location.hash).toBe("#GroupAdmin/9");
         });
 
-        it("reports an existing group name as an error", () => {
+        it("reports an existing group name as an error", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 409);
 
-            wrapper.vm.create("Group Four");
+            await wrapper.vm.create("Group Four");
 
             expect(messages).toEqual([
                 {text: "A group with this name already exists.", type: "danger", timeout: null},
             ]);
         });
 
-        it("reports an invalid name as an error", () => {
+        it("reports an invalid name as an error", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
-            wrapper.vm.create("My Group");
+            await wrapper.vm.create("My Group");
 
             expect(messages).toEqual([{text: "Invalid name.", type: "danger", timeout: null}]);
         });
 
-        it("reports any other error", () => {
+        it("reports any other error", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.create("My Group");
+            await wrapper.vm.create("My Group");
 
             expect(messages).toEqual([{text: "Error creating group.", type: "danger", timeout: null}]);
         });
     });
 
     describe("deleteIt()", () => {
-        it("deletes the group, closes the modal and reloads the groups", () => {
+        it("deletes the group, closes the modal and reloads the groups", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter, editCalls} = mountGroupAdmin({
                 props: {route: ["GroupAdmin", "4"]},
@@ -173,7 +176,7 @@ describe("GroupAdmin.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
             respondApi(null, [], 200);
 
-            wrapper.vm.deleteIt(4);
+            await wrapper.vm.deleteIt(4);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
@@ -193,7 +196,7 @@ describe("GroupAdmin.vue", () => {
             expect(wrapper.vm.groupName).toBe("Group Four");
         });
 
-        it("reports a deletion failure and keeps the group", () => {
+        it("reports a deletion failure and keeps the group", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter, editCalls} = mountGroupAdmin({
                 props: {route: ["GroupAdmin", "4"]},
@@ -201,7 +204,7 @@ describe("GroupAdmin.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.deleteIt(4);
+            await wrapper.vm.deleteIt(4);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
@@ -214,7 +217,7 @@ describe("GroupAdmin.vue", () => {
     });
 
     describe("rename()", () => {
-        it("renames the group, closes the modal and reloads the groups", () => {
+        it("renames the group, closes the modal and reloads the groups", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter, editCalls} = mountGroupAdmin();
             const messages = collectMessages(emitter);
@@ -224,7 +227,7 @@ describe("GroupAdmin.vue", () => {
                 {error: null, data: groupData, statusCode: 200}, // reload
             );
 
-            wrapper.vm.rename(4, "New Name");
+            await wrapper.vm.rename(4, "New Name");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
@@ -237,36 +240,36 @@ describe("GroupAdmin.vue", () => {
             expect(playerChanges).toEqual(["playerChange"]);
         });
 
-        it("reports an existing group name as an error", () => {
+        it("reports an existing group name as an error", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 409);
 
-            wrapper.vm.rename(4, "Group Four");
+            await wrapper.vm.rename(4, "Group Four");
 
             expect(calls.map(call => call.method)).toEqual(["userGroupAll", "userGroupRename"]); // no reload
             expect(messages).toEqual([{text: "A group with this name already exists.", type: "danger", timeout: null}]);
         });
 
-        it("reports an invalid group name as an error", () => {
+        it("reports an invalid group name as an error", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
-            wrapper.vm.rename(4, "New Name");
+            await wrapper.vm.rename(4, "New Name");
 
             expect(messages).toEqual([{text: "Invalid group name.", type: "danger", timeout: null}]);
         });
 
-        it("reports any other error", () => {
+        it("reports any other error", async () => {
             respondApi(null, groupData, 200);
             const {wrapper, emitter} = mountGroupAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.rename(4, "New Name");
+            await wrapper.vm.rename(4, "New Name");
 
             expect(messages).toEqual([{text: "Error renaming group.", type: "danger", timeout: null}]);
         });

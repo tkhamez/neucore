@@ -189,7 +189,7 @@
 </template>
 
 <script>
-import {SettingsApi} from "neucore-js-client";
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Multiselect from '@suadelabs/vue3-multiselect';
 import Data from '../../classes/Data';
 import Helper from "../../classes/Helper";
@@ -244,67 +244,73 @@ export default {
             this.$refs.editModal.showDeleteModal(this.activeLogin);
         },
 
-        create(id) {
-            new SettingsApi().userSettingsEveLoginCreate(id, (error, data, response) => {
-                if (response.status === 400) {
-                    this.h.message('Missing or invalid name.', 'error');
-                } else if (error) {
-                    this.h.message('Error creating login.', 'error');
-                } else {
+        async create(id) {
+            return callApiWithResponse(apis.settings.userSettingsEveLoginCreate.bind(apis.settings), id)
+                .then(({data}) => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Login created.', 'success');
                     window.location.hash = `#EVELoginAdmin/${data.id}`;
                     fetchLogins(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message('Missing or invalid name.', 'error');
+                    } else {
+                        this.h.message('Error creating login.', 'error');
+                    }
+                });
         },
 
-        deleteIt(id) {
-            new SettingsApi().userSettingsEveLoginDelete(id, error => {
-                if (error) {
-                    this.h.message('Error deleting login', 'error');
-                } else {
+        async deleteIt(id) {
+            return callApi(apis.settings.userSettingsEveLoginDelete.bind(apis.settings), id)
+                .then(() => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Login deleted.', 'success');
                     window.location.hash = '#EVELoginAdmin';
                     fetchLogins(this);
-                }
-            });
+                })
+                .catch(() => {
+                    this.h.message('Error deleting login', 'error');
+                });
         },
 
-        update() {
-            new SettingsApi().userSettingsEveLoginUpdate(this.activeLogin, (error, data, response) => {
-                if (response.status === 400) {
-                    this.h.message('Missing or invalid name.', 'error');
-                } else if (error) {
-                    this.h.message('Error saving login.', 'error');
-                } else {
+        async update() {
+            return callApiWithResponse(apis.settings.userSettingsEveLoginUpdate.bind(apis.settings), this.activeLogin)
+                .then(() => {
                     this.h.message('Login saved.', 'success');
                     fetchLogins(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message('Missing or invalid name.', 'error');
+                    } else {
+                        this.h.message('Error saving login.', 'error');
+                    }
+                });
         },
     },
 }
 
 function fetchRoles(vm) {
-    new SettingsApi().userSettingsEveLoginRoles((error, data) => {
-        if (!error) {
+    callApi(apis.settings.userSettingsEveLoginRoles.bind(apis.settings))
+        .then(data => {
             vm.allEveRoles = data;
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 function fetchLogins(vm) {
-    new SettingsApi().userSettingsEveLoginList((error, data) => {
-        if (!error) {
+    callApi(apis.settings.userSettingsEveLoginList.bind(apis.settings))
+        .then(data => {
             vm.logins = data;
             if (getLogin(vm)) {
                 fetchTokens(vm);
             }
             fetchTokens(vm);
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 function getLogin(vm) {
@@ -337,11 +343,12 @@ function fetchTokens(vm) {
         return;
     }
     vm.tokens = [];
-    new SettingsApi().userSettingsEveLoginTokens(vm.activeLogin.id, (error, data) => {
-        if (!error) {
+    callApi(apis.settings.userSettingsEveLoginTokens.bind(apis.settings), vm.activeLogin.id)
+        .then(data => {
             vm.tokens = data;
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 </script>
 

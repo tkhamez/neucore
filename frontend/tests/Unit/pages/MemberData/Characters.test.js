@@ -36,12 +36,12 @@ describe("MemberData/Characters.vue", () => {
     });
 
     describe("find()", () => {
-        it("groups the characters by account", () => {
+        it("groups the characters by account", async () => {
             respondApi(null, listResult, 200);
             const {wrapper} = mountCharacters();
 
             wrapper.vm.input = "Main Char\nAlt One";
-            wrapper.vm.find();
+            await wrapper.vm.find();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PlayerApi", "playerGroupCharactersByAccount"],

@@ -1,5 +1,5 @@
 
-import {CharacterApi, PlayerApi} from "neucore-js-client";
+import {apis, callApi, callApiWithResponse} from "./NeucoreApi";
 import Helper from "./Helper";
 
 export default class Character {
@@ -53,27 +53,27 @@ export default class Character {
      * @param {string} [successMessage]
      */
     updateCharacter(characterId, callback, successMessage) {
-        const self = this;
-        new CharacterApi().update(characterId, (error, data, response) => {
-            if (error) { // usually 403 (from Core) or 503 (ESI down)
-                if (error.message) {
-                    self.helper.message(error.message, 'error');
+        return callApiWithResponse(apis.character.update.bind(apis.character), characterId)
+            .then(({response}) => {
+                if (response.statusCode === 204) {
+                    this.helper.message(
+                        'The character was removed because it was deleted or ' +
+                        'no longer belongs to the same EVE account.',
+                        'info'
+                    );
+                } else {
+                    this.helper.message(successMessage || 'Character updated.', 'success');
                 }
-                return;
-            }
-            if (response.statusCode === 204) {
-                self.helper.message(
-                    'The character was removed because it was deleted or ' +
-                    'no longer belongs to the same EVE account.',
-                    'info'
-                );
-            } else {
-                self.helper.message(successMessage || 'Character updated.', 'success');
-            }
-            if (typeof callback === typeof Function) {
-                callback();
-            }
-        });
+                if (typeof callback === typeof Function) {
+                    callback();
+                }
+            })
+            .catch(error => {
+                // usually 403 (from Core) or 503 (ESI down)
+                if (error.cause && error.cause.message) {
+                    this.helper.message(error.cause.message, 'error');
+                }
+            });
     }
 
     /**
@@ -82,20 +82,15 @@ export default class Character {
      * @param {function} [callback]
      */
     deleteCharacter(characterId, adminReason, callback) {
-        const self = this;
-        new PlayerApi().deleteCharacter(
-            characterId,
-            { adminReason: adminReason || '' },
-            error => {
-                if (error) { // 403 usually
-                    self.helper.message('Deletion denied.', 'error');
-                    return;
-                }
-                self.helper.message('Deleted character.', 'success');
+        return callApi(apis.player.deleteCharacter.bind(apis.player), characterId, {adminReason: adminReason || ''})
+            .then(() => {
+                this.helper.message('Deleted character.', 'success');
                 if (typeof callback === typeof Function) {
                     callback();
                 }
-            }
-        );
+            })
+            .catch(() => { // 403 usually
+                this.helper.message('Deletion denied.', 'error');
+            });
     }
 }

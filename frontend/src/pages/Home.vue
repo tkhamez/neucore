@@ -269,7 +269,7 @@ import mdIns from 'markdown-it-ins';
 import mdAbbr from 'markdown-it-abbr';
 import mdMark from 'markdown-it-mark';
 import mdAttrs from 'markdown-it-attrs';
-import {AuthApi, PlayerApi, SettingsApi} from 'neucore-js-client';
+import {apis, callApi, callApiWithResponse} from '../classes/NeucoreApi';
 import Data from "../classes/Data";
 import Character from "../classes/Character";
 import Helper from "../classes/Helper";
@@ -356,12 +356,12 @@ export default {
 
     methods: {
         makeMain(characterId) {
-            new PlayerApi().setMain(characterId, error => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.emitter.emit('playerChange');
-            });
+            callApi(apis.player.setMain.bind(apis.player), characterId)
+                .then(() => {
+                    this.emitter.emit('playerChange');
+                })
+                .catch(() => { // 403 usually
+                });
         },
 
         update(characterId) {
@@ -410,19 +410,28 @@ export default {
             this.passwordLoginModal.show();
         },
 
-        passwordLoginSubmit() {
+        async passwordLoginSubmit() {
             this.passwordLoginMessage = '';
-            new AuthApi().userAuthPasswordLogin(
-                this.passwordLoginAccountId,
-                this.passwordLoginPassword,
-                (error, data, response) => {
-                    if (response.statusCode === 204) {
-                        this.passwordLoginMessage = 'Success';
-                        window.location.reload();
-                    } else {
-                        this.passwordLoginMessage = 'Login failed.';
-                    }
-            });
+            try {
+                const {response} = await callApiWithResponse(
+                    apis.auth.userAuthPasswordLogin.bind(apis.auth),
+                    this.passwordLoginAccountId,
+                    this.passwordLoginPassword
+                );
+                if (response.statusCode === 204) {
+                    this.passwordLoginMessage = 'Success';
+                    window.location.reload();
+                } else {
+                    this.passwordLoginMessage = 'Login failed.';
+                }
+            } catch (error) {
+                if (error.response && error.response.statusCode === 204) {
+                    this.passwordLoginMessage = 'Success';
+                    window.location.reload();
+                } else {
+                    this.passwordLoginMessage = 'Login failed.';
+                }
+            }
         },
     }
 }
@@ -451,21 +460,21 @@ function checkDeactivated(vm) {
         return;
     }
 
-    new PlayerApi().groupsDisabled((error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.deactivated = data;
-    });
+    callApi(apis.player.groupsDisabled.bind(apis.player))
+        .then(data => {
+            vm.deactivated = data;
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function getEveLogins(vm) {
-    new SettingsApi().userSettingsEveLoginList((error, data) => {
-        if (error) {
-            return;
-        }
-        vm.eveLogins = data;
-    });
+    callApi(apis.settings.userSettingsEveLoginList.bind(apis.settings))
+        .then(data => {
+            vm.eveLogins = data;
+        })
+        .catch(() => {
+        });
 }
 </script>
 

@@ -44,7 +44,7 @@ function mountPlayerModal(options = {}) {
 /**
  * Characterisation tests for the API call sites in
  * src/components/PlayerModal.vue: fetchCharacters() requests
- * PlayerApi.userPlayerCharacters (403 → unauthorized flag, success →
+ * PlayerApi.userPlayerCharacters (403 → unauthorised flag, success →
  * selectedPlayer + the character movements built from
  * removedCharacters/incomingCharacters — "moved" entries are relabelled) and
  * PlayerApi.groupsDisabledById (success → playerDeactivated, error keeps the
@@ -64,14 +64,14 @@ describe("components/PlayerModal.vue", () => {
     });
 
     describe("fetchCharacters()", () => {
-        it("loads the player, the character movements and the deactivated data", () => {
+        it("loads the player, the character movements and the deactivated data", async () => {
             queueResponses(
                 {error: null, data: playerData, statusCode: 200},
                 {error: null, data: {withoutDelay: true}, statusCode: 200},
             );
             const {wrapper} = mountPlayerModal();
 
-            wrapper.vm.fetchCharacters(7);
+            await wrapper.vm.fetchCharacters(7);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PlayerApi", "userPlayerCharacters"],
@@ -85,7 +85,7 @@ describe("components/PlayerModal.vue", () => {
             expect(wrapper.vm.playerDeactivated).toEqual({withoutDelay: true});
         });
 
-        it("marks the request as unauthorized on a 403 but still loads the deactivated data", () => {
+        it("marks the request as unauthorized on a 403 but still loads the deactivated data", async () => {
             // the previous selection is reset before the new request
             const {wrapper} = mountPlayerModal();
             wrapper.vm.selectedPlayer = {id: 99, name: "Previous Player"};
@@ -94,7 +94,7 @@ describe("components/PlayerModal.vue", () => {
                 {error: "Error", data: null, statusCode: 403},
                 {error: null, data: {withoutDelay: false}, statusCode: 200},
             );
-            wrapper.vm.fetchCharacters(7);
+            await wrapper.vm.fetchCharacters(7);
 
             expect(calls.length).toBe(2);
             expect(wrapper.vm.unauthorized).toBe(true);
@@ -103,7 +103,7 @@ describe("components/PlayerModal.vue", () => {
             expect(wrapper.vm.playerDeactivated).toEqual({withoutDelay: false});
         });
 
-        it("keeps the deactivated data unchanged when its request fails", () => {
+        it("keeps the deactivated data unchanged when its request fails", async () => {
             const {wrapper} = mountPlayerModal();
             wrapper.vm.playerDeactivated = {withoutDelay: true};
 
@@ -111,7 +111,7 @@ describe("components/PlayerModal.vue", () => {
                 {error: null, data: playerData, statusCode: 200},
                 {error: "Error", data: null, statusCode: 403},
             );
-            wrapper.vm.fetchCharacters(7);
+            await wrapper.vm.fetchCharacters(7);
 
             expect(wrapper.vm.unauthorized).toBeNull();
             expect(wrapper.vm.selectedPlayer).toEqual(playerData);

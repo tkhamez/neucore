@@ -119,7 +119,7 @@ describe("AppManagement.vue", () => {
             const {wrapper} = await mountWithAppLoaded();
             respondApi(null, "new-secret", 200);
 
-            wrapper.vm.generateSecret();
+            await wrapper.vm.generateSecret();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "show"],

@@ -115,7 +115,6 @@
 </template>
 
 <script>
-import {WatchlistApi}  from 'neucore-js-client';
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import WatchlistSettings from './Watchlist--Settings.vue';
@@ -172,9 +171,11 @@ export default {
             if (!this.id) {
                 return;
             }
-            new WatchlistApi().watchlistExemptionAdd(this.id, playerId, () => {
+            const reload = () => {
                 loadList(this);
-            });
+            };
+            return callApi(apis.watchlist.watchlistExemptionAdd.bind(apis.watchlist), this.id, playerId)
+                .then(reload, reload);
         },
 
         /**
@@ -223,93 +224,89 @@ function loadList(vm, onlyPlayers) {
     if (!vm.id) {
         return;
     }
-    const api = new WatchlistApi();
-
-    function setPlayer(error, data) {
-        vm.listContent.Player = []; // not before, so that the list does not scroll up
-        if (error) {
-            vm.h.message('Failed to load list.', 'error');
-        } else {
-            vm.listContent.Player = data;
-        }
-    }
 
     // load table data
     if (vm.tab === 'warnings') {
-        api.watchlistPlayers(vm.id, (error, data) => {
-            setPlayer(error, data);
-        });
+        callApi(apis.watchlist.watchlistPlayers.bind(apis.watchlist), vm.id)
+            .then(data => {
+                vm.listContent.Player = data;
+            }, () => {
+                vm.listContent.Player = [];
+                vm.h.message('Failed to load list.', 'error');
+            });
     } else if (vm.tab === 'allow') {
-        api.watchlistExemptionList(vm.id, (error, data) => {
-            setPlayer(error, data);
-        });
+        callApi(apis.watchlist.watchlistExemptionList.bind(apis.watchlist), vm.id)
+            .then(data => {
+                vm.listContent.Player = data;
+            }, () => {
+                vm.listContent.Player = [];
+                vm.h.message('Failed to load list.', 'error');
+            });
         if (onlyPlayers) {
             return;
         }
 
         vm.listContent.Alliance = [];
-        api.watchlistAllowlistAllianceList(vm.id, (error, data) => {
-            if (error) {
-                vm.h.message('Failed to load list.', 'error');
-            } else {
+        callApi(apis.watchlist.watchlistAllowlistAllianceList.bind(apis.watchlist), vm.id)
+            .then(data => {
                 vm.listContent.Alliance = data;
-            }
-        });
+            }, () => {
+                vm.h.message('Failed to load list.', 'error');
+            });
 
         vm.listContent.Corporation = [];
-        api.watchlistAllowlistCorporationList(vm.id, (error, data) => {
-            if (error) {
-                vm.h.message('Failed to load list.', 'error');
-            } else {
+        callApi(apis.watchlist.watchlistAllowlistCorporationList.bind(apis.watchlist), vm.id)
+            .then(data => {
                 vm.listContent.Corporation = data;
-            }
-        });
+            }, () => {
+                vm.h.message('Failed to load list.', 'error');
+            });
     } else if (vm.tab === 'kick') {
-        api.watchlistPlayersKicklist(vm.id, (error, data) => {
-            setPlayer(error, data);
-        });
+        callApi(apis.watchlist.watchlistPlayersKicklist.bind(apis.watchlist), vm.id)
+            .then(data => {
+                vm.listContent.Player = data;
+            }, () => {
+                vm.listContent.Player = [];
+                vm.h.message('Failed to load list.', 'error');
+            });
     }
 
     // load alliance and corporation config
     if (vm.tab === 'warnings') {
         vm.alliances = [];
-        api.watchlistAllianceList(vm.id, (error, data) => {
-            if (error) {
-                vm.h.message('Failed to load list.', 'error');
-            } else {
+        callApi(apis.watchlist.watchlistAllianceList.bind(apis.watchlist), vm.id)
+            .then(data => {
                 vm.alliances = data;
-            }
-        });
+            }, () => {
+                vm.h.message('Failed to load list.', 'error');
+            });
 
         vm.corporations = [];
-        api.watchlistCorporationList(vm.id, (error, data) => {
-            if (error) {
-                vm.h.message('Failed to load list.', 'error');
-            } else {
+        callApi(apis.watchlist.watchlistCorporationList.bind(apis.watchlist), vm.id)
+            .then(data => {
                 vm.corporations = data;
-            }
-        });
+            }, () => {
+                vm.h.message('Failed to load list.', 'error');
+            });
     }
 
     // load kicklist alliance and corporation config
     if (vm.tab === 'kick') {
         vm.kicklistAlliances = [];
-        api.watchlistKicklistAllianceList(vm.id, (error, data) => {
-            if (error) {
-                vm.h.message('Failed to load list.', 'error');
-            } else {
+        callApi(apis.watchlist.watchlistKicklistAllianceList.bind(apis.watchlist), vm.id)
+            .then(data => {
                 vm.kicklistAlliances = data;
-            }
-        });
+            }, () => {
+                vm.h.message('Failed to load list.', 'error');
+            });
 
         vm.kicklistCorporations = [];
-        api.watchlistKicklistCorporationList(vm.id, (error, data) => {
-            if (error) {
-                vm.h.message('Failed to load list.', 'error');
-            } else {
+        callApi(apis.watchlist.watchlistKicklistCorporationList.bind(apis.watchlist), vm.id)
+            .then(data => {
                 vm.kicklistCorporations = data;
-            }
-        });
+            }, () => {
+                vm.h.message('Failed to load list.', 'error');
+            });
     }
 }
 </script>

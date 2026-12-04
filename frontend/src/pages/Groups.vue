@@ -72,7 +72,7 @@
 <script>
 import {toRef} from "vue";
 import {Modal} from "bootstrap";
-import {GroupApi, PlayerApi} from 'neucore-js-client';
+import {apis, callApi} from '../classes/NeucoreApi';
 
 export default {
     inject: ['store'],
@@ -104,17 +104,27 @@ export default {
             return groups;
         },
 
-        apply(groupId) {
-            new PlayerApi().addApplication(groupId, () => {
+        async apply(groupId) {
+            try {
+                try {
+                    return await callApi(apis.player.addApplication.bind(apis.player), groupId);
+                } catch {
+                }
+            } finally {
                 this.emitter.emit('playerChange');
                 getApplications(this);
-            });
+            }
         },
 
-        cancel(groupId) {
-            new PlayerApi().removeApplication(groupId, () => {
+        async cancel(groupId) {
+            try {
+                try {
+                    return await callApi(apis.player.removeApplication.bind(apis.player), groupId);
+                } catch {
+                }
+            } finally {
                 getApplications(this);
-            });
+            }
         },
 
         askLeave(groupId, groupName, autoAccept) {
@@ -130,37 +140,43 @@ export default {
             }
         },
 
-        leave() {
-            new PlayerApi().leaveGroup(this.groupToLeave.id, () => {
-                this.emitter.emit('playerChange');
-                getApplications(this);
-            });
+        async leave() {
+            const id = this.groupToLeave.id;
             if (this.leaveGroupModal) {
                 this.leaveGroupModal.hide();
             }
             this.groupToLeave = null;
+            try {
+                try {
+                    return await callApi(apis.player.leaveGroup.bind(apis.player), id);
+                } catch {
+                }
+            } finally {
+                this.emitter.emit('playerChange');
+                getApplications(this);
+            }
         }
     }
 }
 
 function getPublicGroups(vm) {
-    new GroupApi().userGroupPublic((error, data) => {
-        if (error) { // 403 usually
+    callApi(apis.group.userGroupPublic.bind(apis.group))
+        .then(data => {
+            vm.groups = data;
+        })
+        .catch(() => { // 403 usually
             vm.groups = null;
-            return;
-        }
-        vm.groups = data;
-    });
+        });
 }
 
 function getApplications(vm) {
-    new PlayerApi().showApplications((error, data) => {
-        if (error) { // 403 usually
+    callApi(apis.player.showApplications.bind(apis.player))
+        .then(data => {
+            vm.applications = data;
+        })
+        .catch(() => { // 403 usually
             vm.applications = null;
-            return;
-        }
-        vm.applications = data;
-    });
+        });
 }
 
 function getStatus (vm, groupId) {

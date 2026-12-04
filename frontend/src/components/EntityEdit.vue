@@ -121,7 +121,7 @@ Modal windows to create, delete and edit entities
 
 <script>
 import {Modal} from 'bootstrap';
-import {GroupApi} from 'neucore-js-client';
+import {apis, callApi} from '../classes/NeucoreApi';
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
 
@@ -193,34 +193,40 @@ export default {
             }
         },
 
-        setVisibility() {
-            new GroupApi().setVisibility(this.item.id, this.groupVisibility, error => {
-                if (error) {
-                    this.h.message('Error saving visibility.', 'error');
-                } else {
-                    this.h.message('Visibility saved.', 'success');
-                    this.emitter.emit('settingsChange'); // because of "navigationShowGroups"
-                    this.emitter.emit('playerChange');
-                    this.$emit('groupChange');
-                }
-            });
+        async setVisibility() {
+            try {
+                await callApi(apis.group.setVisibility.bind(apis.group), this.item.id, this.groupVisibility);
+            } catch {
+                this.h.message('Error saving visibility.', 'error');
+                return;
+            }
+            this.h.message('Visibility saved.', 'success');
+            this.emitter.emit('settingsChange'); // because of "navigationShowGroups"
+            this.emitter.emit('playerChange');
+            this.$emit('groupChange');
         },
 
-        toggleGroupCheckbox(name) {
-            const callback = error => {
-                if (error) {
-                    this.h.message(`Error saving ${name}.`, 'error');
-                } else {
-                    this.h.message(`${name} saved.`, 'success');
-                    this.$emit('groupChange');
-                }
-            };
-            const api = new GroupApi();
+        async toggleGroupCheckbox(name) {
+            let fn;
             if (name === 'auto-accept') {
-                api.userGroupSetAutoAccept(this.item.id, this.groupAutoAccept ? 'on' : 'off', callback);
+                fn = apis.group.userGroupSetAutoAccept.bind(apis.group);
             } else if (name === 'is-default') {
-                api.userGroupSetIsDefault(this.item.id, this.groupIsDefault ? 'on' : 'off', callback);
+                fn = apis.group.userGroupSetIsDefault.bind(apis.group);
             }
+            if (!fn) {
+                return;
+            }
+            try {
+                const value = name === 'auto-accept'
+                    ? (this.groupAutoAccept ? 'on' : 'off')
+                    : (this.groupIsDefault ? 'on' : 'off');
+                await callApi(fn, this.item.id, value);
+            } catch {
+                this.h.message(`Error saving ${name}.`, 'error');
+                return;
+            }
+            this.h.message(`${name} saved.`, 'success');
+            this.$emit('groupChange');
         },
     },
 }

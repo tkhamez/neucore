@@ -65,18 +65,18 @@ describe("UserAdmin.vue", () => {
      * reset before the request; the select value (activeRole) is kept.
      */
     describe("getPlayerByRole()", () => {
-        it("resets playersRole without an API call when the role is cleared", () => {
+        it("resets playersRole without an API call when the role is cleared", async () => {
             respondApi(null, [], 200);
             const {wrapper} = mountUserAdmin();
             wrapper.vm.playersRole = [{id: 9, name: "Old Account"}];
 
-            wrapper.vm.getPlayerByRole("");
+            await wrapper.vm.getPlayerByRole("");
 
             expect(calls.length).toBe(1); // only the mount-time eveLogins call
             expect(wrapper.vm.playersRole).toEqual([]);
         });
 
-        it("loads the players with the given role and resets the other lists", () => {
+        it("loads the players with the given role and resets the other lists", async () => {
             respondApi(null, [{id: 9, name: "Role Account"}], 200);
             const {wrapper} = mountUserAdmin();
             wrapper.vm.activeRole = "tracking";
@@ -84,7 +84,7 @@ describe("UserAdmin.vue", () => {
             wrapper.vm.searchResult = [{id: 8, name: "Search Account"}];
             wrapper.vm.playersRole = [{id: 1, name: "Old Account"}];
 
-            wrapper.vm.getPlayerByRole("tracking");
+            await wrapper.vm.getPlayerByRole("tracking");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -97,14 +97,14 @@ describe("UserAdmin.vue", () => {
             expect(wrapper.vm.activeRole).toBe("tracking"); // the select value is kept
         });
 
-        it("keeps the previous list and stays silent when the request fails", () => {
+        it("keeps the previous list and stays silent when the request fails", async () => {
             respondApi(null, [], 200);
             const {wrapper, emitter} = mountUserAdmin();
             const messages = collectMessages(emitter);
             wrapper.vm.playersRole = [{id: 9, name: "Role Account"}];
             respondApi("Error", null, 500);
 
-            wrapper.vm.getPlayerByRole("tracking");
+            await wrapper.vm.getPlayerByRole("tracking");
 
             expect(calls.length).toBe(2);
             expect(wrapper.vm.playersRole).toEqual([{id: 9, name: "Role Account"}]);
@@ -113,7 +113,7 @@ describe("UserAdmin.vue", () => {
     });
 
     describe("getPlayers()", () => {
-        it("resets playersChars without an API call when the list is cleared", () => {
+        it("resets playersChars without an API call when the list is cleared", async () => {
             respondApi(null, [], 200);
             const {wrapper} = mountUserAdmin();
 
@@ -182,7 +182,7 @@ describe("UserAdmin.vue", () => {
      * sequence in the tests below.
      */
     describe("changePlayerAttribute()", () => {
-        it("makes no API call without a player to edit", () => {
+        it("makes no API call without a player to edit", async () => {
             respondApi(null, [], 200);
             const {wrapper} = mountUserAdmin();
             expect(wrapper.vm.playerEdit).toBeNull();
@@ -202,6 +202,7 @@ describe("UserAdmin.vue", () => {
             wrapper.vm.playerEdit = {...playerEditData};
 
             wrapper.vm.changePlayerAttribute("userPlayerAddRole", "tracking");
+            await nextTick();
             await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
@@ -275,9 +276,11 @@ describe("UserAdmin.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
             respondApi("Error", null, 500);
             await nextTick(); // let the route-based getPlayer() finish
+            await nextTick(); // ...including the hop-2 .catch of the failed showById
             wrapper.vm.playerEdit = {...playerEditData};
 
             wrapper.vm.changePlayerAttribute("userPlayerAddRole", "tracking");
+            await nextTick();
             await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
@@ -457,12 +460,12 @@ describe("UserAdmin.vue", () => {
             return {wrapper, emitter, hide};
         }
 
-        it("creates the account on 201 and hides the modal", () => {
+        it("creates the account on 201 and hides the modal", async () => {
             const {wrapper, emitter, hide} = mountWithAddModal();
             const messages = collectMessages(emitter);
             respondApi(null, null, 201);
 
-            wrapper.vm.addCharacter("999");
+            await wrapper.vm.addCharacter("999");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -473,45 +476,45 @@ describe("UserAdmin.vue", () => {
             expect(hide).toHaveBeenCalledOnce();
         });
 
-        it("reports a forbidden request as a warning", () => {
+        it("reports a forbidden request as a warning", async () => {
             const {wrapper, emitter, hide} = mountWithAddModal();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 403);
 
-            wrapper.vm.addCharacter("999");
+            await wrapper.vm.addCharacter("999");
 
             expect(messages).toEqual([{text: "Forbidden.", type: "warning", timeout: null}]);
             expect(hide).not.toHaveBeenCalled();
         });
 
-        it("reports a missing character as a warning", () => {
+        it("reports a missing character as a warning", async () => {
             const {wrapper, emitter, hide} = mountWithAddModal();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 404);
 
-            wrapper.vm.addCharacter("999");
+            await wrapper.vm.addCharacter("999");
 
             expect(messages).toEqual([{text: "Character not found.", type: "warning", timeout: null}]);
             expect(hide).not.toHaveBeenCalled();
         });
 
-        it("reports an existing character as a warning", () => {
+        it("reports an existing character as a warning", async () => {
             const {wrapper, emitter, hide} = mountWithAddModal();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 409);
 
-            wrapper.vm.addCharacter("999");
+            await wrapper.vm.addCharacter("999");
 
             expect(messages).toEqual([{text: "The character already exists.", type: "warning", timeout: null}]);
             expect(hide).not.toHaveBeenCalled();
         });
 
-        it("reports the JSON error text of a 500 response as a danger message", () => {
+        it("reports the JSON error text of a 500 response as a danger message", async () => {
             const {wrapper, emitter, hide} = mountWithAddModal();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500, '"ESI error."');
 
-            wrapper.vm.addCharacter("999");
+            await wrapper.vm.addCharacter("999");
 
             // the 'danger' type is not one of error/info/warning, so the
             // default branch of Helper.message() applies a 1500 ms timeout
@@ -519,12 +522,12 @@ describe("UserAdmin.vue", () => {
             expect(hide).not.toHaveBeenCalled();
         });
 
-        it("stays silent and keeps the modal open on any other status", () => {
+        it("stays silent and keeps the modal open on any other status", async () => {
             const {wrapper, emitter, hide} = mountWithAddModal();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 503);
 
-            wrapper.vm.addCharacter("999");
+            await wrapper.vm.addCharacter("999");
 
             expect(messages).toEqual([]);
             expect(hide).not.toHaveBeenCalled();

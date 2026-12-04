@@ -222,7 +222,6 @@ Select and table to add and remove objects from other objects.
 import {toRef} from "vue";
 import {Modal} from "bootstrap";
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {CorporationApi} from 'neucore-js-client';
 import {apis, callApi} from "../classes/NeucoreApi";
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
@@ -862,17 +861,15 @@ function setUseCharacterSearch(vm) {
     vm.searchAdmin = vm.useCharacterSearch; // same conditions atm.
 }
 
-function fetchDirector(vm) {
+async function fetchDirector(vm) {
     if (vm.type !== 'Corporation' || vm.contentType !== 'groups') {
         return;
     }
     vm.directors = [];
-    new CorporationApi().corporationTrackingDirector(vm.typeId, (error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.directors = data;
-    });
+    try {
+        vm.directors = await callApi(apis.corporation.corporationTrackingDirector.bind(apis.corporation), vm.typeId);
+    } catch { // 403 usually
+    }
 }
 </script>
 

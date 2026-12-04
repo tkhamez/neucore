@@ -1,4 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import SystemSettingsFeatures from "../../../../src/pages/Administration/SystemSettings--Features.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -34,7 +35,7 @@ describe("SystemSettings--Features.vue", () => {
         resetApiMock();
     });
 
-    it("resolves the configured alliances and corporations on mount", () => {
+    it("resolves the configured alliances and corporations on mount", async () => {
         queueResponses(
             {error: null, data: allianceData, statusCode: 200},
             {error: null, data: corporationData, statusCode: 200},
@@ -45,6 +46,7 @@ describe("SystemSettings--Features.vue", () => {
                 account_deactivation_corporations: "3",
             }},
         });
+        await nextTick();
 
         expect(calls.map(call => [call.className, call.method])).toEqual([
             ["AllianceApi", "userAllianceAlliances"],
@@ -59,7 +61,7 @@ describe("SystemSettings--Features.vue", () => {
         expect(wrapper.emitted("changeSetting")).toBeUndefined();
     });
 
-    it("does not call the API when no deactivation lists are configured", () => {
+    it("does not call the API when no deactivation lists are configured", async () => {
         const {wrapper} = mountFeatures();
 
         expect(calls.length).toBe(0);
@@ -67,7 +69,7 @@ describe("SystemSettings--Features.vue", () => {
         expect(wrapper.vm.accountDeactivationCorporations).toEqual([]);
     });
 
-    it("keeps the lists empty and stays silent when the requests fail", () => {
+    it("keeps the lists empty and stays silent when the requests fail", async () => {
         respondApi("Error", null, 403);
         const {wrapper} = mountFeatures({
             store: {settings: {

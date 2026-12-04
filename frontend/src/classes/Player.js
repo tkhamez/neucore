@@ -1,5 +1,5 @@
 
-import {ServiceApi} from "neucore-js-client";
+import {apis, callApi} from "./NeucoreApi";
 import Character from "./Character";
 import Helper from "./Helper";
 
@@ -53,17 +53,16 @@ export default class Player {
      * @param {function} callback
      */
     updateServices(player, callback) {
-        const self = this;
-        new ServiceApi().serviceUpdateAllAccounts(player.id, (error, data) => {
-            if (error) {
-                self.helper.message('Failed to update the service accounts.', 'error');
-                return;
-            }
-            self.helper.message(`Updated ${data} service account(s).`, 'success', 3000);
-            callback();
-            if (player.id === self.vm.globalStore.state.player.id) {
-                self.vm.emitter.emit('playerChange');
-            }
-        });
+        return callApi(apis.service.serviceUpdateAllAccounts.bind(apis.service), player.id)
+            .then(data => {
+                this.helper.message(`Updated ${data} service account(s).`, 'success', 3000);
+                callback();
+                if (player.id === this.vm.globalStore.state.player.id) {
+                    this.vm.emitter.emit('playerChange');
+                }
+            })
+            .catch(() => {
+                this.helper.message('Failed to update the service accounts.', 'error');
+            });
     }
 }

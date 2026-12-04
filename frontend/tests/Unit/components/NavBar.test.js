@@ -46,11 +46,11 @@ describe("components/NavBar.vue", () => {
     });
 
     describe("generatePassword()", () => {
-        it("stores the generated password and marks the player as having one", () => {
+        it("stores the generated password and marks the player as having one", async () => {
             const {wrapper, store} = mountNavBar();
             respondApi(null, "generated-secret", 200);
 
-            wrapper.vm.generatePassword();
+            await wrapper.vm.generatePassword();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AuthApi", "userAuthPasswordGenerate"],
@@ -63,11 +63,11 @@ describe("components/NavBar.vue", () => {
             expect(store.state.player.id).toBe(0);
         });
 
-        it("reports an error and keeps the player unchanged", () => {
+        it("reports an error and keeps the player unchanged", async () => {
             const {wrapper, store} = mountNavBar();
             respondApi("Error", null, 500);
 
-            wrapper.vm.generatePassword();
+            await wrapper.vm.generatePassword();
 
             expect(calls.length).toBe(1);
             expect(wrapper.vm.newPassword).toBe("");

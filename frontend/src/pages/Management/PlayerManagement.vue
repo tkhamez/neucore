@@ -65,7 +65,10 @@
                         <h4>Account Status</h4>
                         <p>
                             <strong>Standard</strong>: Automatic group assignments, requires valid ESI token with
-                            active <a href="#SystemSettings/Features">Groups Deactivation</a> feature.<br>
+                            active
+                            <!--suppress HtmlUnknownAnchorTarget -->
+                            <a href="#SystemSettings/Features">Groups Deactivation</a>
+                            feature.<br>
                             <strong>Manually managed</strong>: No automatic group assignments, does not require a valid ESI
                             token.<br>
                             See also Documentation
@@ -108,7 +111,7 @@
 
 <script>
 import {toRef} from "vue";
-import {PlayerApi}   from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Data            from "../../classes/Data";
 import Helper          from "../../classes/Helper";
 import Admin           from '../../components/EntityRelationEdit.vue';
@@ -154,12 +157,12 @@ export default {
 
     methods: {
         getPLayers() {
-            new PlayerApi().withStatus('managed', (error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.players = data;
-            });
+            callApi(apis.player.withStatus.bind(apis.player), 'managed')
+                .then(data => {
+                    this.players = data;
+                })
+                .catch(() => { // 403 usually
+                });
         },
 
         setPlayerId() {
@@ -173,19 +176,19 @@ export default {
             this.searchResult = result;
         },
 
-        setAccountStatus() {
+        async setAccountStatus() {
             const playerId = this.playerId;
-            new PlayerApi().setStatus(playerId, this.playerData.status, error => {
-                if (error) {
-                    return;
-                }
-                this.getPLayers();
-                this.$refs.admin.getSelectContent();
-                this.$refs.admin.getTableContent();
-                if (playerId === this.player.id) {
-                    this.emitter.emit('playerChange');
-                }
-            });
+            return callApi(apis.player.setStatus.bind(apis.player), playerId, this.playerData.status)
+                .then(() => {
+                    this.getPLayers();
+                    this.$refs.admin.getSelectContent();
+                    this.$refs.admin.getTableContent();
+                    if (playerId === this.player.id) {
+                        this.emitter.emit('playerChange');
+                    }
+                })
+                .catch(() => {
+                });
         },
     },
 }

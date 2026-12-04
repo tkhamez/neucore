@@ -181,7 +181,7 @@ describe("App.vue", () => {
             const {wrapper} = mountApp();
             await nextTick();
 
-            wrapper.vm.logout();
+            await wrapper.vm.logout();
 
             expect(calls[calls.length - 1]).toEqual({
                 className: "AuthApi",

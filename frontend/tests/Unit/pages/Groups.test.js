@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {createNanoEvents} from "nanoevents";
+import {nextTick} from "vue";
 import Groups from "../../../src/pages/Groups.vue";
 import {mountWithGlobals} from "../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
@@ -56,12 +57,13 @@ describe("Groups.vue", () => {
     });
 
     describe("on mount", () => {
-        it("emits the player change and loads the public groups and the applications", () => {
+        it("emits the player change and loads the public groups and the applications", async () => {
             queueResponses(
                 {error: null, data: publicGroupsData, statusCode: 200},
                 {error: null, data: applicationsData, statusCode: 200},
             );
             const {wrapper, playerChanges} = mountGroups();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],
@@ -84,14 +86,14 @@ describe("Groups.vue", () => {
     });
 
     describe("apply()", () => {
-        it("applies for the group and reloads the applications", () => {
+        it("applies for the group and reloads the applications", async () => {
             queueResponses(
                 {error: null, data: publicGroupsData, statusCode: 200},
                 {error: null, data: applicationsData, statusCode: 200},
             );
             const {wrapper, playerChanges} = mountGroups();
 
-            wrapper.vm.apply(2);
+            await wrapper.vm.apply(2);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],
@@ -105,14 +107,14 @@ describe("Groups.vue", () => {
     });
 
     describe("cancel()", () => {
-        it("removes the application and reloads the applications", () => {
+        it("removes the application and reloads the applications", async () => {
             queueResponses(
                 {error: null, data: publicGroupsData, statusCode: 200},
                 {error: null, data: applicationsData, statusCode: 200},
             );
             const {wrapper, playerChanges} = mountGroups();
 
-            wrapper.vm.cancel(2);
+            await wrapper.vm.cancel(2);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],
@@ -127,14 +129,14 @@ describe("Groups.vue", () => {
     });
 
     describe("askLeave()/leave()", () => {
-        it("leaves directly for an auto-accept group", () => {
+        it("leaves directly for an auto-accept group", async () => {
             queueResponses(
                 {error: null, data: publicGroupsData, statusCode: 200},
                 {error: null, data: applicationsData, statusCode: 200},
             );
             const {wrapper, playerChanges} = mountGroups();
 
-            wrapper.vm.askLeave(1, "Group One", true);
+            await wrapper.vm.askLeave(1, "Group One", true);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],
@@ -147,7 +149,7 @@ describe("Groups.vue", () => {
             expect(playerChanges).toEqual(["playerChange", "playerChange"]);
         });
 
-        it("leaves after the confirmation modal for a regular group", () => {
+        it("leaves after the confirmation modal for a regular group", async () => {
             queueResponses(
                 {error: null, data: publicGroupsData, statusCode: 200},
                 {error: null, data: applicationsData, statusCode: 200},
@@ -158,7 +160,7 @@ describe("Groups.vue", () => {
             expect(wrapper.vm.groupToLeave).toEqual({id: 2, name: "Group Two"});
             expect(calls.length).toBe(2); // no API call before confirmation
 
-            wrapper.vm.leave();
+            await wrapper.vm.leave();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],

@@ -32,7 +32,7 @@
 
 <script>
 import {debounce} from "../../classes/Debounce";
-import {SettingsApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Customization from './SystemSettings--Customization.vue';
 import Features from './SystemSettings--Features.vue';
@@ -89,11 +89,12 @@ export default {
         }, 250),
 
         changeSetting(name, value) {
-            new SettingsApi().systemChange(name, value, (error, data, response) => {
-                if (error && response.statusCode === 403) {
-                    this.h.message('Unauthorized.', 'error');
-                }
-            });
+            callApi(apis.settings.systemChange.bind(apis.settings), name, value)
+                .catch(error => {
+                    if (error.status === 403) {
+                        this.h.message('Unauthorized.', 'error');
+                    }
+                });
         },
     },
 }

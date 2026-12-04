@@ -38,12 +38,12 @@ describe("Player.js", () => {
     });
 
     describe("updateServices()", () => {
-        it("updates the service accounts and reports the number", () => {
+        it("updates the service accounts and reports the number", async () => {
             const vm = createVm();
             respondApi(null, 3, 200);
             const callback = vi.fn();
 
-            new Player(vm).updateServices({id: 7}, callback);
+            await new Player(vm).updateServices({id: 7}, callback);
 
             expect(calls).toEqual([
                 {className: "ServiceApi", method: "serviceUpdateAllAccounts",
@@ -56,23 +56,23 @@ describe("Player.js", () => {
             expect(collectPlayerChanges(vm)).toEqual([]);
         });
 
-        it("emits playerChange when the own player is updated", () => {
+        it("emits playerChange when the own player is updated", async () => {
             const vm = createVm({id: 7});
             respondApi(null, 0, 200);
             const callback = vi.fn();
 
-            new Player(vm).updateServices({id: 7}, callback);
+            await new Player(vm).updateServices({id: 7}, callback);
 
             expect(callback).toHaveBeenCalledOnce();
             expect(collectPlayerChanges(vm)).toHaveLength(1);
         });
 
-        it("reports the failure and skips the callback", () => {
+        it("reports the failure and skips the callback", async () => {
             const vm = createVm({id: 7});
             respondApi("Error", null, 500);
             const callback = vi.fn();
 
-            new Player(vm).updateServices({id: 7}, callback);
+            await new Player(vm).updateServices({id: 7}, callback);
 
             expect(collectMessages(vm)).toEqual([
                 {text: "Failed to update the service accounts.", type: "danger", timeout: null},

@@ -64,9 +64,10 @@ describe("Home.vue", () => {
     });
 
     describe("getEveLogins() (on mount)", () => {
-        it("emits the player change and loads the EVE logins", () => {
+        it("emits the player change and loads the EVE logins", async () => {
             respondApi(null, loginsData, 200);
             const {wrapper, playerChanges} = mountHome();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -86,11 +87,12 @@ describe("Home.vue", () => {
     });
 
     describe("makeMain()", () => {
-        it("sets the main character and emits the player change", () => {
+        it("sets the main character and emits the player change", async () => {
             respondApi(null, null, 200);
             const {wrapper, playerChanges} = mountHome();
 
-            wrapper.vm.makeMain(7);
+            await wrapper.vm.makeMain(7);
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -100,12 +102,12 @@ describe("Home.vue", () => {
             expect(playerChanges).toEqual(["playerChange", "playerChange"]);
         });
 
-        it("stays silent and does not emit on error", () => {
+        it("stays silent and does not emit on error", async () => {
             respondApi(null, null, 200); // mount
             const {wrapper, playerChanges, messages} = mountHome();
             respondApi("Error", null, 403);
 
-            wrapper.vm.makeMain(7);
+            await wrapper.vm.makeMain(7);
 
             expect(calls.length).toBe(2);
             expect(playerChanges).toEqual(["playerChange"]); // only the one from mount
@@ -114,7 +116,7 @@ describe("Home.vue", () => {
     });
 
     describe("passwordLoginSubmit()", () => {
-        it("reloads the page on a 204", () => {
+        it("reloads the page on a 204", async () => {
             const reloadSpy = vi.spyOn(window.location, "reload").mockImplementation(() => {});
             respondApi(null, null, 200); // mount
             const {wrapper} = mountHome();
@@ -122,7 +124,7 @@ describe("Home.vue", () => {
 
             wrapper.vm.passwordLoginAccountId = "123";
             wrapper.vm.passwordLoginPassword = "secret";
-            wrapper.vm.passwordLoginSubmit();
+            await wrapper.vm.passwordLoginSubmit();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -134,7 +136,7 @@ describe("Home.vue", () => {
             reloadSpy.mockRestore();
         });
 
-        it("reports 'Login failed.' on any other status", () => {
+        it("reports 'Login failed.' on any other status", async () => {
             const reloadSpy = vi.spyOn(window.location, "reload").mockImplementation(() => {});
             respondApi(null, null, 200); // mount
             const {wrapper} = mountHome();
@@ -142,7 +144,7 @@ describe("Home.vue", () => {
 
             wrapper.vm.passwordLoginAccountId = "123";
             wrapper.vm.passwordLoginPassword = "secret";
-            wrapper.vm.passwordLoginSubmit();
+            await wrapper.vm.passwordLoginSubmit();
 
             expect(wrapper.vm.passwordLoginMessage).toBe("Login failed.");
             expect(reloadSpy).not.toHaveBeenCalled();

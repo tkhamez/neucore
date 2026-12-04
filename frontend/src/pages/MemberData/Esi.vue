@@ -94,7 +94,7 @@
 <script>
 import {debounce} from "../../classes/Debounce";
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {ESIApi, CharacterApi, SettingsApi} from 'neucore-js-client';
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Data from "../../classes/Data";
 import Helper from "../../classes/Helper";
 
@@ -155,13 +155,13 @@ export default {
         charSearchDelayed: debounce((vm, searchTerm) => {
             vm.charSearchResult = [];
             vm.charSearchIsLoading = true;
-            new CharacterApi().findCharacter(searchTerm, { currentOnly: 'true' }, (error, data) => {
-                vm.charSearchIsLoading = false;
-                if (error) {
-                    return;
-                }
-                vm.charSearchResult = data;
-            });
+            callApi(apis.character.findCharacter.bind(apis.character), searchTerm, {currentOnly: 'true'})
+                .then(data => {
+                    vm.charSearchResult = data;
+                    vm.charSearchIsLoading = false;
+                }, () => {
+                    vm.charSearchIsLoading = false;
+                });
         }, 250),
 
         request() {
@@ -169,14 +169,13 @@ export default {
                 return;
             }
 
-            const api = new ESIApi();
             const params = {
                 'character': this.selectedCharacter.characterId,
                 'login': this.selectedLoginName,
                 'route': this.esiRoute,
                 'debug': this.debug ? 'true' : 'false',
             };
-            const callback = (error, data, response) => {
+            const displayResponse = response => {
                 let result;
                 this.status = response.statusCode;
                 try {
@@ -189,22 +188,25 @@ export default {
             };
 
             if (this.httpMethod === 'POST') {
-                api.requestPost(this.requestBody, params, callback);
-            } else {
-                api.request(params, callback);
+                return callApiWithResponse(apis.esi.requestPost.bind(apis.esi), this.requestBody, params)
+                    .then(({response}) => displayResponse(response),
+                        error => displayResponse(error.response));
             }
+            return callApiWithResponse(apis.esi.request.bind(apis.esi), params)
+                .then(({response}) => displayResponse(response),
+                    error => displayResponse(error.response));
         }
     }
 }
 
 function getEveLogin(vm) {
-    new SettingsApi().userSettingsEveLoginList((error, data) => {
-        if (error) {
-            return;
-        }
-        vm.eveLogins = data;
-        vm.selectedLoginName = Data.loginNames.default;
-    });
+    callApi(apis.settings.userSettingsEveLoginList.bind(apis.settings))
+        .then(data => {
+            vm.eveLogins = data;
+            vm.selectedLoginName = Data.loginNames.default;
+        })
+        .catch(() => {
+        });
 }
 
 function getPaths(vm) {

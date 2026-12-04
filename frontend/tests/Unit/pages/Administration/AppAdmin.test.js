@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import AppAdmin from "../../../../src/pages/Administration/AppAdmin.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -62,9 +63,10 @@ describe("AppAdmin.vue", () => {
     });
 
     describe("getApps() (on mount)", () => {
-        it("loads the apps on mount and sets the name of the app from the route", () => {
+        it("loads the apps on mount and sets the name of the app from the route", async () => {
             respondApi(null, appListData, 200);
             const {wrapper} = mountAppAdmin({props: {route: ["AppAdmin", "5", "groups"]}});
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
@@ -76,7 +78,7 @@ describe("AppAdmin.vue", () => {
             expect(wrapper.vm.contentType).toBe("groups");
         });
 
-        it("keeps apps empty and stays silent when the request fails", () => {
+        it("keeps apps empty and stays silent when the request fails", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountAppAdmin();
             const messages = collectMessages(emitter);
@@ -89,7 +91,7 @@ describe("AppAdmin.vue", () => {
     });
 
     describe("create()", () => {
-        it("creates the app, closes the modal and reloads the apps", () => {
+        it("creates the app, closes the modal and reloads the apps", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter, editCalls} = mountAppAdmin();
             const messages = collectMessages(emitter);
@@ -98,7 +100,7 @@ describe("AppAdmin.vue", () => {
                 {error: null, data: appListData, statusCode: 200}, // reload via getApps
             );
 
-            wrapper.vm.create("My App");
+            await wrapper.vm.create("My App");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
@@ -111,13 +113,13 @@ describe("AppAdmin.vue", () => {
             expect(window.location.hash).toBe("#AppAdmin/99");
         });
 
-        it("reports an existing app name as an error", () => {
+        it("reports an existing app name as an error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter, editCalls} = mountAppAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 409);
 
-            wrapper.vm.create("App Five");
+            await wrapper.vm.create("App Five");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
@@ -129,31 +131,31 @@ describe("AppAdmin.vue", () => {
             expect(editCalls).toEqual([]);
         });
 
-        it("reports an invalid name as an error", () => {
+        it("reports an invalid name as an error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter} = mountAppAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
-            wrapper.vm.create("My App");
+            await wrapper.vm.create("My App");
 
             expect(messages).toEqual([{text: "Invalid name.", type: "danger", timeout: null}]);
         });
 
-        it("reports any other error", () => {
+        it("reports any other error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter} = mountAppAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.create("My App");
+            await wrapper.vm.create("My App");
 
             expect(messages).toEqual([{text: "Error creating app.", type: "danger", timeout: null}]);
         });
     });
 
     describe("deleteIt()", () => {
-        it("deletes the app, closes the modal and reloads the apps", () => {
+        it("deletes the app, closes the modal and reloads the apps", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter, editCalls} = mountAppAdmin({
                 props: {route: ["AppAdmin", "5"]},
@@ -162,7 +164,7 @@ describe("AppAdmin.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
             respondApi(null, [], 200);
 
-            wrapper.vm.deleteIt(5);
+            await wrapper.vm.deleteIt(5);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
@@ -178,7 +180,7 @@ describe("AppAdmin.vue", () => {
             expect(wrapper.vm.contentType).toBe("");
         });
 
-        it("reports a deletion failure and keeps the app", () => {
+        it("reports a deletion failure and keeps the app", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter, editCalls} = mountAppAdmin({
                 props: {route: ["AppAdmin", "5"]},
@@ -186,7 +188,7 @@ describe("AppAdmin.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.deleteIt(5);
+            await wrapper.vm.deleteIt(5);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
@@ -199,7 +201,7 @@ describe("AppAdmin.vue", () => {
     });
 
     describe("rename()", () => {
-        it("renames the app, closes the modal and reloads the apps", () => {
+        it("renames the app, closes the modal and reloads the apps", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter, editCalls} = mountAppAdmin();
             const messages = collectMessages(emitter);
@@ -209,7 +211,7 @@ describe("AppAdmin.vue", () => {
                 {error: null, data: appListData, statusCode: 200}, // reload via getApps
             );
 
-            wrapper.vm.rename(5, "New Name");
+            await wrapper.vm.rename(5, "New Name");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
@@ -222,37 +224,37 @@ describe("AppAdmin.vue", () => {
             expect(playerChanges).toEqual(["playerChange"]);
         });
 
-        it("reports an existing app name as an error", () => {
+        it("reports an existing app name as an error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter} = mountAppAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 409);
 
-            wrapper.vm.rename(5, "App Six");
+            await wrapper.vm.rename(5, "App Six");
 
             expect(messages).toEqual([
                 {text: "An app with this name already exists.", type: "danger", timeout: null},
             ]);
         });
 
-        it("reports an invalid app name as an error", () => {
+        it("reports an invalid app name as an error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter} = mountAppAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
-            wrapper.vm.rename(5, "New Name");
+            await wrapper.vm.rename(5, "New Name");
 
             expect(messages).toEqual([{text: "Invalid app name.", type: "danger", timeout: null}]);
         });
 
-        it("reports any other error", () => {
+        it("reports any other error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter} = mountAppAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.rename(5, "New Name");
+            await wrapper.vm.rename(5, "New Name");
 
             expect(messages).toEqual([{text: "Error renaming app.", type: "danger", timeout: null}]);
         });

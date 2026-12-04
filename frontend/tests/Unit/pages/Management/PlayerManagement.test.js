@@ -59,9 +59,10 @@ describe("PlayerManagement.vue", () => {
     });
 
     describe("getPLayers() (on mount)", () => {
-        it("loads the managed players on mount", () => {
+        it("loads the managed players on mount", async () => {
             respondApi(null, [{id: 7, name: "Managed Player"}], 200);
             const {wrapper} = mountPlayerManagement();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PlayerApi", "withStatus"],
@@ -87,7 +88,7 @@ describe("PlayerManagement.vue", () => {
             await setupPlayer(wrapper);
             respondApi(null, [], 200);
 
-            wrapper.vm.setAccountStatus();
+            await wrapper.vm.setAccountStatus();
 
             expect(calls.map(call => call.method)).toEqual([
                 "withStatus",
@@ -106,7 +107,7 @@ describe("PlayerManagement.vue", () => {
             await setupPlayer(wrapper);
             respondApi(null, [], 200);
 
-            wrapper.vm.setAccountStatus();
+            await wrapper.vm.setAccountStatus();
 
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -117,7 +118,7 @@ describe("PlayerManagement.vue", () => {
             await setupPlayer(wrapper);
             respondApi("Error", null, 500);
 
-            wrapper.vm.setAccountStatus();
+            await wrapper.vm.setAccountStatus();
 
             expect(calls.map(call => call.method)).toEqual([
                 "withStatus",

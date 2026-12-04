@@ -100,7 +100,7 @@
 </template>
 
 <script>
-import {WatchlistApi} from 'neucore-js-client';
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Admin from '../../components/EntityRelationEdit.vue';
 import Edit from '../../components/EntityEdit.vue';
 import Helper from "../../classes/Helper";
@@ -150,66 +150,70 @@ export default {
             this.$refs.editModal.showEditModal(watchlist);
         },
 
-        create(newName) {
-            new WatchlistApi().watchlistCreate(newName, (error, data, response) => {
-                if (response.status === 400) {
-                    this.h.message('Missing name.', 'error');
-                } else if (error) {
-                    this.h.message('Error creating watchlist.', 'error');
-                } else {
+        async create(newName) {
+            return callApiWithResponse(apis.watchlist.watchlistCreate.bind(apis.watchlist), newName)
+                .then(({data}) => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Watchlist created.', 'success');
                     window.location.hash = `#WatchlistAdmin/${data.id}`;
                     getWatchlists(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message('Missing name.', 'error');
+                    } else {
+                        this.h.message('Error creating watchlist.', 'error');
+                    }
+                });
         },
 
-        deleteIt(id) {
-            new WatchlistApi().watchlistDelete(id, error => {
-                if (error) {
-                    this.h.message('Error deleting watchlist.', 'error');
-                } else {
-                    this.$refs.editModal.hideModal();
-                    this.h.message('Watchlist deleted.', 'success');
-                    window.location.hash = '#WatchlistAdmin';
-                    this.currentWatchlist = null;
-                    this.contentType = '';
-                    getWatchlists(this);
-                    this.emitter.emit('playerChange'); // current player could have been a manager or "viewer"
-                }
-            });
+        async deleteIt(id) {
+            try {
+                await callApi(apis.watchlist.watchlistDelete.bind(apis.watchlist), id);
+                this.$refs.editModal.hideModal();
+                this.h.message('Watchlist deleted.', 'success');
+                window.location.hash = '#WatchlistAdmin';
+                this.currentWatchlist = null;
+                this.contentType = '';
+                getWatchlists(this);
+                this.emitter.emit('playerChange'); // current player could have been a manager or "viewer"
+            } catch {
+                this.h.message('Error deleting watchlist.', 'error');
+            }
         },
 
-        rename(id, name) {
-            new WatchlistApi().watchlistRename(id, name, (error, data, response) => {
-                if (response.status === 400) {
-                    this.h.message('Missing name.', 'error');
-                } else if (error) {
-                    this.h.message('Error renaming watchlist.', 'error');
-                } else {
+        async rename(id, name) {
+            return callApiWithResponse(apis.watchlist.watchlistRename.bind(apis.watchlist), id, name)
+                .then(() => {
                     this.h.message('Watchlist renamed.', 'success');
                     this.$refs.editModal.hideModal();
                     getWatchlists(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message('Missing name.', 'error');
+                    } else {
+                        this.h.message('Error renaming watchlist.', 'error');
+                    }
+                });
         },
 
-        saveLockWatchlistSettings(checked) {
+        async saveLockWatchlistSettings(checked) {
             const lock = checked ? '1' : '0';
-            new WatchlistApi().watchlistLockWatchlistSettings(this.currentWatchlist.id, lock, (error, data) => {
-                if (error) {
-                    this.h.message('Error.', 'error');
-                    return;
-                }
-                this.currentWatchlist = data;
-                for (let i = 0; i < this.watchlists.length; i++) {
-                    if (this.watchlists[i].id === data.id) {
-                        this.watchlists[i] = data;
-                        break;
+            return callApi(apis.watchlist.watchlistLockWatchlistSettings.bind(apis.watchlist),
+                this.currentWatchlist.id, lock)
+                .then(data => {
+                    this.currentWatchlist = data;
+                    for (let i = 0; i < this.watchlists.length; i++) {
+                        if (this.watchlists[i].id === data.id) {
+                            this.watchlists[i] = data;
+                            break;
+                        }
                     }
-                }
-            });
+                })
+                .catch(() => {
+                    this.h.message('Error.', 'error');
+                });
         },
     }
 }
@@ -223,12 +227,13 @@ function setWatchlistAndContentType(vm) {
 }
 
 function getWatchlists(vm) {
-    (new WatchlistApi).watchlistListAll((error, data) => {
-        if (!error) {
+    callApi(apis.watchlist.watchlistListAll.bind(apis.watchlist))
+        .then(data => {
             vm.watchlists = data;
             setWatchlistAndContentType(vm);
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 </script>
 

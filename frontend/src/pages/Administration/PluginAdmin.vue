@@ -204,7 +204,7 @@
 <script>
 import {toRef} from "vue";
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {PluginAdminApi, GroupApi} from "neucore-js-client";
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 import Edit from '../../components/EntityEdit.vue';
@@ -266,50 +266,54 @@ export default {
     },
 
     methods: {
-        create(name) {
-            new PluginAdminApi().pluginAdminCreate(name, (error, data, response) => {
-                if (response.status === 400) {
-                    this.h.message('Missing name.', 'error');
-                } else if (error) {
-                    this.h.message('Error creating plugin.', 'error');
-                } else {
+        async create(name) {
+            return callApiWithResponse(apis.pluginAdmin.pluginAdminCreate.bind(apis.pluginAdmin), name)
+                .then(({data}) => {
                     this.emitter.emit('settingsChange');
                     this.$refs.editModal.hideModal();
                     this.h.message('Plugin created.', 'success');
                     window.location.hash = `#PluginAdmin/${data.id}`;
                     getList(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message('Missing name.', 'error');
+                    } else {
+                        this.h.message('Error creating plugin.', 'error');
+                    }
+                });
         },
 
-        deleteIt(id) {
-            new PluginAdminApi().pluginAdminDelete(id, error => {
-                if (error) {
-                    this.h.message('Error deleting plugin', 'error');
-                } else {
+        async deleteIt(id) {
+            return callApi(apis.pluginAdmin.pluginAdminDelete.bind(apis.pluginAdmin), id)
+                .then(() => {
                     this.emitter.emit('settingsChange');
                     this.$refs.editModal.hideModal();
                     this.h.message('Plugin deleted.', 'success');
                     window.location.hash = '#PluginAdmin';
                     getList(this);
-                }
-            });
+                })
+                .catch(() => {
+                    this.h.message('Error deleting plugin', 'error');
+                });
         },
 
-        rename(id, name) {
-            new PluginAdminApi().pluginAdminRename(id, name, (error, data, response) => {
-                if (response.status === 400) {
-                    this.h.message('Missing name.', 'error');
-                } else if (error) {
-                    this.h.message('Error renaming plugin.', 'error');
-                } else {
+        async rename(id, name) {
+            return callApiWithResponse(apis.pluginAdmin.pluginAdminRename.bind(apis.pluginAdmin), id, name)
+                .then(() => {
                     this.emitter.emit('settingsChange');
                     this.$refs.editModal.hideModal();
                     this.h.message('Plugin renamed.', 'success');
                     getList(this);
                     getPlugin(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message('Missing name.', 'error');
+                    } else {
+                        this.h.message('Error renaming plugin.', 'error');
+                    }
+                });
         },
 
         updateConfiguration() {
@@ -346,27 +350,29 @@ export default {
             }
         },
 
-        saveConfiguration() {
+        async saveConfiguration() {
             const config = this.activePlugin.configurationDatabase;
             config.URLs = this.URLs.filter(url => url.url || url.title || url.target);
             config.requiredGroups = Util.buildIdList(this.requiredGroups);
-            new PluginAdminApi().pluginAdminSaveConfiguration(
+            return callApiWithResponse(
+                apis.pluginAdmin.pluginAdminSaveConfiguration.bind(apis.pluginAdmin),
                 this.activePlugin.id,
-                {configuration: JSON.stringify(config)},
-                (error, data, response) => {
-                    if (response.status === 400) {
+                {configuration: JSON.stringify(config)}
+            )
+                .then(() => {
+                    this.emitter.emit('settingsChange');
+                    this.$refs.editModal.hideModal();
+                    this.h.message('Configuration updated.', 'success');
+                    getList(this);
+                    getPlugin(this);
+                })
+                .catch(error => {
+                    if (error.status === 400) {
                         this.h.message('Missing name.', 'error');
-                    } else if (error) {
-                        this.h.message('Error updating configuration.', 'error');
                     } else {
-                        this.emitter.emit('settingsChange');
-                        this.$refs.editModal.hideModal();
-                        this.h.message('Configuration updated.', 'success');
-                        getList(this);
-                        getPlugin(this);
+                        this.h.message('Error updating configuration.', 'error');
                     }
-                }
-            );
+                });
         },
 
         addUrl() {
@@ -388,31 +394,32 @@ export default {
 }
 
 function getList(vm) {
-    new PluginAdminApi().pluginAdminList((error, data) => {
-        if (!error) {
+    callApi(apis.pluginAdmin.pluginAdminList.bind(apis.pluginAdmin))
+        .then(data => {
             vm.plugins = data;
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 function getGroups(vm, callback) {
-    new GroupApi().userGroupAll((error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.allGroups = data;
-        callback();
-    });
+    callApi(apis.group.userGroupAll.bind(apis.group))
+        .then(data => {
+            vm.allGroups = data;
+            callback();
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function getConfigurations(vm, callback) {
-    new PluginAdminApi().pluginAdminConfigurations((error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.configurations = data;
-        callback();
-    });
+    callApi(apis.pluginAdmin.pluginAdminConfigurations.bind(apis.pluginAdmin))
+        .then(data => {
+            vm.configurations = data;
+            callback();
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function getPlugin(vm) {
@@ -428,8 +435,8 @@ function getPlugin(vm) {
         return;
     }
 
-    new PluginAdminApi().pluginAdminGet(vm.route[1], (error, data) => {
-        if (!error) {
+    callApi(apis.pluginAdmin.pluginAdminGet.bind(apis.pluginAdmin), vm.route[1])
+        .then(data => {
             vm.activePlugin = data;
             if (vm.activePlugin.configurationFile) {
                 vm.isService = vm.activePlugin.configurationFile.types.indexOf('service') !== -1
@@ -446,8 +453,9 @@ function getPlugin(vm) {
             } else {
                 vm.activePlugin.configurationDatabase = {};
             }
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 /**

@@ -32,12 +32,12 @@ describe("Character.js", () => {
     });
 
     describe("updateCharacter()", () => {
-        it("updates the character and reports success", () => {
+        it("updates the character and reports success", async () => {
             const vm = createVm();
             respondApi(null, null, 200);
             const callback = vi.fn();
 
-            new Character(vm).updateCharacter(900, callback);
+            await new Character(vm).updateCharacter(900, callback);
 
             expect(calls).toEqual([
                 {className: "CharacterApi", method: "update", args: [900, expect.any(Function)]},
@@ -48,23 +48,23 @@ describe("Character.js", () => {
             expect(callback).toHaveBeenCalledOnce();
         });
 
-        it("uses the provided success message", () => {
+        it("uses the provided success message", async () => {
             const vm = createVm();
             respondApi(null, null, 200);
 
-            new Character(vm).updateCharacter(900, undefined, "Character 2/2 updated.");
+            await new Character(vm).updateCharacter(900, undefined, "Character 2/2 updated.");
 
             expect(collectMessages(vm)).toEqual([
                 {text: "Character 2/2 updated.", type: "success", timeout: 1500},
             ]);
         });
 
-        it("reports the removal when the response is 204 and still calls the callback", () => {
+        it("reports the removal when the response is 204 and still calls the callback", async () => {
             const vm = createVm();
             respondApi(null, null, 204);
             const callback = vi.fn();
 
-            new Character(vm).updateCharacter(900, callback);
+            await new Character(vm).updateCharacter(900, callback);
 
             expect(collectMessages(vm)).toEqual([{
                 text: "The character was removed because it was deleted or" +
@@ -75,12 +75,12 @@ describe("Character.js", () => {
             expect(callback).toHaveBeenCalledOnce();
         });
 
-        it("reports the error message and skips the callback", () => {
+        it("reports the error message and skips the callback", async () => {
             const vm = createVm();
             respondApi({message: "Something went wrong"}, null, 500);
             const callback = vi.fn();
 
-            new Character(vm).updateCharacter(900, callback);
+            await new Character(vm).updateCharacter(900, callback);
 
             expect(collectMessages(vm)).toEqual([
                 {text: "Something went wrong", type: "danger", timeout: null},
@@ -88,12 +88,12 @@ describe("Character.js", () => {
             expect(callback).not.toHaveBeenCalled();
         });
 
-        it("stays silent on an error without a message", () => {
+        it("stays silent on an error without a message", async () => {
             const vm = createVm();
             respondApi("Error", null, 500);
             const callback = vi.fn();
 
-            new Character(vm).updateCharacter(900, callback);
+            await new Character(vm).updateCharacter(900, callback);
 
             expect(collectMessages(vm)).toEqual([]);
             expect(callback).not.toHaveBeenCalled();
@@ -101,12 +101,12 @@ describe("Character.js", () => {
     });
 
     describe("deleteCharacter()", () => {
-        it("deletes the character, reports success and calls the callback", () => {
+        it("deletes the character, reports success and calls the callback", async () => {
             const vm = createVm();
             respondApi(null, null, 200);
             const callback = vi.fn();
 
-            new Character(vm).deleteCharacter(900);
+            await new Character(vm).deleteCharacter(900);
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "deleteCharacter",
@@ -117,12 +117,12 @@ describe("Character.js", () => {
             ]);
         });
 
-        it("passes the admin reason to the API and calls the callback", () => {
+        it("passes the admin reason to the API and calls the callback", async () => {
             const vm = createVm();
             respondApi(null, null, 200);
             const callback = vi.fn();
 
-            new Character(vm).deleteCharacter(900, "Test reason", callback);
+            await new Character(vm).deleteCharacter(900, "Test reason", callback);
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "deleteCharacter",
@@ -131,12 +131,12 @@ describe("Character.js", () => {
             expect(callback).toHaveBeenCalledOnce();
         });
 
-        it("reports the denial and skips the callback", () => {
+        it("reports the denial and skips the callback", async () => {
             const vm = createVm();
             respondApi("Error", null, 403);
             const callback = vi.fn();
 
-            new Character(vm).deleteCharacter(900, undefined, callback);
+            await new Character(vm).deleteCharacter(900, undefined, callback);
 
             expect(collectMessages(vm)).toEqual([
                 {text: "Deletion denied.", type: "danger", timeout: null},

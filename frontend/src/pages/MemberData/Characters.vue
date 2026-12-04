@@ -59,10 +59,10 @@
 </template>
 
 <script>
-import {PlayerApi} from "neucore-js-client";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
-import CharacterSearch   from '../../components/CharacterSearch.vue';
-import CharacterResult   from '../../components/CharacterResult.vue';
+import CharacterSearch from '../../components/CharacterSearch.vue';
+import CharacterResult from '../../components/CharacterResult.vue';
 
 export default {
     components: {
@@ -78,13 +78,15 @@ export default {
         }
     },
     methods: {
-        find() {
+        async find() {
             this.listResult = [];
-            new PlayerApi().playerGroupCharactersByAccount(this.input, (error, data) => {
-                if (!error) {
-                    this.listResult = data;
-                }
-            })
+            try {
+                this.listResult = await callApi(
+                    apis.player.playerGroupCharactersByAccount.bind(apis.player),
+                    this.input
+                );
+            } catch {
+            }
         }
     }
 }

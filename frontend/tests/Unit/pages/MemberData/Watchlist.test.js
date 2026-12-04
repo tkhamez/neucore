@@ -94,6 +94,7 @@ describe("MemberData/Watchlist.vue", () => {
             );
             const {wrapper} = mountWatchlist({props: {route: ["Watchlist", "4", "kick"]}});
             await nextTick();
+            await nextTick();
 
             expect(wrapper.vm.currentWatchlist).toEqual(watchlistsData[1]);
             expect(wrapper.vm.selectedId).toBe(4);
@@ -107,6 +108,7 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist({props: {route: ["Watchlist", "3", "settings"]}});
+            await nextTick();
             await nextTick();
 
             // the manage IDs are not loaded yet when setTab() runs, so the

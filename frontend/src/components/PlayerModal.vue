@@ -181,7 +181,7 @@ Modal window with all characters of one player.
 
 <script>
 import {Tooltip, Modal} from 'bootstrap';
-import {PlayerApi} from 'neucore-js-client';
+import {apis, callApi} from '../classes/NeucoreApi';
 import Player from "../classes/Player";
 import Character from "../classes/Character";
 import Helper from "../classes/Helper";
@@ -237,29 +237,29 @@ export default {
             this.fetchCharacters(playerId);
         },
 
-        fetchCharacters(playerId) {
+        async fetchCharacters(playerId) {
             this.unauthorized = null;
             this.selectedPlayer = null;
             this.characterMovements = [];
 
-            const api = new PlayerApi();
-
-            api.userPlayerCharacters(playerId, (error, data, response) => {
-                if (error) {
-                    if (response.statusCode === 403) {
-                        this.unauthorized = true;
-                    }
-                    return;
-                }
-                this.selectedPlayer = data;
-                this.characterMovements = Character.buildCharacterMovements(data);
-            });
-
-            api.groupsDisabledById(playerId, (error, data) => {
-                if (!error) {
-                    this.playerDeactivated = data;
-                }
-            });
+            await Promise.all([
+                callApi(apis.player.userPlayerCharacters.bind(apis.player), playerId)
+                    .then(data => {
+                        this.selectedPlayer = data;
+                        this.characterMovements = Character.buildCharacterMovements(data);
+                    })
+                    .catch(error => {
+                        if (error.status === 403) {
+                            this.unauthorized = true;
+                        }
+                    }),
+                callApi(apis.player.groupsDisabledById.bind(apis.player), playerId)
+                    .then(data => {
+                        this.playerDeactivated = data;
+                    })
+                    .catch(() => {
+                    }),
+            ]);
         },
 
         copyCharacterList() {

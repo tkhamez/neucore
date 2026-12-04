@@ -1,4 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import Service from "../../../src/pages/Service.vue";
 import {mountWithGlobals} from "../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
@@ -93,12 +94,13 @@ describe("Service.vue", () => {
     });
 
     describe("getData()/getAccountData() (on mount)", () => {
-        it("loads the service and the accounts, main account first", () => {
+        it("loads the service and the accounts, main account first", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [altAccount, mainAccount], statusCode: 200},
             );
             const {wrapper} = mountService();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["ServiceApi", "serviceGet"],
@@ -110,12 +112,13 @@ describe("Service.vue", () => {
             expect(wrapper.vm.accounts).toEqual([mainAccount, altAccount]);
         });
 
-        it("inserts an empty main account when the main character has no account", () => {
+        it("inserts an empty main account when the main character has no account", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [altAccount], statusCode: 200},
             );
             const {wrapper} = mountService();
+            await nextTick();
 
             expect(wrapper.vm.accounts).toEqual([
                 {characterId: 10, username: null, password: null, email: null, status: null},
@@ -123,9 +126,10 @@ describe("Service.vue", () => {
             ]);
         });
 
-        it("keeps the service null and marks the accounts as failed when the requests fail", () => {
+        it("keeps the service null and marks the accounts as failed when the requests fail", async () => {
             respondApi("Error", null, 404);
             const {wrapper, emitter} = mountService();
+            await nextTick();
             const messages = collectMessages(emitter);
 
             expect(calls.length).toBe(2);
@@ -137,7 +141,7 @@ describe("Service.vue", () => {
     });
 
     describe("register()", () => {
-        it("registers the account and reloads the accounts", () => {
+        it("registers the account and reloads the accounts", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [], statusCode: 200},
@@ -148,7 +152,7 @@ describe("Service.vue", () => {
             const messages = collectMessages(emitter);
 
             wrapper.vm.formEmail = "main@example.com";
-            wrapper.vm.register();
+            await wrapper.vm.register();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["ServiceApi", "serviceGet"],
@@ -166,7 +170,7 @@ describe("Service.vue", () => {
             expect(wrapper.vm.newPassword).toEqual({10: "newpw"});
         });
 
-        it("reports a 403 as 'Service not found or not authorized.'", () => {
+        it("reports a 403 as 'Service not found or not authorized.'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [], statusCode: 200},
@@ -176,7 +180,7 @@ describe("Service.vue", () => {
             respondApi(null, null, 403);
 
             wrapper.vm.formEmail = "main@example.com";
-            wrapper.vm.register();
+            await wrapper.vm.register();
 
             expect(calls.length).toBe(3); // no reload
             expect(wrapper.vm.registerButtonDisabled).toBe(false);
@@ -187,7 +191,7 @@ describe("Service.vue", () => {
             }]);
         });
 
-        it("reports the 409 body 'no_main'", () => {
+        it("reports the 409 body 'no_main'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [], statusCode: 200},
@@ -197,7 +201,7 @@ describe("Service.vue", () => {
             respondApi(null, null, 409, JSON.stringify("no_main"));
 
             wrapper.vm.formEmail = "main@example.com";
-            wrapper.vm.register();
+            await wrapper.vm.register();
 
             expect(messages).toEqual([{
                 text: "This account does not have a main character.",
@@ -206,7 +210,7 @@ describe("Service.vue", () => {
             }]);
         });
 
-        it("reports the 409 body 'already_registered'", () => {
+        it("reports the 409 body 'already_registered'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [], statusCode: 200},
@@ -216,7 +220,7 @@ describe("Service.vue", () => {
             respondApi(null, null, 409, JSON.stringify("already_registered"));
 
             wrapper.vm.formEmail = "main@example.com";
-            wrapper.vm.register();
+            await wrapper.vm.register();
 
             expect(messages).toEqual([{
                 text: "There is already an account for this character.",
@@ -225,7 +229,7 @@ describe("Service.vue", () => {
             }]);
         });
 
-        it("reports unknown 409 bodies as-is", () => {
+        it("reports unknown 409 bodies as-is", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [], statusCode: 200},
@@ -235,12 +239,12 @@ describe("Service.vue", () => {
             respondApi(null, null, 409, JSON.stringify("some_unknown_reason"));
 
             wrapper.vm.formEmail = "main@example.com";
-            wrapper.vm.register();
+            await wrapper.vm.register();
 
             expect(messages).toEqual([{text: "some_unknown_reason", type: "warning", timeout: null}]);
         });
 
-        it("reports a 500 as 'Error. Please try again.'", () => {
+        it("reports a 500 as 'Error. Please try again.'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [], statusCode: 200},
@@ -250,7 +254,7 @@ describe("Service.vue", () => {
             respondApi("Error", null, 500);
 
             wrapper.vm.formEmail = "main@example.com";
-            wrapper.vm.register();
+            await wrapper.vm.register();
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{
@@ -262,7 +266,7 @@ describe("Service.vue", () => {
     });
 
     describe("updateAccount()", () => {
-        it("updates the account and reloads the accounts", () => {
+        it("updates the account and reloads the accounts", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -272,7 +276,7 @@ describe("Service.vue", () => {
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
 
-            wrapper.vm.updateAccount(10);
+            await wrapper.vm.updateAccount(10);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["ServiceApi", "serviceGet"],
@@ -288,7 +292,7 @@ describe("Service.vue", () => {
             }]);
         });
 
-        it("reports the 409 body as a warning", () => {
+        it("reports the 409 body as a warning", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -297,13 +301,13 @@ describe("Service.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 409, JSON.stringify("second_account"));
 
-            wrapper.vm.updateAccount(10);
+            await wrapper.vm.updateAccount(10);
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{text: "second_account", type: "warning", timeout: null}]);
         });
 
-        it("reports a 404 as 'Account not found.'", () => {
+        it("reports a 404 as 'Account not found.'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -312,13 +316,13 @@ describe("Service.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 404);
 
-            wrapper.vm.updateAccount(10);
+            await wrapper.vm.updateAccount(10);
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{text: "Account not found.", type: "danger", timeout: null}]);
         });
 
-        it("reports other errors as 'Error. Please try again.'", () => {
+        it("reports other errors as 'Error. Please try again.'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -327,7 +331,7 @@ describe("Service.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.updateAccount(10);
+            await wrapper.vm.updateAccount(10);
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{
@@ -339,7 +343,7 @@ describe("Service.vue", () => {
     });
 
     describe("resetPassword()", () => {
-        it("resets the password and reloads the accounts (message only with showPassword)", () => {
+        it("resets the password and reloads the accounts (message only with showPassword)", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -349,7 +353,7 @@ describe("Service.vue", () => {
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
 
-            wrapper.vm.resetPassword(10);
+            await wrapper.vm.resetPassword(10);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["ServiceApi", "serviceGet"],
@@ -366,7 +370,7 @@ describe("Service.vue", () => {
             expect(wrapper.vm.newPassword).toEqual({10: "newpw"});
         });
 
-        it("stores the new password without a message when showPassword is off", () => {
+        it("stores the new password without a message when showPassword is off", async () => {
             queueResponses(
                 {error: null, data: serviceDataWithoutShowPassword, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -376,14 +380,14 @@ describe("Service.vue", () => {
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
 
-            wrapper.vm.resetPassword(10);
+            await wrapper.vm.resetPassword(10);
 
             expect(calls.length).toBe(4);
             expect(messages).toEqual([]);
             expect(wrapper.vm.newPassword).toEqual({10: "newpw"});
         });
 
-        it("reports a 404 as 'Service or account not found.'", () => {
+        it("reports a 404 as 'Service or account not found.'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -392,7 +396,7 @@ describe("Service.vue", () => {
             const messages = collectMessages(emitter);
             respondApi(null, null, 404);
 
-            wrapper.vm.resetPassword(10);
+            await wrapper.vm.resetPassword(10);
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{
@@ -402,7 +406,7 @@ describe("Service.vue", () => {
             }]);
         });
 
-        it("reports a 500 as 'Error. Please try again.'", () => {
+        it("reports a 500 as 'Error. Please try again.'", async () => {
             queueResponses(
                 {error: null, data: serviceData, statusCode: 200},
                 {error: null, data: [mainAccount], statusCode: 200},
@@ -411,7 +415,7 @@ describe("Service.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.resetPassword(10);
+            await wrapper.vm.resetPassword(10);
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{

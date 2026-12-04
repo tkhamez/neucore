@@ -152,7 +152,7 @@
 
 <script>
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {AllianceApi, CorporationApi} from "neucore-js-client";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Data from "../../classes/Data";
 import Util from "../../classes/Util";
 
@@ -226,18 +226,20 @@ function readSettings(vm) {
 
     for (const [name, value] of Object.entries(vm.settings)) {
         if (name === 'account_deactivation_alliances') {
-            new AllianceApi().userAllianceAlliances(value.split(','), (error, data) => {
-                if (!error) {
+            callApi(apis.alliance.userAllianceAlliances.bind(apis.alliance), value.split(','))
+                .then(data => {
                     vm.accountDeactivationAlliances = data;
-                }
-            });
+                })
+                .catch(() => {
+                });
         }
         if (name === 'account_deactivation_corporations') {
-            new CorporationApi().userCorporationCorporations(value.split(','), (error, data) => {
-                if (!error) {
+            callApi(apis.corporation.userCorporationCorporations.bind(apis.corporation), value.split(','))
+                .then(data => {
                     vm.accountDeactivationCorporations = data;
-                }
-            });
+                })
+                .catch(() => {
+                });
         }
     }
 }

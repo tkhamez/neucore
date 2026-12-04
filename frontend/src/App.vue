@@ -40,7 +40,8 @@
 <script>
 import {defineAsyncComponent, toRef} from "vue";
 import superAgentPlugin from './superagent-plugin.js';
-import { ApiClient, AuthApi, CharacterApi, PlayerApi, SettingsApi } from 'neucore-js-client';
+import {ApiClient} from 'neucore-js-client';
+import {apis, callApi} from "./classes/NeucoreApi";
 import Data   from "./classes/Data";
 import Helper from "./classes/Helper";
 import Util   from "./classes/Util";
@@ -207,33 +208,30 @@ export default {
             this.getAuthenticatedCharacter(true);
         }, 1000*60*5);
 
+        // event listeners
+        this.emitter.on('playerChange', () => {
+            this.getPlayer();
+            this.getSettings(); // roles and groups of a player can affect settings
+        });
+        this.emitter.on('settingsChange', () => {
+            this.getSettings();
+        });
+        this.emitter.on('showCharacters', playerId => {
+            this.$refs.playerModal.showCharacters(playerId);
+        });
+
         // Get initial data.
         this.getSettings(_ => {
             // Make sure the first request is finished before making another one, so the rest of
             // them have the session cookie.
-
-            // event listeners
-            this.emitter.on('playerChange', () => {
-                this.getPlayer();
-                this.getSettings(); // roles and groups of a player can affect settings
-            });
-            this.emitter.on('settingsChange', () => {
-                this.getSettings();
-            });
-            this.emitter.on('showCharacters', playerId => {
-                this.$refs.playerModal.showCharacters(playerId);
-            });
-
             getCsrfHeader(this);
             this.getAuthenticatedCharacter();
-        });
-    },
 
-    mounted() {
-        // These pages trigger a "playerChange" event, so it is not necessary to load the player already here.
-        if (['Home', 'Groups', 'GroupManagement'].indexOf(this.page) === -1) {
-            this.getPlayer();
-        }
+            // These pages trigger a "playerChange" event, so it is not necessary to load the player already here.
+            if (['Home', 'Groups', 'GroupManagement'].indexOf(this.page) === -1) {
+                this.getPlayer();
+            }
+        });
     },
 
     watch: {
@@ -291,88 +289,93 @@ export default {
              * @param vm The vue instance
              */
             function authResult(successMessageType, vm) {
-                new AuthApi().result((error, data) => {
-                    if (error) {
-                        window.console.error(error);
-                        return;
-                    }
-                    if (data.success) {
-                        if (successMessageType) {
-                            vm.h.message(data.message, successMessageType, 5000);
+                callApi(apis.auth.result.bind(apis.auth))
+                    .then(data => {
+                        if (data.success) {
+                            if (successMessageType) {
+                                vm.h.message(data.message, successMessageType, 5000);
+                            }
+                        } else {
+                            vm.h.message(data.message, 'error');
                         }
-                    } else {
-                        vm.h.message(data.message, 'error');
-                    }
-                });
+                    })
+                    .catch(error => {
+                        window.console.error(error);
+                    });
             }
         },
 
         getSettings(callback) {
-            new SettingsApi().systemList((error, data) => {
-                if (error) {
-                    return;
-                }
-                const settings = {};
-                for (const variable of data) {
-                    settings[variable.name] =
-                        ['navigationGeneralPlugins', 'navigationServices'].indexOf(variable.name) !== -1 ?
-                        JSON.parse(variable.value) :
-                        variable.value;
-                }
-                this.store.setSettings(settings);
-                this.settingsLoaded = true;
+            callApi(apis.settings.systemList.bind(apis.settings))
+                .then(data => {
+                    const settings = {};
+                    for (const variable of data) {
+                        settings[variable.name] =
+                            ['navigationGeneralPlugins', 'navigationServices'].indexOf(variable.name) !== -1 ?
+                            JSON.parse(variable.value) :
+                            variable.value;
+                    }
+                    this.store.setSettings(settings);
+                    this.settingsLoaded = true;
 
-                if (callback) {
-                    callback();
-                }
-            });
+                    if (callback) {
+                        callback();
+                    }
+                })
+                .catch(() => {
+                });
         },
 
         getAuthenticatedCharacter(ping) {
-            new CharacterApi().userCharacterShow((error, data) => {
-                if (error) { // 403 usually
+            callApi(apis.character.userCharacterShow.bind(apis.character))
+                .then(data => {
+                    if (!ping) { // don't update because it triggers watch events
+                        this.authChar = data;
+                    }
+                    this.authLoaded = true;
+                }, () => { // 403 usually
                     this.authChar = null;
                     this.store.setPlayer(null);
                     this.page = 'Home';
-                } else if (!ping) { // don't update because it triggers watch events
-                    this.authChar = data;
-                }
-                this.authLoaded = true;
-            });
+                    this.authLoaded = true;
+                });
         },
 
         getPlayer() {
-            new PlayerApi().userPlayerShow((error, data) => {
-                if (error) { // 403 usually
+            callApi(apis.player.userPlayerShow.bind(apis.player))
+                .then(data => {
+                    this.store.setPlayer(data);
+                }, () => { // 403 usually
                     this.store.setPlayer(null);
                     this.authChar = null;
-                    return;
-                }
-                this.store.setPlayer(data);
-            });
+                });
         },
 
-        logout() {
-            new AuthApi().logout(() => {
+        async logout() {
+            try {
+                try {
+                    return await callApi(apis.auth.logout.bind(apis.auth));
+                } catch {
+                }
+            } finally {
                 //this.authChar = null;
                 //this.store.setPlayer(null);
                 window.location.hash = '';
 
                 // This is necessary to get a new CSRF token from the new session.
                 window.location.reload();
-            });
+            }
         },
     },
 }
 
 function getCsrfHeader(vm) {
-    new AuthApi().authCsrfToken((error, data) => {
-        if (error) {
-            vm.csrfToken = '';
-        } else {
+    callApi(apis.auth.authCsrfToken.bind(apis.auth))
+        .then(data => {
             vm.csrfToken = data;
-        }
-    });
+        }, () => {
+            vm.csrfToken = '';
+        });
 }
 
 </script>

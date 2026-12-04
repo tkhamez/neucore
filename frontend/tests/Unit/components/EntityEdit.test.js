@@ -37,7 +37,7 @@ describe("components/EntityEdit.vue", () => {
     });
 
     describe("setVisibility()", () => {
-        it("saves the visibility and notifies about the change", () => {
+        it("saves the visibility and notifies about the change", async () => {
             const {wrapper, emitter} = mountEntityEdit();
             const settingsChanges = collectEvents(emitter, "settingsChange");
             const playerChanges = collectEvents(emitter, "playerChange");
@@ -46,7 +46,7 @@ describe("components/EntityEdit.vue", () => {
 
             wrapper.vm.item = {id: 4, name: "Group Four"};
             wrapper.vm.groupVisibility = "private";
-            wrapper.vm.setVisibility();
+            await wrapper.vm.setVisibility();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "setVisibility"],
@@ -58,7 +58,7 @@ describe("components/EntityEdit.vue", () => {
             expect(wrapper.emitted("groupChange")).toHaveLength(1);
         });
 
-        it("reports an error and does not notify about the change", () => {
+        it("reports an error and does not notify about the change", async () => {
             const {wrapper, emitter} = mountEntityEdit();
             const messages = collectMessages(emitter);
             const settingsChanges = collectEvents(emitter, "settingsChange");
@@ -67,7 +67,7 @@ describe("components/EntityEdit.vue", () => {
 
             wrapper.vm.item = {id: 4, name: "Group Four"};
             wrapper.vm.groupVisibility = "private";
-            wrapper.vm.setVisibility();
+            await wrapper.vm.setVisibility();
 
             expect(calls.length).toBe(1);
             expect(messages).toEqual([{text: "Error saving visibility.", type: "danger", timeout: null}]);
@@ -78,14 +78,14 @@ describe("components/EntityEdit.vue", () => {
     });
 
     describe("toggleGroupCheckbox()", () => {
-        it("toggles the auto-accept flag and reports success", () => {
+        it("toggles the auto-accept flag and reports success", async () => {
             const {wrapper, emitter} = mountEntityEdit();
             const messages = collectMessages(emitter);
             respondApi(null, null, 200);
 
             wrapper.vm.item = {id: 4, name: "Group Four"};
             wrapper.vm.groupAutoAccept = false;
-            wrapper.vm.toggleGroupCheckbox("auto-accept");
+            await wrapper.vm.toggleGroupCheckbox("auto-accept");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupSetAutoAccept"],
@@ -95,14 +95,14 @@ describe("components/EntityEdit.vue", () => {
             expect(wrapper.emitted("groupChange")).toHaveLength(1);
         });
 
-        it("toggles the is-default flag and reports an error", () => {
+        it("toggles the is-default flag and reports an error", async () => {
             const {wrapper, emitter} = mountEntityEdit();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
             wrapper.vm.item = {id: 4, name: "Group Four"};
             wrapper.vm.groupIsDefault = true;
-            wrapper.vm.toggleGroupCheckbox("is-default");
+            await wrapper.vm.toggleGroupCheckbox("is-default");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupSetIsDefault"],

@@ -40,7 +40,7 @@
 </template>
 
 <script>
-import {WatchlistApi}  from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import WatchlistLists    from './Watchlist--Lists.vue';
 import WatchlistSettings from './Watchlist--Settings.vue';
@@ -91,23 +91,24 @@ export default {
  * @param [callback]
  */
 function getWatchlists(vm, callback) {
-    const api = new WatchlistApi;
-    api.watchlistListAvailable((error, data) => {
-        if (!error) {
+    callApi(apis.watchlist.watchlistListAvailable.bind(apis.watchlist))
+        .then(data => {
             vm.watchlists = data;
             if (typeof callback === typeof Function) {
                 callback();
             }
-        }
-    });
-    api.watchlistListAvailableManage((error, data) => {
-        if (!error) {
+        })
+        .catch(() => {
+        });
+    callApi(apis.watchlist.watchlistListAvailableManage.bind(apis.watchlist))
+        .then(data => {
             vm.manageIds = [];
             for (const list of data) {
                 vm.manageIds.push(list.id);
             }
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 function setTab(vm) {

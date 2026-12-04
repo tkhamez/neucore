@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import PluginAdmin from "../../../../src/pages/Administration/PluginAdmin.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -117,13 +118,14 @@ describe("PluginAdmin.vue", () => {
     });
 
     describe("on mount", () => {
-        it("loads the plugin list, groups and configurations on mount", () => {
+        it("loads the plugin list, groups and configurations on mount", async () => {
             queueResponses(
                 {error: null, data: pluginListData, statusCode: 200},
                 {error: null, data: groupsData, statusCode: 200},
                 {error: null, data: configurationsData, statusCode: 200},
             );
             const {wrapper} = mountPluginAdmin();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -136,8 +138,10 @@ describe("PluginAdmin.vue", () => {
             expect(wrapper.vm.activePlugin).toBeNull();
         });
 
-        it("loads the plugin from the route when the player has the plugin-admin role", () => {
+        it("loads the plugin from the route when the player has the plugin-admin role", async () => {
             const {wrapper} = mountWithPluginLoaded();
+            await nextTick();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -152,7 +156,7 @@ describe("PluginAdmin.vue", () => {
             expect(wrapper.vm.URLs).toEqual([]);
         });
 
-        it("does not load the plugin without the plugin-admin role", () => {
+        it("does not load the plugin without the plugin-admin role", async () => {
             queueResponses(
                 {error: null, data: pluginListData, statusCode: 200},
                 {error: null, data: groupsData, statusCode: 200},
@@ -168,7 +172,7 @@ describe("PluginAdmin.vue", () => {
             expect(wrapper.vm.activePlugin).toBeNull();
         });
 
-        it("keeps the data empty and stays silent when the requests fail", () => {
+        it("keeps the data empty and stays silent when the requests fail", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountPluginAdmin();
             const messages = collectMessages(emitter);
@@ -183,7 +187,7 @@ describe("PluginAdmin.vue", () => {
     });
 
     describe("create()", () => {
-        it("creates the plugin and reloads the list", () => {
+        it("creates the plugin and reloads the list", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter, editCalls} = mountPluginAdmin();
             const messages = collectMessages(emitter);
@@ -194,7 +198,7 @@ describe("PluginAdmin.vue", () => {
                 {error: null, data: {id: 7}, statusCode: 200}, // create
                 {error: null, data: pluginListData, statusCode: 200}, // getList reload
             );
-            wrapper.vm.create("my plugin");
+            await wrapper.vm.create("my plugin");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -211,25 +215,25 @@ describe("PluginAdmin.vue", () => {
             expect(wrapper.vm.plugins).toEqual(pluginListData);
         });
 
-        it("reports a 400 as 'Missing name.'", () => {
+        it("reports a 400 as 'Missing name.'", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountPluginAdmin();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 400);
+            respondApi("Error", null, 400);
 
-            wrapper.vm.create("my plugin");
+            await wrapper.vm.create("my plugin");
 
             expect(calls.length).toBe(4); // no reload
             expect(messages).toEqual([{text: "Missing name.", type: "danger", timeout: null}]);
         });
 
-        it("reports other errors as 'Error creating plugin.'", () => {
+        it("reports other errors as 'Error creating plugin.'", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountPluginAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.create("my plugin");
+            await wrapper.vm.create("my plugin");
 
             expect(calls.length).toBe(4); // no reload
             expect(messages).toEqual([{text: "Error creating plugin.", type: "danger", timeout: null}]);
@@ -237,7 +241,7 @@ describe("PluginAdmin.vue", () => {
     });
 
     describe("deleteIt()", () => {
-        it("deletes the plugin and reloads the list", () => {
+        it("deletes the plugin and reloads the list", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter, editCalls} = mountPluginAdmin();
             const messages = collectMessages(emitter);
@@ -245,7 +249,7 @@ describe("PluginAdmin.vue", () => {
             emitter.on("settingsChange", () => settingsChanges.push("settingsChange"));
             respondApi(null, pluginListData, 200);
 
-            wrapper.vm.deleteIt(3);
+            await wrapper.vm.deleteIt(3);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -261,13 +265,13 @@ describe("PluginAdmin.vue", () => {
             expect(messages).toEqual([{text: "Plugin deleted.", type: "success", timeout: 1500}]);
         });
 
-        it("keeps the list on error", () => {
+        it("keeps the list on error", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountPluginAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 404);
 
-            wrapper.vm.deleteIt(3);
+            await wrapper.vm.deleteIt(3);
 
             expect(calls.length).toBe(4); // no reload
             expect(messages).toEqual([{text: "Error deleting plugin", type: "danger", timeout: null}]);
@@ -276,8 +280,9 @@ describe("PluginAdmin.vue", () => {
     });
 
     describe("rename()", () => {
-        it("renames the plugin and reloads the list and the plugin", () => {
+        it("renames the plugin and reloads the list and the plugin", async () => {
             const {wrapper, emitter, editCalls} = mountWithPluginLoaded();
+            await nextTick();
             const messages = collectMessages(emitter);
 
             queueResponses(
@@ -285,7 +290,7 @@ describe("PluginAdmin.vue", () => {
                 {error: null, data: pluginListData, statusCode: 200}, // getList
                 {error: null, data: pluginData, statusCode: 200}, // getPlugin
             );
-            wrapper.vm.rename(3, "New Name");
+            await wrapper.vm.rename(3, "New Name");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -301,25 +306,25 @@ describe("PluginAdmin.vue", () => {
             expect(messages).toEqual([{text: "Plugin renamed.", type: "success", timeout: 1500}]);
         });
 
-        it("reports a 400 as 'Missing name.'", () => {
+        it("reports a 400 as 'Missing name.'", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountPluginAdmin();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 400);
+            respondApi("Error", null, 400);
 
-            wrapper.vm.rename(3, "New Name");
+            await wrapper.vm.rename(3, "New Name");
 
             expect(calls.length).toBe(4); // no reload
             expect(messages).toEqual([{text: "Missing name.", type: "danger", timeout: null}]);
         });
 
-        it("reports other errors as 'Error renaming plugin.'", () => {
+        it("reports other errors as 'Error renaming plugin.'", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountPluginAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.rename(3, "New Name");
+            await wrapper.vm.rename(3, "New Name");
 
             expect(calls.length).toBe(4); // no reload
             expect(messages).toEqual([{text: "Error renaming plugin.", type: "danger", timeout: null}]);
@@ -327,8 +332,10 @@ describe("PluginAdmin.vue", () => {
     });
 
     describe("saveConfiguration()", () => {
-        it("saves the configuration and reloads the list and the plugin", () => {
+        it("saves the configuration and reloads the list and the plugin", async () => {
             const {wrapper, emitter, editCalls} = mountWithPluginLoaded();
+            await nextTick();
+            await nextTick();
             const messages = collectMessages(emitter);
 
             wrapper.vm.URLs = [
@@ -340,7 +347,7 @@ describe("PluginAdmin.vue", () => {
                 {error: null, data: pluginListData, statusCode: 200}, // getList
                 {error: null, data: pluginData, statusCode: 200}, // getPlugin
             );
-            wrapper.vm.saveConfiguration();
+            await wrapper.vm.saveConfiguration();
 
             // empty URLs are filtered out, requiredGroups is reduced to the group IDs
             const expectedConfiguration = {
@@ -372,23 +379,27 @@ describe("PluginAdmin.vue", () => {
             expect(messages).toEqual([{text: "Configuration updated.", type: "success", timeout: 1500}]);
         });
 
-        it("reports a 400 as 'Missing name.' (same message as create/rename)", () => {
+        it("reports a 400 as 'Missing name.' (same message as create/rename)", async () => {
             const {wrapper, emitter} = mountWithPluginLoaded();
+            await nextTick();
+            await nextTick();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 400);
+            respondApi("Error", null, 400);
 
-            wrapper.vm.saveConfiguration();
+            await wrapper.vm.saveConfiguration();
 
             expect(calls.length).toBe(5); // no reload
             expect(messages).toEqual([{text: "Missing name.", type: "danger", timeout: null}]);
         });
 
-        it("reports other errors as 'Error updating configuration.'", () => {
+        it("reports other errors as 'Error updating configuration.'", async () => {
             const {wrapper, emitter} = mountWithPluginLoaded();
+            await nextTick();
+            await nextTick();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.saveConfiguration();
+            await wrapper.vm.saveConfiguration();
 
             expect(calls.length).toBe(5); // no reload
             expect(messages).toEqual([{text: "Error updating configuration.", type: "danger", timeout: null}]);

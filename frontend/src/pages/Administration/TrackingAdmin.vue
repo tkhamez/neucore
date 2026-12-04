@@ -35,7 +35,7 @@
 </template>
 
 <script>
-import {CorporationApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Admin from '../../components/EntityRelationEdit.vue';
 
 export default {
@@ -68,12 +68,12 @@ export default {
 
     methods: {
         getCorporations() {
-            new CorporationApi().corporationAllTrackedCorporations((error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.corporations = data;
-            });
+            callApi(apis.corporation.corporationAllTrackedCorporations.bind(apis.corporation))
+                .then(data => {
+                    this.corporations = data;
+                })
+                .catch(() => { // 403 usually
+                });
         },
 
         setCorporationId() {

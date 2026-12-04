@@ -163,7 +163,7 @@
 
 <script>
 import {toRef} from "vue";
-import {GroupApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Data from '../../classes/Data';
 import Helper from "../../classes/Helper";
 import Util from '../../classes/Util';
@@ -257,94 +257,102 @@ export default {
             if (this.groupId === null) {
                 return;
             }
-            new GroupApi().addMember(this.groupId, playerId, (error, data, response) => {
-                if (response.statusCode === 400) {
-                    this.h.message(Data.messages.errorRequiredForbiddenGroup, 'warning');
-                }
-                addRemoveResult(this, playerId, error);
-            });
+            return callApi(apis.group.addMember.bind(apis.group), this.groupId, playerId)
+                .then(() => {
+                    addRemoveResult(this, playerId);
+                })
+                .catch(error => {
+                    if (error.status === 400) {
+                        this.h.message(Data.messages.errorRequiredForbiddenGroup, 'warning');
+                    }
+                });
         },
 
         removePlayer(playerId) {
             if (this.groupId === null) {
                 return;
             }
-            new GroupApi().removeMember(this.groupId, playerId, error => {
-                addRemoveResult(this, playerId, error);
-            });
+            return callApi(apis.group.removeMember.bind(apis.group), this.groupId, playerId)
+                .then(() => {
+                    addRemoveResult(this, playerId);
+                })
+                .catch(() => {
+                });
         },
 
         groupApplicationsByStatus(status) {
             return this.groupApplications.filter(app => app.status === status);
         },
 
-        accept(applicationId, playerId) {
-            new GroupApi().acceptApplication(applicationId, (error, data, response) => {
-                if (response.statusCode === 400) {
-                    this.h.message(Data.messages.errorRequiredForbiddenGroup, 'warning');
-                }
-                if (error) {
-                    return;
-                }
+        async accept(applicationId, playerId) {
+            try {
+                await callApi(apis.group.acceptApplication.bind(apis.group), applicationId);
                 getApplications(this);
                 if (playerId === this.player.id) {
                     this.emitter.emit('playerChange');
                 }
-            });
+            } catch (error) {
+                if (error.status === 400) {
+                    this.h.message(Data.messages.errorRequiredForbiddenGroup, 'warning');
+                }
+            }
         },
 
-        deny(applicationId) {
-            new GroupApi().denyApplication(applicationId, () => {
-                getApplications(this);
-            });
+        async deny(applicationId) {
+            return callApi(apis.group.denyApplication.bind(apis.group), applicationId)
+                .catch(() => {
+                })
+                .finally(() => {
+                    getApplications(this);
+                });
         },
     },
 }
 
 function getMembers(vm) {
-    new GroupApi().userGroupMembers(vm.groupId, (error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.groupMembers = data;
-        vm.groupMembersLoaded = true;
-    });
+    callApi(apis.group.userGroupMembers.bind(apis.group), vm.groupId)
+        .then(data => {
+            vm.groupMembers = data;
+            vm.groupMembersLoaded = true;
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function getRequiredGroups(vm) {
-    new GroupApi().requiredGroups(vm.groupId, (error, data) => {
-        if (error) {
-            return;
-        }
-        vm.requiredGroups = data;
-    });
+    callApi(apis.group.requiredGroups.bind(apis.group), vm.groupId)
+        .then(data => {
+            vm.requiredGroups = data;
+        })
+        .catch(() => {
+        });
 }
 
 function getForbiddenGroups(vm) {
-    new GroupApi().userGroupForbiddenGroups(vm.groupId, (error, data) => {
-        if (error) {
-            return;
-        }
-        vm.forbiddenGroups = data;
-    });
+    callApi(apis.group.userGroupForbiddenGroups.bind(apis.group), vm.groupId)
+        .then(data => {
+            vm.forbiddenGroups = data;
+        })
+        .catch(() => {
+        });
 }
 
 function getGroupManager(vm) {
-    new GroupApi().userGroupManagers(vm.groupId, (error, data) => {
-        if (error) {
-            return;
-        }
-        vm.groupManagers = data;
-    });
+    callApi(apis.group.userGroupManagers.bind(apis.group), vm.groupId)
+        .then(data => {
+            vm.groupManagers = data;
+        })
+        .catch(() => {
+        });
 }
 
 function getApplications(vm) {
-    new GroupApi().applications(vm.groupId, (error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.groupApplications = data;
-    });
+    callApi(apis.group.applications.bind(apis.group), vm.groupId)
+        .then(data => {
+            vm.groupApplications = data;
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function addRemoveResult(vm, playerId, error) {

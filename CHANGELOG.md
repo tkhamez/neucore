@@ -43,6 +43,7 @@ dd mm yyyy
 **Development**
 
 - Added frontend tests for all API calls to the backend.
+- Added a thin, Promise-based adapter module for the generated API client.
 
 ## 3.4.0 
 

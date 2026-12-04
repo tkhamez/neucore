@@ -148,7 +148,7 @@
 
 <script>
 import {toRef} from "vue";
-import {AppApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 
 export default {
     inject: ['store'],
@@ -214,22 +214,18 @@ export default {
             return isManager;
         },
 
-        getApp(id) {
-            new AppApi().show(id, (error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.app = data;
-            });
+        async getApp(id) {
+            try {
+                this.app = await callApi(apis.app.show.bind(apis.app), id);
+            } catch (e) { // 403 usually
+            }
         },
 
-        generateSecret() {
-            new AppApi().changeSecret(this.app.id, (error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.secret = data;
-            });
+        async generateSecret() {
+            try {
+                this.secret = await callApi(apis.app.changeSecret.bind(apis.app), this.app.id);
+            } catch (e) { // 403 usually
+            }
         },
     },
 }

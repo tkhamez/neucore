@@ -197,7 +197,7 @@ describe("GroupManagement.vue", () => {
             const {wrapper} = await mountWithMembersLoaded();
             respondApi(null, [{id: 42, name: "New Member"}], 200);
 
-            wrapper.vm.addPlayer(42);
+            await wrapper.vm.addPlayer(42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -218,7 +218,7 @@ describe("GroupManagement.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
             respondApi(null, [], 200);
 
-            wrapper.vm.addPlayer(42);
+            await wrapper.vm.addPlayer(42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -236,7 +236,7 @@ describe("GroupManagement.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
-            wrapper.vm.addPlayer(42);
+            await wrapper.vm.addPlayer(42);
 
             expect(messages).toEqual([
                 {text: Data.messages.errorRequiredForbiddenGroup, type: "warning", timeout: null},
@@ -251,10 +251,10 @@ describe("GroupManagement.vue", () => {
             expect(wrapper.vm.groupMembers).toEqual(listData); // not reloaded
         });
 
-        it("makes no API call without a loaded group", () => {
+        it("makes no API call without a loaded group", async () => {
             const {wrapper} = mountGroupManagement();
 
-            wrapper.vm.addPlayer(42);
+            await wrapper.vm.addPlayer(42);
 
             expect(calls.length).toBe(0);
         });
@@ -265,7 +265,7 @@ describe("GroupManagement.vue", () => {
             const {wrapper} = await mountWithMembersLoaded();
             respondApi(null, [], 200);
 
-            wrapper.vm.removePlayer(42);
+            await wrapper.vm.removePlayer(42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -286,7 +286,7 @@ describe("GroupManagement.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
             respondApi(null, [], 200);
 
-            wrapper.vm.removePlayer(42);
+            await wrapper.vm.removePlayer(42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -304,7 +304,7 @@ describe("GroupManagement.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.removePlayer(42);
+            await wrapper.vm.removePlayer(42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -317,10 +317,10 @@ describe("GroupManagement.vue", () => {
             expect(wrapper.vm.groupMembers).toEqual(listData); // not reloaded
         });
 
-        it("makes no API call without a loaded group", () => {
+        it("makes no API call without a loaded group", async () => {
             const {wrapper} = mountGroupManagement();
 
-            wrapper.vm.removePlayer(42);
+            await wrapper.vm.removePlayer(42);
 
             expect(calls.length).toBe(0);
         });
@@ -332,7 +332,7 @@ describe("GroupManagement.vue", () => {
             respondApi(null, [{id: 5, player: {id: 42, name: "Player One"}, status: "accepted",
                 created: new Date("2024-01-01T00:00:00Z")}], 200);
 
-            wrapper.vm.accept(5, 42);
+            await wrapper.vm.accept(5, 42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "applications",
@@ -350,7 +350,7 @@ describe("GroupManagement.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
             respondApi(null, [], 200);
 
-            wrapper.vm.accept(5, 42);
+            await wrapper.vm.accept(5, 42);
 
             expect(calls.map(call => call.method)).toEqual([
                 "applications",
@@ -365,7 +365,7 @@ describe("GroupManagement.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
-            wrapper.vm.accept(5, 42);
+            await wrapper.vm.accept(5, 42);
 
             expect(messages).toEqual([
                 {text: Data.messages.errorRequiredForbiddenGroup, type: "warning", timeout: null},
@@ -382,7 +382,7 @@ describe("GroupManagement.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 403);
 
-            wrapper.vm.accept(5, 42);
+            await wrapper.vm.accept(5, 42);
 
             expect(messages).toEqual([]);
             expect(calls.map(call => call.method)).toEqual([
@@ -398,7 +398,7 @@ describe("GroupManagement.vue", () => {
             respondApi(null, [{id: 5, player: {id: 42, name: "Player One"}, status: "denied",
                 created: new Date("2024-01-01T00:00:00Z")}], 200);
 
-            wrapper.vm.deny(5);
+            await wrapper.vm.deny(5);
 
             expect(calls.map(call => call.method)).toEqual([
                 "applications",
@@ -414,7 +414,7 @@ describe("GroupManagement.vue", () => {
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.deny(5);
+            await wrapper.vm.deny(5);
 
             expect(calls.map(call => call.method)).toEqual([
                 "applications",

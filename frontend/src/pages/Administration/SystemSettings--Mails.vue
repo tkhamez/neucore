@@ -115,7 +115,7 @@
 
 <script>
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {AllianceApi, CorporationApi, SettingsApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Data from "../../classes/Data";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
@@ -201,39 +201,40 @@ export default {
         },
 
         sendInvalidTokenTestMail() {
-            new SettingsApi().sendInvalidTokenMail((error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                if (data !== '') {
-                    this.h.message(data, 'error');
-                } else {
-                    this.h.message('"Invalid ESI Token" Mail sent.', 'success');
-                }
-            });
+            callApi(apis.settings.sendInvalidTokenMail.bind(apis.settings))
+                .then(data => {
+                    if (data !== '') {
+                        this.h.message(data, 'error');
+                    } else {
+                        this.h.message('"Invalid ESI Token" Mail sent.', 'success');
+                    }
+                })
+                .catch(() => { // 403 usually
+                });
         },
 
         sendMissingCharacterTestMail() {
-            new SettingsApi().sendMissingCharacterMail((error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                if (data !== '') {
-                    this.h.message(data, 'error');
-                } else {
-                    this.h.message('"Missing Character" Mail sent.', 'success');
-                }
-            });
+            callApi(apis.settings.sendMissingCharacterMail.bind(apis.settings))
+                .then(data => {
+                    if (data !== '') {
+                        this.h.message(data, 'error');
+                    } else {
+                        this.h.message('"Missing Character" Mail sent.', 'success');
+                    }
+                })
+                .catch(() => { // 403 usually
+                });
         },
     },
 }
 
 function getTrackedCorporations(vm) {
-    new CorporationApi().corporationAllTrackedCorporations((error, data) => {
-        if (!error) {
+    callApi(apis.corporation.corporationAllTrackedCorporations.bind(apis.corporation))
+        .then(data => {
             vm.trackingCorporations = data;
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 function readSettings(vm) {
@@ -241,27 +242,28 @@ function readSettings(vm) {
     vm.mailInvalidTokenCorporations = [];
     vm.mailMissingCharacterCorporations = [];
 
-    const corporationApi = new CorporationApi();
-
     for (const [name, value] of Object.entries(vm.settings)) {
         if (name === 'mail_invalid_token_alliances') {
-            new AllianceApi().userAllianceAlliances(value.split(','), (error, data) => {
-                if (!error) {
+            callApi(apis.alliance.userAllianceAlliances.bind(apis.alliance), value.split(','))
+                .then(data => {
                     vm.mailInvalidTokenAlliances = data;
-                }
-            });
+                })
+                .catch(() => {
+                });
         } else if (name === 'mail_invalid_token_corporations') {
-            corporationApi.userCorporationCorporations(value.split(','), (error, data) => {
-                if (!error) {
+            callApi(apis.corporation.userCorporationCorporations.bind(apis.corporation), value.split(','))
+                .then(data => {
                     vm.mailInvalidTokenCorporations = data;
-                }
-            });
+                })
+                .catch(() => {
+                });
         } else if (name === 'mail_missing_character_corporations') {
-            corporationApi.userCorporationCorporations(value.split(','), (error, data) => {
-                if (!error) {
+            callApi(apis.corporation.userCorporationCorporations.bind(apis.corporation), value.split(','))
+                .then(data => {
                     vm.mailMissingCharacterCorporations = data;
-                }
-            });
+                })
+                .catch(() => {
+                });
         }
     }
 }

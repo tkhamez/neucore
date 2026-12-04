@@ -112,7 +112,7 @@
 <script>
 import {toRef} from "vue";
 import {Collapse, Dropdown, Modal} from 'bootstrap';
-import { AuthApi } from 'neucore-js-client';
+import {apis, callApi} from '../classes/NeucoreApi';
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
 import Util from "../classes/Util";
@@ -284,17 +284,15 @@ export default {
             this.setupPasswordLoginModal.show();
         },
 
-        generatePassword() {
+        async generatePassword() {
             this.generatePasswordButtonDisabled = true;
-            new AuthApi().userAuthPasswordGenerate((error, data) => {
-                if (error) {
-                    this.passwordError = 'Error, please try again.';
-                } else {
-                    this.newPassword = data;
-                    this.store.setPlayer({...this.player, hasPassword: true});
-                }
-                this.generatePasswordButtonDisabled = false;
-            });
+            try {
+                this.newPassword = await callApi(apis.auth.userAuthPasswordGenerate.bind(apis.auth));
+                this.store.setPlayer({...this.player, hasPassword: true});
+            } catch {
+                this.passwordError = 'Error, please try again.';
+            }
+            this.generatePasswordButtonDisabled = false;
         },
     },
 }

@@ -37,7 +37,7 @@
 </template>
 
 <script>
-import {StatisticsApi} from "neucore-js-client";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import * as echarts from 'echarts/core';
 import {LineChart} from 'echarts/charts';
 import {
@@ -65,7 +65,6 @@ export default {
     data() {
         return {
             charts: {},
-            api: new StatisticsApi(),
             periodsPlayerLogins: 12,
             periodsTotalMonthlyApp: 12,
             periodsMonthlyAppRequests: 12,
@@ -163,51 +162,53 @@ export default {
 }
 
 function getPlayerLoginsData(vm) {
-    vm.api.statisticsPlayerLogins({until: vm.untilPlayerLogins, periods: vm.periodsPlayerLogins}, (error, data) => {
-        if (!error) {
+    callApi(apis.statistics.statisticsPlayerLogins.bind(apis.statistics),
+        {until: vm.untilPlayerLogins, periods: vm.periodsPlayerLogins})
+        .then(data => {
             chartPlayerLogins(vm, data.reverse());
-        }
-    });
+        })
+        .catch(() => {
+        });
 }
 
 function getTotalMonthlyAppData(vm) {
-    vm.api.statisticsTotalMonthlyAppRequests(
-        {until: vm.untilTotalMonthlyApp, periods: vm.periodsTotalMonthlyApp}, (error, data) => {
-            if (!error) {
-                chartTotalMonthlyApp(vm, data.reverse());
-            }
-        }
-    );
+    callApi(apis.statistics.statisticsTotalMonthlyAppRequests.bind(apis.statistics),
+        {until: vm.untilTotalMonthlyApp, periods: vm.periodsTotalMonthlyApp})
+        .then(data => {
+            chartTotalMonthlyApp(vm, data.reverse());
+        })
+        .catch(() => {
+        });
 }
 
 function getMonthlyAppRequestsData(vm) {
-    vm.api.statisticsMonthlyAppRequests(
-        {until: vm.untilMonthlyAppRequests, periods: vm.periodsMonthlyAppRequests}, (error, data) => {
-            if (!error) {
-                chartAppRequests(vm, data.reverse(), 'App requests, monthly', 'months', 'statisticsMonthlyAppRequests');
-            }
-        }
-    );
+    callApi(apis.statistics.statisticsMonthlyAppRequests.bind(apis.statistics),
+        {until: vm.untilMonthlyAppRequests, periods: vm.periodsMonthlyAppRequests})
+        .then(data => {
+            chartAppRequests(vm, data.reverse(), 'App requests, monthly', 'months', 'statisticsMonthlyAppRequests');
+        })
+        .catch(() => {
+        });
 }
 
 function getTotalDailyAppData(vm) {
-    vm.api.statisticsTotalDailyAppRequests(
-        {until: vm.untilTotalDailyApp, periods: vm.periodsTotalDailyApp}, (error, data) => {
-            if (!error) {
-                chartTotalDailyApp(vm, data.reverse());
-            }
-        }
-    );
+    callApi(apis.statistics.statisticsTotalDailyAppRequests.bind(apis.statistics),
+        {until: vm.untilTotalDailyApp, periods: vm.periodsTotalDailyApp})
+        .then(data => {
+            chartTotalDailyApp(vm, data.reverse());
+        })
+        .catch(() => {
+        });
 }
 
 function getHourlyAppRequestsData(vm) {
-    vm.api.statisticsHourlyAppRequests(
-        {until: vm.untilHourlyAppRequests, periods: vm.periodsHourlyAppRequests}, (error, data) => {
-            if (!error) {
-                chartAppRequests(vm, data.reverse(), 'App requests, hourly', 'hours', 'statisticsHourlyAppRequests');
-            }
-        }
-    );
+    callApi(apis.statistics.statisticsHourlyAppRequests.bind(apis.statistics),
+        {until: vm.untilHourlyAppRequests, periods: vm.periodsHourlyAppRequests})
+        .then(data => {
+            chartAppRequests(vm, data.reverse(), 'App requests, hourly', 'hours', 'statisticsHourlyAppRequests');
+        })
+        .catch(() => {
+        });
 }
 
 const chartOption = {

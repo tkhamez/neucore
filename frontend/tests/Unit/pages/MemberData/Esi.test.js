@@ -1,6 +1,7 @@
 // noinspection DuplicatedCode
 
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import Esi from "../../../../src/pages/MemberData/Esi.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -54,9 +55,10 @@ describe("MemberData/Esi.vue", () => {
     });
 
     describe("getEveLogin() (on mount)", () => {
-        it("loads the EVE logins and selects the default login", () => {
+        it("loads the EVE logins and selects the default login", async () => {
             respondApi(null, loginsData, 200);
             const {wrapper} = mountEsi();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -128,7 +130,7 @@ describe("MemberData/Esi.vue", () => {
     });
 
     describe("request()", () => {
-        it("sends a GET request with the character, login and route", () => {
+        it("sends a GET request with the character, login and route", async () => {
             respondApi(null, loginsData, 200); // mount
             const {wrapper} = mountEsi();
 
@@ -138,7 +140,7 @@ describe("MemberData/Esi.vue", () => {
             wrapper.vm.httpMethod = "GET";
             respondApi(null, null, 200, '{"body": {"result": 1}, "headers": [["X-Pages", "3"]]}');
 
-            wrapper.vm.request();
+            await wrapper.vm.request();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -174,7 +176,7 @@ describe("MemberData/Esi.vue", () => {
             ]);
         });
 
-        it("keeps the raw text when the response is not JSON", () => {
+        it("keeps the raw text when the response is not JSON", async () => {
             respondApi(null, loginsData, 200); // mount
             const {wrapper} = mountEsi();
 
@@ -184,7 +186,7 @@ describe("MemberData/Esi.vue", () => {
             wrapper.vm.httpMethod = "GET";
             respondApi(null, null, 200, "not json");
 
-            wrapper.vm.request();
+            await wrapper.vm.request();
 
             expect(wrapper.vm.status).toBe(200);
             expect(wrapper.vm.body).toBe("not json");

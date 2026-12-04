@@ -147,7 +147,7 @@
 
 <script>
 import {debounce} from "../../classes/Debounce";
-import {GroupApi} from 'neucore-js-client';
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 import AddEntity  from '../../components/EntityAdd.vue';
@@ -215,28 +215,28 @@ export default {
             }
         },
 
-        create(name) {
-            new GroupApi().userGroupCreate(name, (error, data, response) => {
-                if (response.status === 409) {
-                    this.h.message('A group with this name already exists.', 'error');
-                } else if (response.status === 400) {
-                    this.h.message('Invalid name.', 'error');
-                } else if (error) {
-                    this.h.message('Error creating group.', 'error');
-                } else {
+        async create(name) {
+            return callApiWithResponse(apis.group.userGroupCreate.bind(apis.group), name)
+                .then(({data}) => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Group created.', 'success');
                     window.location.hash = `#GroupAdmin/${data.id}`;
                     getGroups(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 409) {
+                        this.h.message('A group with this name already exists.', 'error');
+                    } else if (error.status === 400) {
+                        this.h.message('Invalid name.', 'error');
+                    } else {
+                        this.h.message('Error creating group.', 'error');
+                    }
+                });
         },
 
-        deleteIt(id) {
-            new GroupApi().userGroupDelete(id, error => {
-                if (error) {
-                    this.h.message('Error deleting group', 'error');
-                } else {
+        async deleteIt(id) {
+            return callApi(apis.group.userGroupDelete.bind(apis.group), id)
+                .then(() => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Group deleted.', 'success');
                     window.location.hash = '#GroupAdmin';
@@ -245,25 +245,29 @@ export default {
                     this.groupDescription = '';
                     getGroups(this);
                     this.emitter.emit('playerChange'); // current player could have been a manager or member
-                }
-            });
+                })
+                .catch(() => {
+                    this.h.message('Error deleting group', 'error');
+                });
         },
 
-        rename(id, name) {
-            new GroupApi().userGroupRename(id, name, (error, data, response) => {
-                if (response.status === 409) {
-                    this.h.message('A group with this name already exists.', 'error');
-                } else if (response.status === 400) {
-                    this.h.message('Invalid group name.', 'error');
-                } else if (error) {
-                    this.h.message('Error renaming group.', 'error');
-                } else {
+        async rename(id, name) {
+            return callApiWithResponse(apis.group.userGroupRename.bind(apis.group), id, name)
+                .then(() => {
                     this.h.message('Group renamed.', 'success');
                     this.$refs.editModal.hideModal();
                     this.emitter.emit('playerChange');
                     getGroups(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 409) {
+                        this.h.message('A group with this name already exists.', 'error');
+                    } else if (error.status === 400) {
+                        this.h.message('Invalid group name.', 'error');
+                    } else {
+                        this.h.message('Error renaming group.', 'error');
+                    }
+                });
         },
 
         reloadGroups() {
@@ -277,11 +281,12 @@ export default {
 }
 
 const changeDescriptionDebounced = debounce((vm, value) => {
-    new GroupApi().userGroupUpdateDescription(vm.groupId, value, (error, data, response) => {
-        if (error && response.statusCode === 403) {
-            vm.h.message('Unauthorized.', 'error');
-        }
-    });
+    callApi(apis.group.userGroupUpdateDescription.bind(apis.group), vm.groupId, value)
+        .catch(error => {
+            if (error.status === 403) {
+                vm.h.message('Unauthorized.', 'error');
+            }
+        });
 }, 250);
 
 function setGroupIdAndContentType(vm) {
@@ -296,13 +301,13 @@ function setGroupIdAndContentType(vm) {
 }
 
 function getGroups(vm) {
-    new GroupApi().userGroupAll((error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.groups = data;
-        setActiveGroupData(vm);
-    });
+    callApi(apis.group.userGroupAll.bind(apis.group))
+        .then(data => {
+            vm.groups = data;
+            setActiveGroupData(vm);
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function setActiveGroupData(vm) {
@@ -316,13 +321,13 @@ function setActiveGroupData(vm) {
 function fetchMembers(vm) {
     vm.members = [];
     vm.membersLoaded = false;
-    new GroupApi().userGroupMembers(vm.groupId, (error, data) => {
-        if (error) {
-            return;
-        }
-        vm.members = data;
-        vm.membersLoaded = true;
-    });
+    callApi(apis.group.userGroupMembers.bind(apis.group), vm.groupId)
+        .then(data => {
+            vm.members = data;
+            vm.membersLoaded = true;
+        })
+        .catch(() => {
+        });
 }
 </script>
 

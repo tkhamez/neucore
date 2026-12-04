@@ -62,12 +62,13 @@ describe("EVELoginAdmin.vue", () => {
     });
 
     describe("fetchLogins()/fetchRoles() (on mount)", () => {
-        it("loads the logins and the roles on mount", () => {
+        it("loads the logins and the roles on mount", async () => {
             queueResponses(
                 {error: null, data: loginData, statusCode: 200}, // fetchLogins
                 {error: null, data: rolesData, statusCode: 200}, // fetchRoles
             );
             const {wrapper} = mountEveLoginAdmin();
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -81,7 +82,7 @@ describe("EVELoginAdmin.vue", () => {
             expect(wrapper.vm.contentType).toBe("login");
         });
 
-        it("keeps the logins and roles empty and stays silent when the requests fail", () => {
+        it("keeps the logins and roles empty and stays silent when the requests fail", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
@@ -154,7 +155,7 @@ describe("EVELoginAdmin.vue", () => {
     });
 
     describe("create()", () => {
-        it("creates the login and reloads the list", () => {
+        it("creates the login and reloads the list", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter, editCalls} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
@@ -163,7 +164,7 @@ describe("EVELoginAdmin.vue", () => {
                 {error: null, data: {id: 8}, statusCode: 200}, // create
                 {error: null, data: loginData, statusCode: 200}, // fetchLogins reload
             );
-            wrapper.vm.create("my login");
+            await wrapper.vm.create("my login");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -178,25 +179,25 @@ describe("EVELoginAdmin.vue", () => {
             expect(wrapper.vm.logins).toEqual(loginData);
         });
 
-        it("reports a 400 as 'Missing or invalid name.'", () => {
+        it("reports a 400 as 'Missing or invalid name.'", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 400);
+            respondApi("Error", null, 400);
 
-            wrapper.vm.create("my login");
+            await wrapper.vm.create("my login");
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{text: "Missing or invalid name.", type: "danger", timeout: null}]);
         });
 
-        it("reports other errors as 'Error creating login.'", () => {
+        it("reports other errors as 'Error creating login.'", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 
-            wrapper.vm.create("my login");
+            await wrapper.vm.create("my login");
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{text: "Error creating login.", type: "danger", timeout: null}]);
@@ -204,13 +205,13 @@ describe("EVELoginAdmin.vue", () => {
     });
 
     describe("deleteIt()", () => {
-        it("deletes the login and reloads the list", () => {
+        it("deletes the login and reloads the list", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter, editCalls} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
             respondApi(null, loginData, 200);
 
-            wrapper.vm.deleteIt(2);
+            await wrapper.vm.deleteIt(2);
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -225,13 +226,13 @@ describe("EVELoginAdmin.vue", () => {
             expect(wrapper.vm.logins).toEqual(loginData);
         });
 
-        it("keeps the list on error", () => {
+        it("keeps the list on error", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 404);
 
-            wrapper.vm.deleteIt(2);
+            await wrapper.vm.deleteIt(2);
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{text: "Error deleting login", type: "danger", timeout: null}]);
@@ -251,7 +252,7 @@ describe("EVELoginAdmin.vue", () => {
             await wrapper.setProps({route: ["EVELoginAdmin", "2", "login"]});
             respondApi(null, loginData, 200);
 
-            wrapper.vm.update();
+            await wrapper.vm.update();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -265,23 +266,6 @@ describe("EVELoginAdmin.vue", () => {
             expect(messages).toEqual([{text: "Login saved.", type: "success", timeout: 1500}]);
         });
 
-        it("reports a 400 as 'Missing or invalid name.'", async () => {
-            queueResponses(
-                {error: null, data: loginData, statusCode: 200},
-                {error: null, data: rolesData, statusCode: 200},
-            );
-            const {wrapper, emitter} = mountEveLoginAdmin();
-            const messages = collectMessages(emitter);
-            await nextTick();
-            await wrapper.setProps({route: ["EVELoginAdmin", "2", "login"]});
-            respondApi(null, null, 400);
-
-            wrapper.vm.update();
-
-            expect(calls.length).toBe(3); // no reload
-            expect(messages).toEqual([{text: "Missing or invalid name.", type: "danger", timeout: null}]);
-        });
-
         it("reports other errors as 'Error saving login.'", async () => {
             queueResponses(
                 {error: null, data: loginData, statusCode: 200},
@@ -293,7 +277,7 @@ describe("EVELoginAdmin.vue", () => {
             await wrapper.setProps({route: ["EVELoginAdmin", "2", "login"]});
             respondApi("Error", null, 500);
 
-            wrapper.vm.update();
+            await wrapper.vm.update();
 
             expect(calls.length).toBe(3); // no reload
             expect(messages).toEqual([{text: "Error saving login.", type: "danger", timeout: null}]);

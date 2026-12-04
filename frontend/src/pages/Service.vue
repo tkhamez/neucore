@@ -149,7 +149,7 @@ import mdIns from 'markdown-it-ins';
 import mdAbbr from 'markdown-it-abbr';
 import mdMark from 'markdown-it-mark';
 import mdAttrs from 'markdown-it-attrs';
-import {ServiceApi} from "neucore-js-client";
+import {apis, callApi, callApiWithResponse} from "../classes/NeucoreApi";
 import Helper from "../classes/Helper";
 import Util from "../classes/Util";
 
@@ -296,82 +296,98 @@ export default {
             this.showPasswords[characterId] = !this.isPasswordShown(characterId);
         },
 
-        register() {
+        async register() {
             this.registerButtonDisabled = true;
             this.newPassword = {};
-            const api = new ServiceApi();
-            api.serviceRegister(getServiceId(this), {email: this.formEmail}, (error, data, response) => {
-                if (response.statusCode === 200) {
-                    this.h.message('Account successfully registered or initialized.', 'success', 2500);
-                    this.registerSuccess = true;
-                    this.newPassword[data.characterId] = data.password;
-                    getAccountData(this, api);
-                } else if ([403, 404].indexOf(response.statusCode) !== -1) {
-                    this.h.message('Service not found or not authorized.', 'warning');
-                    this.registerButtonDisabled = false;
-                } else if (response.statusCode === 409) {
-                    const body = JSON.parse(response.text);
-                    if (body === 'no_main') {
-                        this.h.message('This account does not have a main character.', 'warning');
-                    } else if (body === 'already_registered') {
-                        this.h.message('There is already an account for this character.', 'warning');
-                    } else if (body === 'missing_email') {
-                        this.h.message('Please provide an e-mail address.', 'warning');
-                    } else if (body === 'email_mismatch') {
-                        this.h.message('This e-mail address belongs to another account.', 'warning');
-                    } else if (body === 'invite_wait') {
-                        this.h.message("You've already requested an invite recently, please wait.", 'warning');
-                    } else if (body === 'second_account') {
-                        this.h.message('You cannot register a second account.', 'warning');
-                    } else {
-                        this.h.message(body, 'warning');
-                    }
-                    this.registerButtonDisabled = false;
-                } else { // 500
-                    this.h.message('Error. Please try again.', 'error');
-                    this.registerButtonDisabled = false;
+            let data, response;
+            try {
+                ({data, response} = await callApiWithResponse(
+                    apis.service.serviceRegister.bind(apis.service), getServiceId(this), {email: this.formEmail}
+                ));
+            } catch (error) {
+                response = error.response;
+            }
+            if (response.statusCode === 200) {
+                this.h.message('Account successfully registered or initialized.', 'success', 2500);
+                this.registerSuccess = true;
+                this.newPassword[data.characterId] = data.password;
+                getAccountData(this);
+            } else if ([403, 404].indexOf(response.statusCode) !== -1) {
+                this.h.message('Service not found or not authorized.', 'warning');
+                this.registerButtonDisabled = false;
+            } else if (response.statusCode === 409) {
+                const body = JSON.parse(response.text);
+                if (body === 'no_main') {
+                    this.h.message('This account does not have a main character.', 'warning');
+                } else if (body === 'already_registered') {
+                    this.h.message('There is already an account for this character.', 'warning');
+                } else if (body === 'missing_email') {
+                    this.h.message('Please provide an e-mail address.', 'warning');
+                } else if (body === 'email_mismatch') {
+                    this.h.message('This e-mail address belongs to another account.', 'warning');
+                } else if (body === 'invite_wait') {
+                    this.h.message("You've already requested an invite recently, please wait.", 'warning');
+                } else if (body === 'second_account') {
+                    this.h.message('You cannot register a second account.', 'warning');
+                } else {
+                    this.h.message(body, 'warning');
                 }
-            });
+                this.registerButtonDisabled = false;
+            } else { // 500
+                this.h.message('Error. Please try again.', 'error');
+                this.registerButtonDisabled = false;
+            }
         },
-        updateAccount(characterId) {
+        async updateAccount(characterId) {
             this.updateAccountButtonDisabled = true;
             this.newPassword = {}
-            const api = new ServiceApi();
-            api.serviceUpdateAccount(getServiceId(this), characterId, (error, data, response) => {
-                if (error) {
-                    if (response.statusCode === 409) {
-                        this.h.message(JSON.parse(response.text), 'warning');
-                    } else if (response.statusCode === 404) {
-                        this.h.message('Account not found.', 'error');
-                    } else {
-                        this.h.message('Error. Please try again.', 'error');
-                    }
+            let error, response;
+            try {
+                ({response} = await callApiWithResponse(
+                    apis.service.serviceUpdateAccount.bind(apis.service), getServiceId(this), characterId
+                ));
+            } catch (err) {
+                error = err;
+                response = err.response;
+            }
+            if (error) {
+                if (response.statusCode === 409) {
+                    this.h.message(JSON.parse(response.text), 'warning');
+                } else if (response.statusCode === 404) {
+                    this.h.message('Account not found.', 'error');
                 } else {
-                    this.h.message('Account successfully updated.', 'success', 2500);
-                    getAccountData(this, api);
+                    this.h.message('Error. Please try again.', 'error');
                 }
-                this.updateAccountButtonDisabled = false;
-            });
+            } else {
+                this.h.message('Account successfully updated.', 'success', 2500);
+                getAccountData(this);
+            }
+            this.updateAccountButtonDisabled = false;
         },
-        resetPassword(characterId) {
+        async resetPassword(characterId) {
             this.resetPasswordButtonDisabled = true;
             this.newPassword = {}
-            const api = new ServiceApi();
-            api.serviceResetPassword(getServiceId(this), characterId, (error, data, response) => {
-                if (response.statusCode === 200) {
-                    if (this.service.configurationFile.showPassword) {
-                        this.h.message('Password successfully changed.', 'success', 2500);
-                    }
-                    this.newPassword[characterId] = data;
-                    getAccountData(this, api);
-                } else if (response.statusCode === 404) {
-                    this.h.message('Service or account not found.', 'warning');
-                    this.resetPasswordButtonDisabled = false;
-                } else if (response.statusCode === 500) {
-                    this.h.message('Error. Please try again.', 'error');
-                    this.resetPasswordButtonDisabled = false;
+            let data, response;
+            try {
+                ({data, response} = await callApiWithResponse(
+                    apis.service.serviceResetPassword.bind(apis.service), getServiceId(this), characterId
+                ));
+            } catch (error) {
+                response = error.response;
+            }
+            if (response.statusCode === 200) {
+                if (this.service.configurationFile.showPassword) {
+                    this.h.message('Password successfully changed.', 'success', 2500);
                 }
-            });
+                this.newPassword[characterId] = data;
+                getAccountData(this);
+            } else if (response.statusCode === 404) {
+                this.h.message('Service or account not found.', 'warning');
+                this.resetPasswordButtonDisabled = false;
+            } else if (response.statusCode === 500) {
+                this.h.message('Error. Please try again.', 'error');
+                this.resetPasswordButtonDisabled = false;
+            }
         }
     }
 }
@@ -381,11 +397,9 @@ function getServiceId(vm) {
 }
 
 function getData(vm) {
-    const api = new ServiceApi();
-
     vm.service = null;
-    api.serviceGet(getServiceId(vm), (error, data) => {
-        if (!error) {
+    callApi(apis.service.serviceGet.bind(apis.service), getServiceId(vm))
+        .then(data => {
             vm.service = data;
             if (!vm.service.configurationDatabase) {
                 vm.service.configurationDatabase = {};
@@ -393,29 +407,27 @@ function getData(vm) {
             if (!vm.service.configurationFile) {
                 vm.service.configurationFile = {};
             }
-        }
-    });
+        })
+        .catch(() => {
+        });
 
-    getAccountData(vm, api);
+    getAccountData(vm);
 }
 
-/**
- * @param vm
- * @param {ServiceApi} api
- */
-function getAccountData(vm, api) {
+function getAccountData(vm) {
     vm.accounts = [];
     vm.failedToLoadAccounts = false;
-    api.serviceAccounts(getServiceId(vm), (error, data) => {
-        if (error) {
-            vm.failedToLoadAccounts = true;
-        } else {
+    callApi(apis.service.serviceAccounts.bind(apis.service), getServiceId(vm))
+        .then(data => {
             sortAccounts(vm, data);
-        }
-        vm.updateAccountButtonDisabled = false;
-        vm.resetPasswordButtonDisabled = false;
-        vm.registerButtonDisabled = false;
-    });
+        }, () => {
+            vm.failedToLoadAccounts = true;
+        })
+        .finally(() => {
+            vm.updateAccountButtonDisabled = false;
+            vm.resetPasswordButtonDisabled = false;
+            vm.registerButtonDisabled = false;
+        });
 }
 
 function sortAccounts(vm, accounts) {

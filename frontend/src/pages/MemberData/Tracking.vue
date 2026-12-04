@@ -133,7 +133,7 @@ import DataTable from 'datatables.net';
 import 'datatables.net-bs5';
 import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
 import {Tooltip} from 'bootstrap';
-import {CorporationApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 
@@ -219,14 +219,14 @@ export default {
 };
 
 function getCorporations(vm) {
-    new CorporationApi().corporationTrackedCorporations((error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.corporations = data;
-        setOptionsFromPath(vm); // call after list of corporation was populated
-        getMembers(vm);
-    });
+    callApi(apis.corporation.corporationTrackedCorporations.bind(apis.corporation))
+        .then(data => {
+            vm.corporations = data;
+            setOptionsFromPath(vm); // call after list of corporation was populated
+            getMembers(vm);
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 const getMembersDelayed = debounce(vm => {
@@ -248,17 +248,16 @@ function getMembers(vm) {
         tokenStatusChanged: vm.formOptions.tokenChanged,
         mailCount: vm.formOptions.mailCount,
     };
-    new CorporationApi().members(vm.corporation.id, opts, (error, data, response) => {
-        if (error) {
-            if (response.statusCode === 403) {
-                vm.h.message(error, 'warning', 2000);
+    callApi(apis.corporation.members.bind(apis.corporation), vm.corporation.id, opts)
+        .then(data => {
+            vm.table.clear(); // it can happen that two of these requests run in parallel
+            vm.table.rows.add(data);
+            vm.table.draw();
+        }, error => {
+            if (error.status === 403) {
+                vm.h.message(error.message, 'warning', 2000);
             }
-            return;
-        }
-        vm.table.clear(); // it can happen that two of these requests run in parallel
-        vm.table.rows.add(data);
-        vm.table.draw();
-    });
+        });
 }
 
 function setOptionsFromPath(vm) {

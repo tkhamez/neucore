@@ -91,7 +91,7 @@
 </template>
 
 <script>
-import {AppApi} from 'neucore-js-client';
+import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 import Edit  from '../../components/EntityEdit.vue';
@@ -143,54 +143,56 @@ export default {
             this.$refs.editModal.showEditModal(app);
         },
 
-        create(name) {
-            new AppApi().create(name, (error, data, response) => {
-                if (response.status === 409) {
+        async create(name) {
+            try {
+                const {data} = await callApiWithResponse(apis.app.create.bind(apis.app), name);
+                this.$refs.editModal.hideModal();
+                this.h.message('App created.', 'success');
+                window.location.hash = `#AppAdmin/${data.id}`;
+                getApps(this);
+            } catch (error) {
+                if (error.status === 409) {
                     this.h.message('An app with this name already exists.', 'error');
-                } else if (response.status === 400) {
+                } else if (error.status === 400) {
                     this.h.message('Invalid name.', 'error');
-                } else if (error) {
+                } else {
                     this.h.message('Error creating app.', 'error');
-                } else {
-                    this.$refs.editModal.hideModal();
-                    this.h.message('App created.', 'success');
-                    window.location.hash = `#AppAdmin/${data.id}`;
-                    getApps(this);
                 }
-            });
+            }
         },
 
-        deleteIt(id) {
-            new AppApi().callDelete(id, error => {
-                if (error) {
-                    this.h.message('Error deleting app', 'error');
-                } else {
-                    this.$refs.editModal.hideModal();
-                    this.h.message('App deleted.', 'success');
-                    window.location.hash = '#AppAdmin';
-                    this.emitter.emit('playerChange'); // current player could have been a manager
-                    this.appId = null;
-                    this.contentType = '';
-                    getApps(this);
-                }
-            });
+        async deleteIt(id) {
+            try {
+                await callApi(apis.app.callDelete.bind(apis.app), id);
+                this.$refs.editModal.hideModal();
+                this.h.message('App deleted.', 'success');
+                window.location.hash = '#AppAdmin';
+                this.emitter.emit('playerChange'); // current player could have been a manager
+                this.appId = null;
+                this.contentType = '';
+                getApps(this);
+            } catch {
+                this.h.message('Error deleting app', 'error');
+            }
         },
 
-        rename(id, name) {
-            new AppApi().rename(id, name, (error, data, response) => {
-                if (response.status === 409) {
-                    this.h.message('An app with this name already exists.', 'error');
-                } else if (response.status === 400) {
-                    this.h.message('Invalid app name.', 'error');
-                } else if (error) {
-                    this.h.message('Error renaming app.', 'error');
-                } else {
+        async rename(id, name) {
+            return callApiWithResponse(apis.app.rename.bind(apis.app), id, name)
+                .then(() => {
                     this.h.message('App renamed.', 'success');
                     this.$refs.editModal.hideModal();
                     this.emitter.emit('playerChange');
                     getApps(this);
-                }
-            });
+                })
+                .catch(error => {
+                    if (error.status === 409) {
+                        this.h.message('An app with this name already exists.', 'error');
+                    } else if (error.status === 400) {
+                        this.h.message('Invalid app name.', 'error');
+                    } else {
+                        this.h.message('Error renaming app.', 'error');
+                    }
+                });
         },
     },
 }
@@ -204,13 +206,13 @@ function setAppIdAndContentType(vm) {
 }
 
 function getApps(vm) {
-    new AppApi().userAppAll((error, data) => {
-        if (error) { // 403 usually
-            return;
-        }
-        vm.apps = data;
-        setAppName(vm);
-    });
+    callApi(apis.app.userAppAll.bind(apis.app))
+        .then(data => {
+            vm.apps = data;
+            setAppName(vm);
+        })
+        .catch(() => { // 403 usually
+        });
 }
 
 function setAppName(vm) {

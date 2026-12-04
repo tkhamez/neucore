@@ -1,4 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
+import {nextTick} from "vue";
 import SystemSettingsMails from "../../../../src/pages/Administration/SystemSettings--Mails.vue";
 import {mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
@@ -44,7 +45,7 @@ describe("SystemSettings--Mails.vue", () => {
     });
 
     describe("on mount", () => {
-        it("loads the tracked corporations and resolves the configured lists", () => {
+        it("loads the tracked corporations and resolves the configured lists", async () => {
             queueResponses(
                 {error: null, data: trackedCorporationData, statusCode: 200},
                 {error: null, data: allianceData, statusCode: 200},
@@ -52,6 +53,7 @@ describe("SystemSettings--Mails.vue", () => {
                 {error: null, data: corporationTwoData, statusCode: 200},
             );
             const {wrapper} = mountMails({store: {settings: mailSettings}});
+            await nextTick();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -68,7 +70,7 @@ describe("SystemSettings--Mails.vue", () => {
             expect(wrapper.vm.mailMissingCharacterCorporations).toEqual(corporationTwoData);
         });
 
-        it("keeps the lists empty and stays silent when the requests fail", () => {
+        it("keeps the lists empty and stays silent when the requests fail", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountMails({store: {settings: mailSettings}});
             const messages = collectMessages(emitter);
@@ -83,7 +85,7 @@ describe("SystemSettings--Mails.vue", () => {
     });
 
     describe("removeMailChar()", () => {
-        it("clears the mail character and emits the change", () => {
+        it("clears the mail character and emits the change", async () => {
             const {wrapper} = mountMails();
 
             wrapper.vm.removeMailChar();
@@ -96,13 +98,13 @@ describe("SystemSettings--Mails.vue", () => {
     });
 
     describe("sendInvalidTokenTestMail()", () => {
-        it("sends the test mail and reports success", () => {
+        it("sends the test mail and reports success", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountMails();
             const messages = collectMessages(emitter);
             respondApi(null, "", 200);
 
-            wrapper.vm.sendInvalidTokenTestMail();
+            await wrapper.vm.sendInvalidTokenTestMail();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -115,13 +117,13 @@ describe("SystemSettings--Mails.vue", () => {
             }]);
         });
 
-        it("reports the returned text as an error", () => {
+        it("reports the returned text as an error", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountMails();
             const messages = collectMessages(emitter);
             respondApi(null, "Could not send the mail", 200);
 
-            wrapper.vm.sendInvalidTokenTestMail();
+            await wrapper.vm.sendInvalidTokenTestMail();
 
             expect(messages).toEqual([{
                 text: "Could not send the mail",
@@ -130,13 +132,13 @@ describe("SystemSettings--Mails.vue", () => {
             }]);
         });
 
-        it("stays silent on error", () => {
+        it("stays silent on error", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountMails();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 403);
 
-            wrapper.vm.sendInvalidTokenTestMail();
+            await wrapper.vm.sendInvalidTokenTestMail();
 
             expect(calls.length).toBe(2);
             expect(messages).toEqual([]);
@@ -144,13 +146,13 @@ describe("SystemSettings--Mails.vue", () => {
     });
 
     describe("sendMissingCharacterTestMail()", () => {
-        it("sends the test mail and reports success", () => {
+        it("sends the test mail and reports success", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountMails();
             const messages = collectMessages(emitter);
             respondApi(null, "", 200);
 
-            wrapper.vm.sendMissingCharacterTestMail();
+            await wrapper.vm.sendMissingCharacterTestMail();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -163,13 +165,13 @@ describe("SystemSettings--Mails.vue", () => {
             }]);
         });
 
-        it("reports the returned text as an error", () => {
+        it("reports the returned text as an error", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountMails();
             const messages = collectMessages(emitter);
             respondApi(null, "Could not send the mail", 200);
 
-            wrapper.vm.sendMissingCharacterTestMail();
+            await wrapper.vm.sendMissingCharacterTestMail();
 
             expect(messages).toEqual([{
                 text: "Could not send the mail",
@@ -178,13 +180,13 @@ describe("SystemSettings--Mails.vue", () => {
             }]);
         });
 
-        it("stays silent on error", () => {
+        it("stays silent on error", async () => {
             respondApi(null, [], 200); // mount
             const {wrapper, emitter} = mountMails();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 403);
 
-            wrapper.vm.sendMissingCharacterTestMail();
+            await wrapper.vm.sendMissingCharacterTestMail();
 
             expect(calls.length).toBe(2);
             expect(messages).toEqual([]);

@@ -36,12 +36,12 @@ describe("SystemSettings.vue", () => {
     });
 
     describe("changeSetting()", () => {
-        it("sends the setting change via systemChange", () => {
+        it("sends the setting change via systemChange", async () => {
             respondApi(null, null, 200);
             const {wrapper, emitter} = mountSystemSettings();
             const messages = collectMessages(emitter);
 
-            wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
+            await wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemChange"],
@@ -50,22 +50,22 @@ describe("SystemSettings.vue", () => {
             expect(messages).toEqual([]);
         });
 
-        it("reports an unauthorized change as an error", () => {
+        it("reports an unauthorized change as an error", async () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountSystemSettings();
             const messages = collectMessages(emitter);
 
-            wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
+            await wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
 
             expect(messages).toEqual([{text: "Unauthorized.", type: "danger", timeout: null}]);
         });
 
-        it("stays silent on any other error", () => {
+        it("stays silent on any other error", async () => {
             respondApi("Error", null, 500);
             const {wrapper, emitter} = mountSystemSettings();
             const messages = collectMessages(emitter);
 
-            wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
+            await wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
 
             expect(messages).toEqual([]);
         });
