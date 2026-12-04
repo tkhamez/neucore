@@ -461,6 +461,7 @@
 import {toRef} from "vue";
 import {Modal, Tooltip} from "bootstrap";
 import {CharacterApi, PlayerApi, SettingsApi} from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Character from "../../classes/Character";
 import Data from "../../classes/Data";
 import Player from "../../classes/Player";
@@ -623,7 +624,7 @@ export default {
             });
         },
 
-        getPlayers(listName) {
+        async getPlayers(listName) {
             if (listName === '') {
                 this.playersChars = [];
                 return;
@@ -631,13 +632,20 @@ export default {
             this.activeRole = '';
             this.playersRole = [];
             this.searchResult = [];
-            const api = new PlayerApi();
-            api[listName].apply(api, [(error, data) => {
-                if (error) {
-                    return;
-                }
-                this.playersChars = data;
-            }]);
+            let fn;
+            if (listName === 'withCharacters') {
+                fn = apis.player.withCharacters.bind(apis.player);
+            } else if (listName === 'withoutCharacters') {
+                fn = apis.player.withoutCharacters.bind(apis.player);
+            }
+            if (!fn) {
+                return;
+            }
+
+            try {
+                this.playersChars = await callApi(fn);
+            } catch {
+            }
         },
 
         addRole(roleName) {
@@ -648,23 +656,38 @@ export default {
             this.changePlayerAttribute('userPlayerRemoveRole', roleName);
         },
 
-        changePlayerAttribute(method, param) {
+        async changePlayerAttribute(method, param) {
             if (!this.playerEdit) {
                 return;
             }
             const playerId = this.playerEdit.id;
-            const api = new PlayerApi();
-            api[method].apply(api, [playerId, param, (error, data, response) => {
-                if (method === 'userPlayerAddRole' && response.statusCode === 400) {
-                    this.h.message(Data.messages.errorRoleRequiredGroup, 'warning');
-                } else if (error) {
+
+            let fn;
+            let on400;
+            if (method === 'userPlayerAddRole') {
+                fn = apis.player.userPlayerAddRole.bind(apis.player);
+                on400 = Data.messages.errorRoleRequiredGroup;
+            } else if (method === 'userPlayerRemoveRole') {
+                fn = apis.player.userPlayerRemoveRole.bind(apis.player);
+            }
+            if (!fn) {
+                return;
+            }
+
+            try {
+                await callApi(fn, playerId, param);
+            } catch (error) {
+                if (error.status === 400 && on400) {
+                    this.h.message(on400, 'warning');
+                } else {
                     return;
                 }
-                getPlayer(this);
-                if (playerId === this.player.id) {
-                    this.emitter.emit('playerChange');
-                }
-            }]);
+            }
+
+            getPlayer(this);
+            if (playerId === this.player.id) {
+                this.emitter.emit('playerChange');
+            }
         },
 
         updatePlayer() {
