@@ -841,8 +841,13 @@ export default {
             for (const group of [...this.currentSelectContent]) {
                 try {
                     await callApi(apis.app.userAppAddGroup.bind(apis.app), this.typeId, group.id);
-                } catch { // 403 usually
-                    return; // abort without refresh
+                } catch (error) {
+                    if (error.status === 429) {
+                        this.h.message('Too many requests. Reload the tab and try again.', 'warning');
+                    } else { // 403 usually
+                        this.h.message('Failed with status: ' + error.status, 'warning');
+                    }
+                    break;
                 }
             }
             void this.getTableContent();

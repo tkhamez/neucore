@@ -34,6 +34,7 @@ dd mm yyyy
 **Improvements**
 
 - MCP server: optimised tool registration
+- App Admin "Add all groups to app": An error message will now be displayed when the rate limit has been reached.
 
 **Fixes**
 

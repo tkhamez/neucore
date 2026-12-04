@@ -1287,10 +1287,10 @@ describe("EntityRelationEdit.vue", () => {
      * They pin down the current behaviour: the method only runs for an App
      * with a typeId, adds every option from currentSelectContent (a copy —
      * the list itself stays untouched) one after another via
-     * userAppAddGroup (typeId, group ID, in list order), refreshes the table
-     * via getTableContent() only after all adds succeeded, stops silently
-     * without a refresh when an add fails, and refreshes immediately when
-     * there is nothing left to add.
+     * userAppAddGroup (typeId, group ID, in list order), and always finishes
+     * with a table refresh via getTableContent() — silently after all adds
+     * succeeded, and with a warning after a failed add (specific message for
+     * 429, generic message with the status for any other error).
      *
      * The component is mounted with type/contentType, typeId is set
      * afterwards, so currentSelectContent holds the select options that are
@@ -1324,7 +1324,7 @@ describe("EntityRelationEdit.vue", () => {
             ]);
         });
 
-        it("stops without a refresh when an add fails", async () => {
+        it("stops adding, warns about the status and still refreshes when an add fails", async () => {
             respondApi(null, selectData, 200);
             const {wrapper, emitter} = mountEntityRelationEdit({type: "App", contentType: "groups"});
             const messages = collectMessages(emitter);
@@ -1341,8 +1341,33 @@ describe("EntityRelationEdit.vue", () => {
                 {className: "GroupApi", method: "userGroupAll", args: [fn]},
                 {className: "AppApi", method: "show", args: [7, fn]},
                 {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
+                {className: "AppApi", method: "show", args: [7, fn]}, // via getTableContent()
             ]);
-            expect(messages).toEqual([]);
+            expect(messages).toEqual([{text: "Failed with status: 403", type: "warning", timeout: null}]);
+        });
+
+        it("stops adding and warns about too many requests when an add fails with 429", async () => {
+            respondApi(null, selectData, 200);
+            const {wrapper, emitter} = mountEntityRelationEdit({type: "App", contentType: "groups"});
+            const messages = collectMessages(emitter);
+            // The table endpoint returns a different shape than the select endpoint.
+            respondApi(null, {groups: groupsData}, 200);
+
+            await wrapper.setProps({typeId: 7});
+            await nextTick();
+            respondApi("Error", null, 429);
+            wrapper.vm.addAllGroupsToApp();
+            await flushPromises();
+
+            expect(calls).toEqual([
+                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
+                {className: "AppApi", method: "show", args: [7, fn]}, // via getTableContent()
+            ]);
+            expect(messages).toEqual([
+                {text: "Too many requests. Reload the tab and try again.", type: "warning", timeout: null},
+            ]);
         });
 
         it("refreshes the table without an add when nothing is left to add", async () => {
