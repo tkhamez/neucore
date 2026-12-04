@@ -60,10 +60,11 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         expect(callback).not.toHaveBeenCalled();
     });
 
-    it("calls CorporationApi.userCorporationFind and passes the data through", () => {
+    it("calls CorporationApi.userCorporationFind and passes the data through", async () => {
         respondApi(null, [{id: 1, name: "Corporation A"}], 200);
         Util.findCorporationsOrAlliancesDelayed("query", "Corporations", callback);
         vi.advanceTimersByTime(250);
+        await Promise.resolve(); // let the async debounced function finish
 
         expect(calls).toEqual([{
             className: "CorporationApi",
@@ -73,10 +74,11 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         expect(callback).toHaveBeenCalledWith([{id: 1, name: "Corporation A"}]);
     });
 
-    it("calls AllianceApi.userAllianceFind and passes the data through", () => {
+    it("calls AllianceApi.userAllianceFind and passes the data through", async () => {
         respondApi(null, [{id: 2, name: "Alliance B"}], 200);
         Util.findCorporationsOrAlliancesDelayed("query", "Alliances", callback);
         vi.advanceTimersByTime(250);
+        await Promise.resolve(); // let the async debounced function finish
 
         expect(calls).toEqual([{
             className: "AllianceApi",
@@ -86,10 +88,11 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         expect(callback).toHaveBeenCalledWith([{id: 2, name: "Alliance B"}]);
     });
 
-    it("calls the callback with an empty list on error", () => {
+    it("calls the callback with an empty list on error", async () => {
         respondApi("Not Found", null, 404);
         Util.findCorporationsOrAlliancesDelayed("query", "Corporations", callback);
         vi.advanceTimersByTime(250);
+        await Promise.resolve(); // let the async debounced function finish
 
         expect(calls).toHaveLength(1);
         expect(callback).toHaveBeenCalledWith([]);

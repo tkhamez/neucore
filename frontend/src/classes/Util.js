@@ -1,6 +1,6 @@
 
 import {debounce} from "./Debounce";
-import {AllianceApi, CorporationApi} from "neucore-js-client";
+import {apis, callApi} from "./NeucoreApi";
 
 export default class Util {
 
@@ -118,7 +118,7 @@ export default class Util {
         return this.buildIdList(model).join(',');
     }
 
-    static findCorporationsOrAlliancesDelayed = debounce((query, type, callback) => {
+    static findCorporationsOrAlliancesDelayed = debounce(async (query, type, callback) => {
         if (['Corporations', 'Alliances'].indexOf(type) === -1) {
             return;
         }
@@ -133,15 +133,13 @@ export default class Util {
             return;
         }
 
-        const api = type === 'Corporations' ? new CorporationApi() : new AllianceApi();
-        const method = type === 'Corporations' ? 'userCorporationFind' : 'userAllianceFind';
-
-        api[method].apply(api, [query, (error, data) => {
-            if (error) {
-                callback([]);
-                return;
-            }
-            callback(data);
-        }]);
+        const fn = type === 'Corporations' ?
+            apis.corporation.userCorporationFind.bind(apis.corporation) :
+            apis.alliance.userAllianceFind.bind(apis.alliance);
+        try {
+            callback(await callApi(fn, query));
+        } catch {
+            callback([]);
+        }
     }, 250);
 }
