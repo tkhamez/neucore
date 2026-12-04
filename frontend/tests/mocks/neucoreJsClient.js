@@ -19,14 +19,14 @@
  */
 export const calls = [];
 
-let response = {error: null, data: null, statusCode: 200};
+let response = {error: null, data: null, statusCode: 200, text: ""};
 
 /**
  * Clears the recorded calls and resets the configured response.
  */
 export function resetApiMock() {
     calls.length = 0;
-    response = {error: null, data: null, statusCode: 200};
+    response = {error: null, data: null, statusCode: 200, text: ""};
 }
 
 /**
@@ -37,9 +37,11 @@ export function resetApiMock() {
  *     or an object with a `message` property).
  * @param {*} data Response data (null for error responses).
  * @param {number} statusCode HTTP status code.
+ * @param {string} [text] Raw response body (the real client passes a SuperAgent
+ *     response object, which carries the unparsed body in `text`).
  */
-export function respondApi(error, data, statusCode) {
-    response = {error, data, statusCode};
+export function respondApi(error, data, statusCode, text = "") {
+    response = {error, data, statusCode, text};
 }
 
 function createApi(className) {
@@ -52,7 +54,7 @@ function createApi(className) {
                 calls.push({className, method: prop, args});
                 const callback = args[args.length - 1];
                 if (typeof callback === "function") {
-                    callback(response.error, response.data, {statusCode: response.statusCode});
+                    callback(response.error, response.data, {statusCode: response.statusCode, text: response.text});
                 }
             };
         },
