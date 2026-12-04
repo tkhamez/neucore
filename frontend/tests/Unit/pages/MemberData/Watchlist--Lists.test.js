@@ -79,6 +79,7 @@ describe("Watchlist--Lists.vue", () => {
             respondApi(null, [], 200);
             await nextTick();
             await wrapper.find("button").trigger("click");
+            await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -91,13 +92,14 @@ describe("Watchlist--Lists.vue", () => {
             expect(wrapper.vm.listContent.Player).toEqual([]);
         });
 
-        it("reloads the player list even if the removal failed", () => {
+        it("reloads the player list even if the removal failed", async () => {
             respondApi(null, playerData, 200);
             const {wrapper, emitter} = mountLists({id: 7, manageIds: [7]});
             const messages = collectMessages(emitter);
 
             respondApi("Error", null, 500);
             wrapper.vm.removeFromAllowlist("Players", 42);
+            await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -110,11 +112,12 @@ describe("Watchlist--Lists.vue", () => {
             expect(messages).toEqual([{text: "Failed to load list.", type: "danger", timeout: null}]);
         });
 
-        it("removes an alliance via watchlistAllowlistAllianceRemove", () => {
+        it("removes an alliance via watchlistAllowlistAllianceRemove", async () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7});
 
             wrapper.vm.removeFromAllowlist("Alliances", 100);
+            await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -126,11 +129,12 @@ describe("Watchlist--Lists.vue", () => {
             expect(calls[3].args).toEqual([7, 100, expect.any(Function)]);
         });
 
-        it("removes a corporation via watchlistAllowlistCorporationRemove", () => {
+        it("removes a corporation via watchlistAllowlistCorporationRemove", async () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7});
 
             wrapper.vm.removeFromAllowlist("Corporations", 100);
+            await nextTick();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",

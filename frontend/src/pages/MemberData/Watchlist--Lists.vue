@@ -116,6 +116,7 @@
 
 <script>
 import {WatchlistApi}  from 'neucore-js-client';
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import WatchlistSettings from './Watchlist--Settings.vue';
 
@@ -180,24 +181,26 @@ export default {
          * @param {string} type Players, Alliances or Corporations
          * @param {number} id
          */
-        removeFromAllowlist(type, id) {
+        async removeFromAllowlist(type, id) {
             if (!this.id) {
                 return;
             }
-            const api = new WatchlistApi();
-            let method;
+            let fn;
             if (type === 'Players') {
-                method = 'watchlistExemptionRemove';
+                fn = apis.watchlist.watchlistExemptionRemove.bind(apis.watchlist);
             } else if (type === 'Alliances') {
-                 method = 'watchlistAllowlistAllianceRemove';
-             } else if (type === 'Corporations') {
-                 method = 'watchlistAllowlistCorporationRemove';
-             } else {
+                fn = apis.watchlist.watchlistAllowlistAllianceRemove.bind(apis.watchlist);
+            } else if (type === 'Corporations') {
+                fn = apis.watchlist.watchlistAllowlistCorporationRemove.bind(apis.watchlist);
+            } else {
                 return;
             }
-            api[method].apply(api, [this.id, id, () => {
-                loadList(this, true);
-            }]);
+
+            try {
+                await callApi(fn, this.id, id);
+            } catch { // reload anyway
+            }
+            loadList(this, true);
         },
 
         /**
