@@ -125,6 +125,8 @@ export default {
         Multiselect,
     },
 
+    emits: ['changeSetting', 'changeSettingDelayed'],
+
     inject: ['store'],
 
     data() {

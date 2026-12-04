@@ -86,6 +86,8 @@ export default {
         MarkdownHelpModal,
     },
 
+    emits: ['changeSetting', 'changeSettingDelayed'],
+
     inject: ['store'],
 
     data() {
