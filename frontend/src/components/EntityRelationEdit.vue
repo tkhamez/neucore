@@ -222,16 +222,8 @@ Select and table to add and remove objects from other objects.
 import {toRef} from "vue";
 import {Modal} from "bootstrap";
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {
-    AllianceApi,
-    AppApi,
-    CorporationApi,
-    GroupApi,
-    PlayerApi,
-    RoleApi,
-    SettingsApi,
-    WatchlistApi
-} from 'neucore-js-client';
+import {CorporationApi} from 'neucore-js-client';
+import {apis, callApi} from "../classes/NeucoreApi";
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
 import Util from "../classes/Util";
@@ -410,17 +402,15 @@ export default {
             }
         },
 
-        getSelectContent() {
+        async getSelectContent() {
             this.selectContentLoaded = [];
 
-            let api;
-            let method;
+            let fn;
             if (this.contentType === 'managers') {
-                api = new PlayerApi();
                 if (this.type === 'Group') {
-                    method = 'groupManagers';
+                    fn = apis.player.groupManagers.bind(apis.player);
                 } else if (this.type === 'App') {
-                    method = 'appManagers';
+                    fn = apis.player.appManagers.bind(apis.player);
                 }
             } else if (['corporations', 'alliances'].indexOf(this.contentType) !== -1) {
                 return; // These use Ajax search
@@ -442,8 +432,7 @@ export default {
                     this.contentType === 'accessGroups'
                 )
             ) {
-                api = new GroupApi();
-                method = 'userGroupAll';
+                fn = apis.group.userGroupAll.bind(apis.group);
             } else if (this.contentType === 'roles') {
                 this.selectContentLoaded = [
                     { id: 'app-groups', name: 'app-groups' },
@@ -456,53 +445,30 @@ export default {
                 ];
                 return;
             } else if (this.contentType === 'eveLogins') {
-                api = new SettingsApi();
-                method = 'userSettingsEveLoginList';
+                fn = apis.settings.userSettingsEveLoginList.bind(apis.settings);
             }
-            if (!api || !method) {
+            if (!fn) {
                 return;
             }
 
-            api[method].apply(api, [(error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.selectContentLoaded = data;
-            }]);
+            try {
+                this.selectContentLoaded = await callApi(fn);
+            } catch { // 403 usually
+            }
         },
 
-        getTableContent() {
+        async getTableContent() {
             this.tableContent = [];
 
-            let api;
-            let method;
-
-            if (this.type === 'Group') {
-                api = new GroupApi();
-            } else if (this.type === 'App') {
-                api = new AppApi();
-            } else if (this.type === 'Player') {
-                api = new PlayerApi();
-            } else if (this.type === 'Corporation') {
-                api = new CorporationApi();
-            } else if (
-                this.type === 'Watchlist' ||
-                this.type === 'WatchlistKicklist' ||
-                this.type === 'WatchlistAllowlist'
-            ) {
-                api = new WatchlistApi();
-            } else if (this.type === 'Role') {
-                api = new RoleApi();
-            }
-
+            let fn;
             if (this.type === 'Group' && this.contentType === 'managers') {
-                method = 'userGroupManagers';
+                fn = apis.group.userGroupManagers.bind(apis.group);
             } else if (this.type === 'App' && this.contentType === 'managers') {
-                method = 'managers';
+                fn = apis.app.managers.bind(apis.app);
             } else if (this.type === 'Group' && this.contentType === 'corporations') {
-                method = 'corporations';
+                fn = apis.group.corporations.bind(apis.group);
             } else if (this.type === 'Group' && this.contentType === 'alliances') {
-                method = 'alliances';
+                fn = apis.group.alliances.bind(apis.group);
             } else if (
                 this.type === 'App'
                 && (
@@ -513,40 +479,41 @@ export default {
                     || this.contentType === 'accessGroups'
                 )
             ) {
-                method = 'show';
+                fn = apis.app.show.bind(apis.app);
             } else if (this.type === 'Player' && this.contentType === 'groups') {
-                method = 'showById';
+                fn = apis.player.showById.bind(apis.player);
             } else if (this.type === 'Group' && this.contentType === 'requiredGroups') {
-                method = 'requiredGroups';
+                fn = apis.group.requiredGroups.bind(apis.group);
             } else if (this.type === 'Group' && this.contentType === 'forbiddenGroups') {
-                method = 'userGroupForbiddenGroups';
+                fn = apis.group.userGroupForbiddenGroups.bind(apis.group);
             } else if (this.type === 'Corporation' && this.contentType === 'groups') {
-                method = 'getGroupsTracking';
+                fn = apis.corporation.getGroupsTracking.bind(apis.corporation);
             } else if (this.type === 'Watchlist' && this.contentType === 'groups') {
-                method = 'watchlistGroupList';
+                fn = apis.watchlist.watchlistGroupList.bind(apis.watchlist);
             } else if (this.type === 'Watchlist' && this.contentType === 'groupsManage') {
-                method = 'watchlistManagerGroupList';
+                fn = apis.watchlist.watchlistManagerGroupList.bind(apis.watchlist);
             } else if (this.type === 'Watchlist' && this.contentType === 'alliances') {
-                method = 'watchlistAllianceList';
+                fn = apis.watchlist.watchlistAllianceList.bind(apis.watchlist);
             } else if (this.type === 'Watchlist' && this.contentType === 'corporations') {
-                method = 'watchlistCorporationList';
+                fn = apis.watchlist.watchlistCorporationList.bind(apis.watchlist);
             } else if (
                 (this.type === 'WatchlistKicklist' || this.type === 'WatchlistAllowlist') &&
                 this.contentType === 'alliances'
             ) {
-                method = this.type === 'WatchlistKicklist' ?
-                    'watchlistKicklistAllianceList' : 'watchlistAllowlistAllianceList';
+                fn = this.type === 'WatchlistKicklist' ?
+                    apis.watchlist.watchlistKicklistAllianceList.bind(apis.watchlist) :
+                    apis.watchlist.watchlistAllowlistAllianceList.bind(apis.watchlist);
             } else if (
                 (this.type === 'WatchlistKicklist' || this.type === 'WatchlistAllowlist') &&
                 this.contentType === 'corporations'
             ) {
-                method = this.type === 'WatchlistKicklist' ?
-                    'watchlistKicklistCorporationList' : 'watchlistAllowlistCorporationList';
+                fn = this.type === 'WatchlistKicklist' ?
+                    apis.watchlist.watchlistKicklistCorporationList.bind(apis.watchlist) :
+                    apis.watchlist.watchlistAllowlistCorporationList.bind(apis.watchlist);
             } else if (this.type === 'Role') {
-                method = 'userRoleRequiredGroups';
+                fn = apis.role.userRoleRequiredGroups.bind(apis.role);
             }
-
-            if (!api || !method) {
+            if (!fn) {
                 return;
             }
 
@@ -554,13 +521,8 @@ export default {
             if (this.type === 'Role') {
                 typeParam = this.typeName;
             }
-            api[method].apply(api, [typeParam, (error, data) => {
-                if (error) { // 403 usually
-                    if (this.type === 'Player') {
-                        this.$emit('activePlayer', null); // pass data to parent
-                    }
-                    return;
-                }
+            try {
+                const data = await callApi(fn, typeParam);
                 if (this.type === 'App' && this.contentType === 'groups') {
                     this.tableContent = data.groups;
                 } else if (this.type === 'App' && this.contentType === 'roles') {
@@ -584,33 +546,33 @@ export default {
                 }  else {
                     this.tableContent = data;
                 }
-            }]);
+            } catch { // 403 usually
+                if (this.type === 'Player') {
+                    this.$emit('activePlayer', null); // pass data to parent
+                }
+            }
         },
 
-        getWithGroups() {
+        async getWithGroups() {
             if (this.type !== 'Group') {
                 return;
             }
 
             this.withGroups = [];
 
-            let api;
-            let method = 'withGroups';
+            let fn;
             if (this.contentType === 'corporations') {
-                api = new CorporationApi();
-                method = 'userCorporationWithGroups';
+                fn = apis.corporation.userCorporationWithGroups.bind(apis.corporation);
             } else if (this.contentType === 'alliances') {
-                api = new AllianceApi();
+                fn = apis.alliance.withGroups.bind(apis.alliance);
             } else {
                 return;
             }
 
-            api[method].apply(api, [(error, data) => {
-                if (error) { // 403 usually
-                    return;
-                }
-                this.withGroups = data;
-            }]);
+            try {
+                this.withGroups = await callApi(fn);
+            } catch { // 403 usually
+            }
         },
 
         removeSelectedOptions() {
@@ -644,28 +606,43 @@ export default {
          * @param {number|string} id ID of the entity or role name to be added or removed
          * @param {string} action "add" or "remove"
          */
-        addOrRemoveEntityToEntity(id, action) {
-            let api;
-            let method;
+        async addOrRemoveEntityToEntity(id, action) {
+            let fn;
             let param1;
             let param2;
+            let on400;
             if (
                 this.type === 'App' &&
                 (this.contentType === 'groups' || this.contentType === 'roles' || this.contentType === 'eveLogins')
             ) {
-                api = new AppApi();
                 if (this.contentType === 'groups') {
-                    method = action === 'add' ? 'userAppAddGroup' : 'userAppRemoveGroup';
+                    if (action === 'add') {
+                        fn = apis.app.userAppAddGroup.bind(apis.app);
+                    } else {
+                        fn = apis.app.userAppRemoveGroup.bind(apis.app);
+                    }
                 } else if (this.contentType === 'roles') {
-                    method = action === 'add' ? 'addRole' : 'removeRole';
+                    if (action === 'add') {
+                        fn = apis.app.addRole.bind(apis.app);
+                    } else {
+                        fn = apis.app.removeRole.bind(apis.app);
+                    }
                 } else if (this.contentType === 'eveLogins') {
-                    method = action === 'add' ? 'userAppAddEveLogin' : 'userAppRemoveEveLogin';
+                    if (action === 'add') {
+                        fn = apis.app.userAppAddEveLogin.bind(apis.app);
+                    } else {
+                        fn = apis.app.userAppRemoveEveLogin.bind(apis.app);
+                    }
                 }
                 param1 = this.typeId;
                 param2 = id;
             } else if (this.type === 'Player') {
-                api = new GroupApi();
-                method = action === 'add' ? 'addMember' : 'removeMember';
+                if (action === 'add') {
+                    fn = apis.group.addMember.bind(apis.group);
+                    on400 = Data.messages.errorRequiredForbiddenGroup;
+                } else {
+                    fn = apis.group.removeMember.bind(apis.group);
+                }
                 param1 = id;
                 param2 = this.typeId;
             } else if (
@@ -673,11 +650,17 @@ export default {
                 (this.contentType === 'corporations' || this.contentType === 'alliances')
             ) {
                 if (this.contentType === 'corporations') {
-                    api = new CorporationApi();
-                    method = action === 'add' ? 'userCorporationAddGroup' : 'userCorporationRemoveGroup';
+                    if (action === 'add') {
+                        fn = apis.corporation.userCorporationAddGroup.bind(apis.corporation);
+                    } else {
+                        fn = apis.corporation.userCorporationRemoveGroup.bind(apis.corporation);
+                    }
                 } else if (this.contentType === 'alliances') {
-                    api = new AllianceApi();
-                    method = action === 'add' ? 'addGroup' : 'removeGroup';
+                    if (action === 'add') {
+                        fn = apis.alliance.addGroup.bind(apis.alliance);
+                    } else {
+                        fn = apis.alliance.removeGroup.bind(apis.alliance);
+                    }
                 }
                 param1 = id;
                 param2 = this.typeId;
@@ -685,37 +668,61 @@ export default {
                 this.type === 'Group' &&
                 (this.contentType === 'requiredGroups' || this.contentType === 'forbiddenGroups')
             ) {
-                api = new GroupApi();
                 if (this.contentType === 'requiredGroups') {
-                    method = action === 'add' ? 'addRequiredGroup' : 'removeRequiredGroup';
+                    if (action === 'add') {
+                        fn = apis.group.addRequiredGroup.bind(apis.group);
+                    } else {
+                        fn = apis.group.removeRequiredGroup.bind(apis.group);
+                    }
                 } else {
-                    method = action === 'add' ? 'userGroupAddForbiddenGroup' : 'userGroupRemoveForbiddenGroup';
+                    if (action === 'add') {
+                        fn = apis.group.userGroupAddForbiddenGroup.bind(apis.group);
+                    } else {
+                        fn = apis.group.userGroupRemoveForbiddenGroup.bind(apis.group);
+                    }
                 }
                 param1 = this.typeId;
                 param2 = id;
             } else if (this.type === 'App' && this.contentType === 'corporations') {
-                api = new AppApi();
-                method = action === 'add' ? 'userAppAddCorporation' : 'userAppRemoveCorporation';
+                if (action === 'add') {
+                    fn = apis.app.userAppAddCorporation.bind(apis.app);
+                } else {
+                    fn = apis.app.userAppRemoveCorporation.bind(apis.app);
+                }
                 param1 = this.typeId;
                 param2 = id;
             } else if (this.type === 'App' && this.contentType === 'accessGroups') {
-                api = new AppApi();
-                method = action === 'add' ? 'userAppAddAccessGroup' : 'userAppRemoveAccessGroup';
+                if (action === 'add') {
+                    fn = apis.app.userAppAddAccessGroup.bind(apis.app);
+                } else {
+                    fn = apis.app.userAppRemoveAccessGroup.bind(apis.app);
+                }
                 param1 = this.typeId;
                 param2 = id;
             } else if (this.contentType === 'managers') {
                 if (this.type === 'Group') {
-                    api = new GroupApi();
-                    method = action === 'add' ? 'userGroupAddManager' : 'userGroupRemoveManager';
+                    if (action === 'add') {
+                        fn = apis.group.userGroupAddManager.bind(apis.group);
+                        on400 = Data.messages.errorRoleRequiredGroup;
+                    } else {
+                        fn = apis.group.userGroupRemoveManager.bind(apis.group);
+                    }
                 } else if (this.type === 'App') {
-                    api = new AppApi();
-                    method = action === 'add' ? 'addManager' : 'removeManager';
+                    if (action === 'add') {
+                        fn = apis.app.addManager.bind(apis.app);
+                        on400 = Data.messages.errorRoleRequiredGroup;
+                    } else {
+                        fn = apis.app.removeManager.bind(apis.app);
+                    }
                 }
                 param1 = this.typeId;
                 param2 = id;
             } else if (this.type === 'Corporation') {
-                api = new CorporationApi();
-                method = action === 'add' ? 'addGroupTracking' : 'removeGroupTracking';
+                if (action === 'add') {
+                    fn = apis.corporation.addGroupTracking.bind(apis.corporation);
+                } else {
+                    fn = apis.corporation.removeGroupTracking.bind(apis.corporation);
+                }
                 param1 = this.typeId;
                 param2 = id;
             } else if (
@@ -723,114 +730,124 @@ export default {
                 this.type === 'WatchlistKicklist' ||
                 this.type === 'WatchlistAllowlist'
             ) {
-                api = new WatchlistApi();
                 if (this.type === 'Watchlist') {
                     if (this.contentType === 'groups') {
-                        method = action === 'add' ? 'watchlistGroupAdd' : 'watchlistGroupRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistGroupAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistGroupRemove.bind(apis.watchlist);
+                        }
                     } else if (this.contentType === 'groupsManage') {
-                        method = action === 'add' ? 'watchlistManagerGroupAdd' : 'watchlistManagerGroupRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistManagerGroupAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistManagerGroupRemove.bind(apis.watchlist);
+                        }
                     } else if (this.contentType === 'alliances') {
-                        method = action === 'add' ? 'watchlistAllianceAdd' : 'watchlistAllianceRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistAllianceAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistAllianceRemove.bind(apis.watchlist);
+                        }
                     } else {
-                        method = action === 'add' ? 'watchlistCorporationAdd' : 'watchlistCorporationRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistCorporationAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistCorporationRemove.bind(apis.watchlist);
+                        }
                     }
                 } else if (this.type === 'WatchlistKicklist') {
                     if (this.contentType === 'alliances') {
-                        method = action === 'add' ?
-                            'watchlistKicklistAllianceAdd' : 'watchlistKicklistAllianceRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistKicklistAllianceAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistKicklistAllianceRemove.bind(apis.watchlist);
+                        }
                     } else {
-                        method = action === 'add' ?
-                            'watchlistKicklistCorporationAdd' : 'watchlistKicklistCorporationRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistKicklistCorporationAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistKicklistCorporationRemove.bind(apis.watchlist);
+                        }
                     }
                 } else if (this.type === 'WatchlistAllowlist') {
                     if (this.contentType === 'alliances') {
-                        method = action === 'add' ?
-                            'watchlistAllowlistAllianceAdd' : 'watchlistAllowlistAllianceRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistAllowlistAllianceAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistAllowlistAllianceRemove.bind(apis.watchlist);
+                        }
                     } else {
-                        method = action === 'add' ?
-                            'watchlistAllowlistCorporationAdd' : 'watchlistAllowlistCorporationRemove';
+                        if (action === 'add') {
+                            fn = apis.watchlist.watchlistAllowlistCorporationAdd.bind(apis.watchlist);
+                        } else {
+                            fn = apis.watchlist.watchlistAllowlistCorporationRemove.bind(apis.watchlist);
+                        }
                     }
                 }
                 param1 = this.typeId;
                 param2 = id;
             } else if (this.type === 'Role') {
-                api = new RoleApi();
-                method = action === 'add' ? 'userRoleAddRequiredGroup' : 'userRoleRemoveRequiredGroup';
+                if (action === 'add') {
+                    fn = apis.role.userRoleAddRequiredGroup.bind(apis.role);
+                } else {
+                    fn = apis.role.userRoleRemoveRequiredGroup.bind(apis.role);
+                }
                 param1 = this.typeName;
                 param2 = id;
             }
-            if (!api || !method) {
+            if (!fn) {
                 return;
             }
 
-            callApi(this, api, method, param1, param2, () => {
-                if (
-                    (this.type === 'Player' && this.typeId === this.player.id) ||
-                    (
-                        this.type === 'Watchlist' &&
-                        (this.contentType === 'groups' || this.contentType === 'groupsManage')
-                    ) ||
-                    (
-                        (this.type === 'Group' || this.type === 'App') &&
-                        this.contentType === 'managers' &&
-                        id === this.player.id
-                    ) ||
-                    (this.type === 'Corporation' && this.contentType === 'groups') // Tracking Admin
-                ) {
-                    this.emitter.emit('playerChange');
+            try {
+                await callApi(fn, param1, param2);
+            } catch (error) { // 403 usually
+                if (error.status === 400 && on400) {
+                    this.h.message(on400, 'warning');
                 }
-                if (
-                    this.type === 'Group' &&
-                    (this.contentType === 'corporations' || this.contentType === 'alliances')
-                ) {
-                    this.getWithGroups();
-                }
+                return;
+            }
 
-                this.getTableContent();
-            });
+            if (
+                (this.type === 'Player' && this.typeId === this.player.id) ||
+                (
+                    this.type === 'Watchlist' &&
+                    (this.contentType === 'groups' || this.contentType === 'groupsManage')
+                ) ||
+                (
+                    (this.type === 'Group' || this.type === 'App') &&
+                    this.contentType === 'managers' &&
+                    id === this.player.id
+                ) ||
+                (this.type === 'Corporation' && this.contentType === 'groups') // Tracking Admin
+            ) {
+                this.emitter.emit('playerChange');
+            }
+            if (
+                this.type === 'Group' &&
+                (this.contentType === 'corporations' || this.contentType === 'alliances')
+            ) {
+                void this.getWithGroups();
+            }
+
+            void this.getTableContent();
         },
 
-        addAllGroupsToApp() {
+        async addAllGroupsToApp() {
             if (!this.typeId || this.type !== 'App') {
                 return;
             }
-            const groups = [...this.currentSelectContent];
-            const api = new AppApi();
-
-            function addGroup(vm) {
-                if (groups.length > 0) {
-                    const id = groups[0].id;
-                    groups.splice(0, 1);
-                    callApi(vm, api, 'userAppAddGroup', vm.typeId, id, () => {
-                        addGroup(vm);
-                    });
-                } else {
-                    vm.getTableContent();
+            for (const group of [...this.currentSelectContent]) {
+                try {
+                    await callApi(apis.app.userAppAddGroup.bind(apis.app), this.typeId, group.id);
+                } catch { // 403 usually
+                    return; // abort without refresh
                 }
             }
-            addGroup(this);
+            void this.getTableContent();
         },
     },
-}
-
-function callApi(vm, api, method, param1, param2, callback) {
-    api[method].apply(api, [param1, param2, (error, data, response) => {
-        if (vm.type === 'Player' && method === 'addMember' && response.statusCode === 400) {
-            vm.h.message(Data.messages.errorRequiredForbiddenGroup, 'warning');
-        } else if (
-            (
-                (vm.type === 'Group' && method === 'userGroupAddManager') ||
-                (vm.type === 'App' && method === 'addManager')
-            ) &&
-            response.statusCode === 400
-        ) {
-            vm.h.message(Data.messages.errorRoleRequiredGroup, 'warning');
-        }
-        if (error) { // 403 usually
-            return;
-        }
-        callback();
-    }]);
 }
 
 function setUseCharacterSearch(vm) {
