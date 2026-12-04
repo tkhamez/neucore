@@ -252,7 +252,7 @@ export default {
         rename(id, name) {
             new GroupApi().userGroupRename(id, name, (error, data, response) => {
                 if (response.status === 409) {
-                    this.message('A group with this name already exists.', 'error');
+                    this.h.message('A group with this name already exists.', 'error');
                 } else if (response.status === 400) {
                     this.h.message('Invalid group name.', 'error');
                 } else if (error) {
