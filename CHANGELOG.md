@@ -42,7 +42,7 @@ dd mm yyyy
 
 **Development**
 
-- Added frontend tests - finally
+- Added frontend tests for all API calls to the backend.
 
 ## 3.4.0 
 
