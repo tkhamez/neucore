@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import EVELoginAdmin from "../../../../src/pages/Administration/EVELoginAdmin.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -68,14 +67,14 @@ describe("EVELoginAdmin.vue", () => {
                 {error: null, data: rolesData, statusCode: 200}, // fetchRoles
             );
             const {wrapper} = mountEveLoginAdmin();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["SettingsApi", "userSettingsEveLoginRoles"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
-            expect(calls[1].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
+            expect(calls[1].args).toEqual([]);
             expect(wrapper.vm.logins).toEqual(loginData);
             expect(wrapper.vm.allEveRoles).toEqual(rolesData);
             expect(wrapper.vm.activeLogin).toBeNull();
@@ -102,15 +101,16 @@ describe("EVELoginAdmin.vue", () => {
                 {error: null, data: tokensData, statusCode: 200}, // fetchTokens
             );
             const {wrapper} = mountEveLoginAdmin();
-            await nextTick();
+            await flushPromises();
             await wrapper.setProps({route: ["EVELoginAdmin", "2", "tokens"]});
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["SettingsApi", "userSettingsEveLoginRoles"],
                 ["SettingsApi", "userSettingsEveLoginTokens"],
             ]);
-            expect(calls[2].args).toEqual([2, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{id: 2}]);
             expect(wrapper.vm.activeLogin).toEqual(loginData[0]);
             expect(wrapper.vm.contentType).toBe("tokens");
             // Data.envVars.backendHost is null in the test environment
@@ -125,7 +125,7 @@ describe("EVELoginAdmin.vue", () => {
                 {error: null, data: rolesData, statusCode: 200},
             );
             const {wrapper} = mountEveLoginAdmin();
-            await nextTick();
+            await flushPromises();
             await wrapper.setProps({route: ["EVELoginAdmin", "3", "tokens"]});
 
             // getLogin() redirects to the login tab (the browser prepends the
@@ -145,7 +145,7 @@ describe("EVELoginAdmin.vue", () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
-            await nextTick();
+            await flushPromises();
             await wrapper.setProps({route: ["EVELoginAdmin", "2", "tokens"]});
 
             expect(calls.length).toBe(3);
@@ -172,7 +172,7 @@ describe("EVELoginAdmin.vue", () => {
                 ["SettingsApi", "userSettingsEveLoginCreate"],
                 ["SettingsApi", "userSettingsEveLoginList"],
             ]);
-            expect(calls[2].args).toEqual(["my login", expect.any(Function)]);
+            expect(calls[2].args).toEqual([{name: "my login"}]);
             expect(window.location.hash).toBe("#EVELoginAdmin/8");
             expect(editCalls).toEqual(["hideModal"]);
             expect(messages).toEqual([{text: "Login created.", type: "success", timeout: 1500}]);
@@ -219,7 +219,7 @@ describe("EVELoginAdmin.vue", () => {
                 ["SettingsApi", "userSettingsEveLoginDelete"],
                 ["SettingsApi", "userSettingsEveLoginList"],
             ]);
-            expect(calls[2].args).toEqual([2, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{id: 2}]);
             expect(window.location.hash).toBe("#EVELoginAdmin");
             expect(editCalls).toEqual(["hideModal"]);
             expect(messages).toEqual([{text: "Login deleted.", type: "success", timeout: 1500}]);
@@ -248,7 +248,7 @@ describe("EVELoginAdmin.vue", () => {
             );
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
-            await nextTick();
+            await flushPromises();
             await wrapper.setProps({route: ["EVELoginAdmin", "2", "login"]});
             respondApi(null, loginData, 200);
 
@@ -261,8 +261,7 @@ describe("EVELoginAdmin.vue", () => {
                 ["SettingsApi", "userSettingsEveLoginList"],
             ]);
             // the active login object itself is sent
-            expect(calls[2].args[0]).toBe(wrapper.vm.activeLogin);
-            expect(calls[2].args[1]).toBeTypeOf("function");
+            expect(calls[2].args).toEqual([{eveLogin: wrapper.vm.activeLogin}]);
             expect(messages).toEqual([{text: "Login saved.", type: "success", timeout: 1500}]);
         });
 
@@ -273,7 +272,7 @@ describe("EVELoginAdmin.vue", () => {
             );
             const {wrapper, emitter} = mountEveLoginAdmin();
             const messages = collectMessages(emitter);
-            await nextTick();
+            await flushPromises();
             await wrapper.setProps({route: ["EVELoginAdmin", "2", "login"]});
             respondApi("Error", null, 500);
 

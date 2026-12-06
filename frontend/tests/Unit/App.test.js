@@ -1,8 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {createNanoEvents} from "nanoevents";
-import {nextTick} from "vue";
 import App from "../../src/App.vue";
-import {mountWithGlobals} from "../helpers.js";
+import {flushPromises, mountWithGlobals} from "../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../mocks/neucoreJsClient.js"));
@@ -85,7 +84,7 @@ describe("App.vue", () => {
                 {error: null, data: charData, statusCode: 200},
             );
             const {wrapper, store} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemList"],
@@ -95,7 +94,6 @@ describe("App.vue", () => {
             // the navigation* values are JSON-parsed, the others kept as-is
             expect(store.state.settings.esiHost).toBe("https://esi.evetech.net");
             expect(store.state.settings.navigationGeneralPlugins).toEqual([1, 2]);
-            expect(wrapper.vm.csrfToken).toBe("csrf-token");
             expect(wrapper.vm.authChar).toEqual(charData);
             expect(wrapper.vm.authLoaded).toBe(true);
             expect(wrapper.vm.settingsLoaded).toBe(true);
@@ -106,11 +104,10 @@ describe("App.vue", () => {
         it("keeps the app unauthenticated when the settings request fails", async () => {
             respondApi("Error", null, 500);
             const {wrapper} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(1); // the callback never runs
             expect(wrapper.vm.settingsLoaded).toBe(false);
-            expect(wrapper.vm.csrfToken).toBe("");
             expect(wrapper.vm.authChar).toBeNull();
             expect(wrapper.vm.authLoaded).toBe(false);
         });
@@ -124,7 +121,7 @@ describe("App.vue", () => {
                 {error: null, data: charData, statusCode: 200},
             );
             mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemList"],
@@ -142,7 +139,7 @@ describe("App.vue", () => {
                 {error: null, data: playerData, statusCode: 200},
             );
             const {store} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemList"],
@@ -162,7 +159,7 @@ describe("App.vue", () => {
             );
             respondApi("Error", null, 403);
             const {wrapper, store} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(4);
             expect(store.state.player).toBeNull();
@@ -179,14 +176,14 @@ describe("App.vue", () => {
                 {error: null, data: charData, statusCode: 200},
             );
             const {wrapper} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             await wrapper.vm.logout();
 
             expect(calls[calls.length - 1]).toEqual({
                 className: "AuthApi",
                 method: "logout",
-                args: [expect.any(Function)],
+                args: [],
             });
             expect(window.location.hash).toBe("");
             expect(reloadSpy).toHaveBeenCalledTimes(1);
@@ -204,7 +201,7 @@ describe("App.vue", () => {
                 {error: null, data: playerData, statusCode: 200},
             );
             const {messages} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AuthApi", "result"],
@@ -227,7 +224,7 @@ describe("App.vue", () => {
                 {error: null, data: playerData, statusCode: 200},
             );
             const {messages} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(messages).toEqual([{text: "Invalid code.", type: "danger", timeout: null}]);
         });
@@ -242,7 +239,7 @@ describe("App.vue", () => {
                 {error: null, data: playerData, statusCode: 200},
             );
             const {messages} = mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(messages).toEqual([{text: "Logged in.", type: "success", timeout: 5000}]);
         });
@@ -256,7 +253,7 @@ describe("App.vue", () => {
                 {error: null, data: playerData, statusCode: 200},
             );
             mountApp();
-            await nextTick();
+            await flushPromises();
 
             expect(window.location.hash).toBe("#SystemSettings/Mails");
             expect(calls.map(call => call.method)).not.toContain("result");

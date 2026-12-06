@@ -1,8 +1,7 @@
-import {nextTick} from "vue";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import GroupManagement from "../../../../src/pages/Management/GroupManagement.vue";
 import Data from "../../../../src/classes/Data.js";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -68,7 +67,7 @@ describe("GroupManagement.vue", () => {
         respondApi(null, listData, 200);
         const {wrapper, emitter} = mountGroupManagement({store});
         await wrapper.setProps({route: ["GroupManagement", "10", "members"]});
-        await nextTick();
+        await flushPromises();
         return {wrapper, emitter};
     }
 
@@ -79,7 +78,7 @@ describe("GroupManagement.vue", () => {
         respondApi(null, applicationData, 200);
         const {wrapper, emitter} = mountGroupManagement({store});
         await wrapper.setProps({route: ["GroupManagement", "10", "applications"]});
-        await nextTick();
+        await flushPromises();
         return {wrapper, emitter};
     }
 
@@ -101,7 +100,7 @@ describe("GroupManagement.vue", () => {
             });
 
             await wrapper.setProps({route: ["GroupManagement", "99", "members"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(0);
             expect(wrapper.vm.groupId).toBeNull();
@@ -114,7 +113,7 @@ describe("GroupManagement.vue", () => {
             });
 
             await wrapper.setProps({route: ["GroupManagement", "10", "members"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -122,7 +121,7 @@ describe("GroupManagement.vue", () => {
                 "userGroupForbiddenGroups",
                 "userGroupManagers",
             ]);
-            expect(calls[0].args).toEqual([10, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 10}]);
             expect(wrapper.vm.groupName).toBe("Test Group");
             expect(wrapper.vm.groupDescription).toBe("The test group.");
             expect(wrapper.vm.groupMembers).toEqual(listData);
@@ -139,10 +138,10 @@ describe("GroupManagement.vue", () => {
             });
 
             await wrapper.setProps({route: ["GroupManagement", "10", "applications"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual(["applications"]);
-            expect(calls[0].args).toEqual([10, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 10}]);
             expect(wrapper.vm.groupApplications).toEqual(applicationData);
             expect(wrapper.vm.groupMembers).toEqual([]); // not loaded in this tab
         });
@@ -153,11 +152,11 @@ describe("GroupManagement.vue", () => {
                 store: {player: playerWithGroup},
             });
             await wrapper.setProps({route: ["GroupManagement", "10", "members"]});
-            await nextTick();
+            await flushPromises();
             expect(wrapper.vm.groupId).toBe(10);
 
             await wrapper.setProps({route: ["GroupManagement"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(4); // no further calls
             expect(wrapper.vm.groupId).toBeNull();
@@ -174,7 +173,7 @@ describe("GroupManagement.vue", () => {
             respondApi("Error", null, 500);
 
             await wrapper.setProps({route: ["GroupManagement", "10", "members"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "userGroupMembers",
@@ -207,7 +206,7 @@ describe("GroupManagement.vue", () => {
                 "addMember",
                 "userGroupMembers",
             ]);
-            expect(calls[4].args).toEqual([10, 42, expect.any(Function)]);
+            expect(calls[4].args).toEqual([{id: 10, pid: 42}]);
             expect(wrapper.vm.groupMembers).toEqual([{id: 42, name: "New Member"}]);
         });
 
@@ -275,7 +274,7 @@ describe("GroupManagement.vue", () => {
                 "removeMember",
                 "userGroupMembers",
             ]);
-            expect(calls[4].args).toEqual([10, 42, expect.any(Function)]);
+            expect(calls[4].args).toEqual([{id: 10, pid: 42}]);
             expect(wrapper.vm.groupMembers).toEqual([]);
         });
 
@@ -333,13 +332,14 @@ describe("GroupManagement.vue", () => {
                 created: new Date("2024-01-01T00:00:00Z")}], 200);
 
             await wrapper.vm.accept(5, 42);
+            await flushPromises(); // accept() starts the getApplications() reload without awaiting it
 
             expect(calls.map(call => call.method)).toEqual([
                 "applications",
                 "acceptApplication",
                 "applications",
             ]);
-            expect(calls[1].args).toEqual([5, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 5}]);
             expect(wrapper.vm.groupApplications[0].status).toBe("accepted");
         });
 
@@ -405,7 +405,7 @@ describe("GroupManagement.vue", () => {
                 "denyApplication",
                 "applications",
             ]);
-            expect(calls[1].args).toEqual([5, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 5}]);
             expect(wrapper.vm.groupApplications[0].status).toBe("denied");
         });
 

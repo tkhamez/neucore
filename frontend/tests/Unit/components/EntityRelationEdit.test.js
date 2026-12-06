@@ -1,10 +1,9 @@
 // noinspection DuplicatedCode
 
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import EntityRelationEdit from "../../../src/components/EntityRelationEdit.vue";
 import Data from "../../../src/classes/Data.js";
-import {mountWithGlobals} from "../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -48,10 +47,6 @@ function collectPlayerChanges(emitter) {
     return events;
 }
 
-function flushPromises() {
-    return new Promise(resolve => setTimeout(resolve, 0));
-}
-
 describe("EntityRelationEdit.vue", () => {
     beforeEach(() => {
         resetApiMock();
@@ -75,10 +70,10 @@ describe("EntityRelationEdit.vue", () => {
         it("loads the group managers for Group", async () => {
             respondApi(null, managersData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [expect.any(Function)]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
             ]);
             expect(wrapper.vm.selectContentLoaded).toEqual(managersData);
         });
@@ -88,7 +83,7 @@ describe("EntityRelationEdit.vue", () => {
             mountEntityRelationEdit({type: "App", contentType: "managers"});
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "appManagers", args: [expect.any(Function)]},
+                {className: "PlayerApi", method: "appManagers", args: []},
             ]);
         });
 
@@ -118,7 +113,7 @@ describe("EntityRelationEdit.vue", () => {
             mountEntityRelationEdit({type: "App", contentType: "groups"});
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [expect.any(Function)]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
             ]);
         });
 
@@ -127,7 +122,7 @@ describe("EntityRelationEdit.vue", () => {
             mountEntityRelationEdit({type: "Watchlist", contentType: "groupsManage"});
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [expect.any(Function)]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
             ]);
         });
 
@@ -156,10 +151,10 @@ describe("EntityRelationEdit.vue", () => {
         it("loads the EVE logins for eveLogins", async () => {
             respondApi(null, eveLoginsData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "eveLogins"});
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "SettingsApi", method: "userSettingsEveLoginList", args: [expect.any(Function)]},
+                {className: "SettingsApi", method: "userSettingsEveLoginList", args: []},
             ]);
             expect(wrapper.vm.selectContentLoaded).toEqual(eveLoginsData);
         });
@@ -205,17 +200,17 @@ describe("EntityRelationEdit.vue", () => {
      * this flow (only mounted() and the contentType watcher call it).
      */
     describe("getTableContent()", () => {
-        const fn = expect.any(Function); // the trailing callback argument of every API call
 
         it("loads the group managers for Group", async () => {
             respondApi(null, managersData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(managersData);
         });
@@ -225,10 +220,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "managers"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "appManagers", args: [fn]},
-                {className: "AppApi", method: "managers", args: [7, fn]},
+                {className: "PlayerApi", method: "appManagers", args: []},
+                {className: "AppApi", method: "managers", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(managersData);
         });
@@ -238,9 +234,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "corporations", args: [7, fn]},
+                {className: "GroupApi", method: "corporations", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(corporationsData);
         });
@@ -250,9 +247,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "alliances", args: [7, fn]},
+                {className: "GroupApi", method: "alliances", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(alliancesData);
         });
@@ -264,10 +262,11 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -277,9 +276,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "roles"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual([
                 {id: "tracking", name: "tracking"},
@@ -294,10 +294,11 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {eveLogins: eveLoginsData}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "SettingsApi", method: "userSettingsEveLoginList", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "SettingsApi", method: "userSettingsEveLoginList", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(eveLoginsData);
         });
@@ -307,9 +308,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(corporationsData);
         });
@@ -319,6 +321,7 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(wrapper.vm.tableContent).toEqual([]);
         });
@@ -330,10 +333,11 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {accessGroups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -345,6 +349,7 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(wrapper.vm.tableContent).toEqual([]);
         });
@@ -356,10 +361,11 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, playerData, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
             expect(wrapper.emitted("activePlayer")).toEqual([[playerData]]);
@@ -370,10 +376,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "requiredGroups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "GroupApi", method: "requiredGroups", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "GroupApi", method: "requiredGroups", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -383,10 +390,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "forbiddenGroups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "GroupApi", method: "userGroupForbiddenGroups", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "GroupApi", method: "userGroupForbiddenGroups", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -396,11 +404,12 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
-                {className: "CorporationApi", method: "corporationTrackingDirector", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [{id: 7}]},
+                {className: "CorporationApi", method: "corporationTrackingDirector", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -410,10 +419,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -423,10 +433,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groupsManage"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "WatchlistApi", method: "watchlistManagerGroupList", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "WatchlistApi", method: "watchlistManagerGroupList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -436,9 +447,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistAllianceList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistAllianceList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(alliancesData);
         });
@@ -448,9 +460,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistCorporationList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistCorporationList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(corporationsData);
         });
@@ -460,9 +473,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistKicklistAllianceList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(alliancesData);
         });
@@ -472,9 +486,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistKicklistCorporationList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(corporationsData);
         });
@@ -484,9 +499,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistAllowlistAllianceList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(alliancesData);
         });
@@ -496,9 +512,10 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistAllowlistCorporationList", args: [7, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationList", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(corporationsData);
         });
@@ -508,10 +525,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Role", contentType: "groups"});
 
             await wrapper.setProps({typeName: "user-chars"});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "RoleApi", method: "userRoleRequiredGroups", args: ["user-chars", fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "RoleApi", method: "userRoleRequiredGroups", args: [{roleName: "user-chars"}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -520,6 +538,7 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "managers"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls.length).toBe(0);
             expect(wrapper.vm.tableContent).toEqual([]);
@@ -531,10 +550,11 @@ describe("EntityRelationEdit.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual([]);
             expect(messages).toEqual([]);
@@ -545,10 +565,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual([]);
             expect(wrapper.emitted("activePlayer")).toEqual([[null]]);
@@ -558,6 +579,7 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, managersData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             respondApi("Error", null, 403);
 
             wrapper.vm.getTableContent();
@@ -584,16 +606,15 @@ describe("EntityRelationEdit.vue", () => {
      * parent renders the component for an existing entity.
      */
     describe("getWithGroups()", () => {
-        const fn = expect.any(Function); // the trailing callback argument of every API call
 
         it("loads the corporations with groups for Group when mounted", async () => {
             respondApi(null, corporationsData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations", typeId: 7});
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "corporations", args: [7, fn]},
-                {className: "CorporationApi", method: "userCorporationWithGroups", args: [fn]},
+                {className: "GroupApi", method: "corporations", args: [{id: 7}]},
+                {className: "CorporationApi", method: "userCorporationWithGroups", args: []},
             ]);
             expect(wrapper.vm.withGroups).toEqual(corporationsData);
         });
@@ -601,11 +622,11 @@ describe("EntityRelationEdit.vue", () => {
         it("loads the alliances with groups for Group when mounted", async () => {
             respondApi(null, alliancesData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances", typeId: 7});
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "alliances", args: [7, fn]},
-                {className: "AllianceApi", method: "withGroups", args: [fn]},
+                {className: "GroupApi", method: "alliances", args: [{id: 7}]},
+                {className: "AllianceApi", method: "withGroups", args: []},
             ]);
             expect(wrapper.vm.withGroups).toEqual(alliancesData);
         });
@@ -615,7 +636,7 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations", typeId: 7});
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.withGroups).toEqual([]);
         });
@@ -625,8 +646,8 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers", typeId: 7});
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.withGroups).toEqual([]);
         });
@@ -637,8 +658,8 @@ describe("EntityRelationEdit.vue", () => {
             const messages = collectMessages(emitter);
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "alliances", args: [7, fn]},
-                {className: "AllianceApi", method: "withGroups", args: [fn]},
+                {className: "GroupApi", method: "alliances", args: [{id: 7}]},
+                {className: "AllianceApi", method: "withGroups", args: []},
             ]);
             expect(wrapper.vm.withGroups).toEqual([]);
             expect(messages).toEqual([]);
@@ -647,7 +668,7 @@ describe("EntityRelationEdit.vue", () => {
         it("resets the list on a subsequent failed request", async () => {
             respondApi(null, corporationsData, 200);
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations", typeId: 7});
-            await nextTick();
+            await flushPromises();
             respondApi("Error", null, 403);
 
             wrapper.vm.getWithGroups();
@@ -664,9 +685,9 @@ describe("EntityRelationEdit.vue", () => {
      * They pin down the current behaviour of the dynamic API dispatch
      * (`api[method].apply(…)` via the module-level callApi() helper): which
      * method of which API class is called for each (type, contentType)
-     * combination when adding and when removing, the parameter order
-     * ((typeId, id), inverted to (id, typeId) for Player, Group corporations
-     * and Group alliances; Role uses the type name), the HTTP 400 warning
+     * combination when adding and when removing, which parameters are
+     * passed (the type ID plus the entity ID, with Role using the type
+     * name), the HTTP 400 warning
      * messages (without a table refresh), silent handling of other errors,
      * and the post-success side effects (playerChange event, getWithGroups()
      * for Group corporations/alliances, table refresh via getTableContent()).
@@ -678,21 +699,21 @@ describe("EntityRelationEdit.vue", () => {
      * baseline are exactly the add and remove calls.
      */
     describe("addOrRemoveEntityToEntity()", () => {
-        const fn = expect.any(Function); // the trailing callback argument of every API call
 
         it("adds and removes groups of an App", async () => {
             respondApi("Error", null, 403);
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddGroup", args: [7, 9, fn]},
-                {className: "AppApi", method: "userAppRemoveGroup", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 9}]},
+                {className: "AppApi", method: "userAppRemoveGroup", args: [{id: 7, gid: 9}]},
             ]);
         });
 
@@ -701,13 +722,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "roles"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity("tracking", "add");
             wrapper.vm.addOrRemoveEntityToEntity("tracking", "remove");
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "addRole", args: [7, "tracking", fn]},
-                {className: "AppApi", method: "removeRole", args: [7, "tracking", fn]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "addRole", args: [{id: 7, name: "tracking"}]},
+                {className: "AppApi", method: "removeRole", args: [{id: 7, name: "tracking"}]},
             ]);
         });
 
@@ -716,14 +738,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "eveLogins"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(77, "add");
             wrapper.vm.addOrRemoveEntityToEntity(77, "remove");
 
             expect(calls).toEqual([
-                {className: "SettingsApi", method: "userSettingsEveLoginList", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddEveLogin", args: [7, 77, fn]},
-                {className: "AppApi", method: "userAppRemoveEveLogin", args: [7, 77, fn]},
+                {className: "SettingsApi", method: "userSettingsEveLoginList", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddEveLogin", args: [{id: 7, eveLoginId: 77}]},
+                {className: "AppApi", method: "userAppRemoveEveLogin", args: [{id: 7, eveLoginId: 77}]},
             ]);
         });
 
@@ -732,13 +755,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(21, "add");
             wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddCorporation", args: [7, 21, fn]},
-                {className: "AppApi", method: "userAppRemoveCorporation", args: [7, 21, fn]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddCorporation", args: [{id: 7, corporationId: 21}]},
+                {className: "AppApi", method: "userAppRemoveCorporation", args: [{id: 7, corporationId: 21}]},
             ]);
         });
 
@@ -747,14 +771,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "accessGroups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddAccessGroup", args: [7, 9, fn]},
-                {className: "AppApi", method: "userAppRemoveAccessGroup", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddAccessGroup", args: [{id: 7, groupId: 9}]},
+                {className: "AppApi", method: "userAppRemoveAccessGroup", args: [{id: 7, groupId: 9}]},
             ]);
         });
 
@@ -763,30 +788,32 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "managers"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(5, "add");
             wrapper.vm.addOrRemoveEntityToEntity(5, "remove");
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "appManagers", args: [fn]},
-                {className: "AppApi", method: "managers", args: [7, fn]},
-                {className: "AppApi", method: "addManager", args: [7, 5, fn]},
-                {className: "AppApi", method: "removeManager", args: [7, 5, fn]},
+                {className: "PlayerApi", method: "appManagers", args: []},
+                {className: "AppApi", method: "managers", args: [{id: 7}]},
+                {className: "AppApi", method: "addManager", args: [{id: 7, pid: 5}]},
+                {className: "AppApi", method: "removeManager", args: [{id: 7, pid: 5}]},
             ]);
         });
 
-        it("adds and removes groups of a player (player ID as second parameter)", async () => {
+        it("adds and removes groups of a player (the group ID as the pid parameter)", async () => {
             respondApi("Error", null, 403);
             const {wrapper} = mountEntityRelationEdit({type: "Player", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
-                {className: "GroupApi", method: "addMember", args: [9, 7, fn]},
-                {className: "GroupApi", method: "removeMember", args: [9, 7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
+                {className: "GroupApi", method: "addMember", args: [{id: 9, pid: 7}]},
+                {className: "GroupApi", method: "removeMember", args: [{id: 9, pid: 7}]},
             ]);
         });
 
@@ -795,13 +822,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(21, "add");
             wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "corporations", args: [7, fn]},
-                {className: "CorporationApi", method: "userCorporationAddGroup", args: [21, 7, fn]},
-                {className: "CorporationApi", method: "userCorporationRemoveGroup", args: [21, 7, fn]},
+                {className: "GroupApi", method: "corporations", args: [{id: 7}]},
+                {className: "CorporationApi", method: "userCorporationAddGroup", args: [{id: 21, gid: 7}]},
+                {className: "CorporationApi", method: "userCorporationRemoveGroup", args: [{id: 21, gid: 7}]},
             ]);
         });
 
@@ -810,13 +838,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(31, "add");
             wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "alliances", args: [7, fn]},
-                {className: "AllianceApi", method: "addGroup", args: [31, 7, fn]},
-                {className: "AllianceApi", method: "removeGroup", args: [31, 7, fn]},
+                {className: "GroupApi", method: "alliances", args: [{id: 7}]},
+                {className: "AllianceApi", method: "addGroup", args: [{id: 31, gid: 7}]},
+                {className: "AllianceApi", method: "removeGroup", args: [{id: 31, gid: 7}]},
             ]);
         });
 
@@ -825,14 +854,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "requiredGroups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "GroupApi", method: "requiredGroups", args: [7, fn]},
-                {className: "GroupApi", method: "addRequiredGroup", args: [7, 9, fn]},
-                {className: "GroupApi", method: "removeRequiredGroup", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "GroupApi", method: "requiredGroups", args: [{id: 7}]},
+                {className: "GroupApi", method: "addRequiredGroup", args: [{id: 7, groupId: 9}]},
+                {className: "GroupApi", method: "removeRequiredGroup", args: [{id: 7, groupId: 9}]},
             ]);
         });
 
@@ -841,14 +871,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "forbiddenGroups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "GroupApi", method: "userGroupForbiddenGroups", args: [7, fn]},
-                {className: "GroupApi", method: "userGroupAddForbiddenGroup", args: [7, 9, fn]},
-                {className: "GroupApi", method: "userGroupRemoveForbiddenGroup", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "GroupApi", method: "userGroupForbiddenGroups", args: [{id: 7}]},
+                {className: "GroupApi", method: "userGroupAddForbiddenGroup", args: [{id: 7, groupId: 9}]},
+                {className: "GroupApi", method: "userGroupRemoveForbiddenGroup", args: [{id: 7, groupId: 9}]},
             ]);
         });
 
@@ -857,14 +888,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "managers"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(5, "add");
             wrapper.vm.addOrRemoveEntityToEntity(5, "remove");
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
-                {className: "GroupApi", method: "userGroupAddManager", args: [7, 5, fn]},
-                {className: "GroupApi", method: "userGroupRemoveManager", args: [7, 5, fn]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
+                {className: "GroupApi", method: "userGroupAddManager", args: [{id: 7, pid: 5}]},
+                {className: "GroupApi", method: "userGroupRemoveManager", args: [{id: 7, pid: 5}]},
             ]);
         });
 
@@ -873,15 +905,16 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
-                {className: "CorporationApi", method: "corporationTrackingDirector", args: [7, fn]},
-                {className: "CorporationApi", method: "addGroupTracking", args: [7, 9, fn]},
-                {className: "CorporationApi", method: "removeGroupTracking", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [{id: 7}]},
+                {className: "CorporationApi", method: "corporationTrackingDirector", args: [{id: 7}]},
+                {className: "CorporationApi", method: "addGroupTracking", args: [{id: 7, groupId: 9}]},
+                {className: "CorporationApi", method: "removeGroupTracking", args: [{id: 7, groupId: 9}]},
             ]);
         });
 
@@ -890,14 +923,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groups"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistGroupAdd", args: [7, 9, fn]},
-                {className: "WatchlistApi", method: "watchlistGroupRemove", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistGroupAdd", args: [{id: 7, group: 9}]},
+                {className: "WatchlistApi", method: "watchlistGroupRemove", args: [{id: 7, group: 9}]},
             ]);
         });
 
@@ -906,14 +940,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "groupsManage"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "WatchlistApi", method: "watchlistManagerGroupList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistManagerGroupAdd", args: [7, 9, fn]},
-                {className: "WatchlistApi", method: "watchlistManagerGroupRemove", args: [7, 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "WatchlistApi", method: "watchlistManagerGroupList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistManagerGroupAdd", args: [{id: 7, group: 9}]},
+                {className: "WatchlistApi", method: "watchlistManagerGroupRemove", args: [{id: 7, group: 9}]},
             ]);
         });
 
@@ -922,13 +957,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(31, "add");
             wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistAllianceList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistAllianceAdd", args: [7, 31, fn]},
-                {className: "WatchlistApi", method: "watchlistAllianceRemove", args: [7, 31, fn]},
+                {className: "WatchlistApi", method: "watchlistAllianceList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistAllianceAdd", args: [{id: 7, alliance: 31}]},
+                {className: "WatchlistApi", method: "watchlistAllianceRemove", args: [{id: 7, alliance: 31}]},
             ]);
         });
 
@@ -937,13 +973,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Watchlist", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(21, "add");
             wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistCorporationList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistCorporationAdd", args: [7, 21, fn]},
-                {className: "WatchlistApi", method: "watchlistCorporationRemove", args: [7, 21, fn]},
+                {className: "WatchlistApi", method: "watchlistCorporationList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistCorporationAdd", args: [{id: 7, corporation: 21}]},
+                {className: "WatchlistApi", method: "watchlistCorporationRemove", args: [{id: 7, corporation: 21}]},
             ]);
         });
 
@@ -952,13 +989,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(31, "add");
             wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistKicklistAllianceList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistKicklistAllianceAdd", args: [7, 31, fn]},
-                {className: "WatchlistApi", method: "watchlistKicklistAllianceRemove", args: [7, 31, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceAdd", args: [{id: 7, alliance: 31}]},
+                {className: "WatchlistApi", method: "watchlistKicklistAllianceRemove", args: [{id: 7, alliance: 31}]},
             ]);
         });
 
@@ -967,13 +1005,16 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistKicklist", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(21, "add");
             wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistKicklistCorporationList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistKicklistCorporationAdd", args: [7, 21, fn]},
-                {className: "WatchlistApi", method: "watchlistKicklistCorporationRemove", args: [7, 21, fn]},
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationAdd",
+                    args: [{id: 7, corporation: 21}]},
+                {className: "WatchlistApi", method: "watchlistKicklistCorporationRemove",
+                    args: [{id: 7, corporation: 21}]},
             ]);
         });
 
@@ -982,13 +1023,14 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(31, "add");
             wrapper.vm.addOrRemoveEntityToEntity(31, "remove");
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistAllowlistAllianceList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistAllowlistAllianceAdd", args: [7, 31, fn]},
-                {className: "WatchlistApi", method: "watchlistAllowlistAllianceRemove", args: [7, 31, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceAdd", args: [{id: 7, alliance: 31}]},
+                {className: "WatchlistApi", method: "watchlistAllowlistAllianceRemove", args: [{id: 7, alliance: 31}]},
             ]);
         });
 
@@ -997,13 +1039,16 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "WatchlistAllowlist", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(21, "add");
             wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
 
             expect(calls).toEqual([
-                {className: "WatchlistApi", method: "watchlistAllowlistCorporationList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistAllowlistCorporationAdd", args: [7, 21, fn]},
-                {className: "WatchlistApi", method: "watchlistAllowlistCorporationRemove", args: [7, 21, fn]},
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationAdd",
+                    args: [{id: 7, corporation: 21}]},
+                {className: "WatchlistApi", method: "watchlistAllowlistCorporationRemove",
+                    args: [{id: 7, corporation: 21}]},
             ]);
         });
 
@@ -1012,14 +1057,17 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Role", contentType: "requiredGroups"});
 
             await wrapper.setProps({typeName: "user-chars"});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "RoleApi", method: "userRoleRequiredGroups", args: ["user-chars", fn]},
-                {className: "RoleApi", method: "userRoleAddRequiredGroup", args: ["user-chars", 9, fn]},
-                {className: "RoleApi", method: "userRoleRemoveRequiredGroup", args: ["user-chars", 9, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "RoleApi", method: "userRoleRequiredGroups", args: [{roleName: "user-chars"}]},
+                {className: "RoleApi", method: "userRoleAddRequiredGroup",
+                    args: [{roleName: "user-chars", groupId: 9}]},
+                {className: "RoleApi", method: "userRoleRemoveRequiredGroup",
+                    args: [{roleName: "user-chars", groupId: 9}]},
             ]);
         });
 
@@ -1031,14 +1079,15 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddGroup", args: [7, 9, fn]},
-                {className: "AppApi", method: "show", args: [7, fn]}, // via getTableContent()
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 9}]},
+                {className: "AppApi", method: "show", args: [{id: 7}]}, // via getTableContent()
             ]);
             expect(playerChanges).toEqual([]);
         });
@@ -1048,14 +1097,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "corporations"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(21, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "corporations", args: [7, fn]},
-                {className: "CorporationApi", method: "userCorporationAddGroup", args: [21, 7, fn]},
-                {className: "CorporationApi", method: "userCorporationWithGroups", args: [fn]}, // via getWithGroups()
-                {className: "GroupApi", method: "corporations", args: [7, fn]},
+                {className: "GroupApi", method: "corporations", args: [{id: 7}]},
+                {className: "CorporationApi", method: "userCorporationAddGroup", args: [{id: 21, gid: 7}]},
+                {className: "CorporationApi", method: "userCorporationWithGroups", args: []}, // via getWithGroups()
+                {className: "GroupApi", method: "corporations", args: [{id: 7}]},
             ]);
         });
 
@@ -1064,14 +1114,15 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "Group", contentType: "alliances"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(31, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "alliances", args: [7, fn]},
-                {className: "AllianceApi", method: "addGroup", args: [31, 7, fn]},
-                {className: "AllianceApi", method: "withGroups", args: [fn]}, // getWithGroups()
-                {className: "GroupApi", method: "alliances", args: [7, fn]},
+                {className: "GroupApi", method: "alliances", args: [{id: 7}]},
+                {className: "AllianceApi", method: "addGroup", args: [{id: 31, gid: 7}]},
+                {className: "AllianceApi", method: "withGroups", args: []}, // getWithGroups()
+                {className: "GroupApi", method: "alliances", args: [{id: 7}]},
             ]);
         });
 
@@ -1081,15 +1132,16 @@ describe("EntityRelationEdit.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
-                {className: "CorporationApi", method: "corporationTrackingDirector", args: [7, fn]},
-                {className: "CorporationApi", method: "addGroupTracking", args: [7, 9, fn]},
-                {className: "CorporationApi", method: "getGroupsTracking", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [{id: 7}]},
+                {className: "CorporationApi", method: "corporationTrackingDirector", args: [{id: 7}]},
+                {className: "CorporationApi", method: "addGroupTracking", args: [{id: 7, groupId: 9}]},
+                {className: "CorporationApi", method: "getGroupsTracking", args: [{id: 7}]},
             ]);
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -1100,14 +1152,15 @@ describe("EntityRelationEdit.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
-                {className: "WatchlistApi", method: "watchlistGroupAdd", args: [7, 9, fn]},
-                {className: "WatchlistApi", method: "watchlistGroupList", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [{id: 7}]},
+                {className: "WatchlistApi", method: "watchlistGroupAdd", args: [{id: 7, group: 9}]},
+                {className: "WatchlistApi", method: "watchlistGroupList", args: [{id: 7}]},
             ]);
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -1125,14 +1178,15 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
-                {className: "GroupApi", method: "addMember", args: [9, 7, fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
+                {className: "GroupApi", method: "addMember", args: [{id: 9, pid: 7}]},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
             ]);
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -1145,8 +1199,9 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(4);
             expect(playerChanges).toEqual([]);
@@ -1163,14 +1218,15 @@ describe("EntityRelationEdit.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
-                {className: "GroupApi", method: "userGroupAddManager", args: [7, 9, fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
+                {className: "GroupApi", method: "userGroupAddManager", args: [{id: 7, pid: 9}]},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
             ]);
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -1186,8 +1242,9 @@ describe("EntityRelationEdit.vue", () => {
             const playerChanges = collectPlayerChanges(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(5, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(4);
             expect(playerChanges).toEqual([]);
@@ -1199,13 +1256,14 @@ describe("EntityRelationEdit.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
-                {className: "GroupApi", method: "addMember", args: [9, 7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
+                {className: "GroupApi", method: "addMember", args: [{id: 9, pid: 7}]},
             ]);
             expect(messages).toEqual([
                 {text: Data.messages.errorRequiredForbiddenGroup, type: "warning", timeout: null},
@@ -1218,13 +1276,14 @@ describe("EntityRelationEdit.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "groupManagers", args: [fn]},
-                {className: "GroupApi", method: "userGroupManagers", args: [7, fn]},
-                {className: "GroupApi", method: "userGroupAddManager", args: [7, 9, fn]},
+                {className: "PlayerApi", method: "groupManagers", args: []},
+                {className: "GroupApi", method: "userGroupManagers", args: [{id: 7}]},
+                {className: "GroupApi", method: "userGroupAddManager", args: [{id: 7, pid: 9}]},
             ]);
             expect(messages).toEqual([
                 {text: Data.messages.errorRoleRequiredGroup, type: "warning", timeout: null},
@@ -1237,13 +1296,14 @@ describe("EntityRelationEdit.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "PlayerApi", method: "appManagers", args: [fn]},
-                {className: "AppApi", method: "managers", args: [7, fn]},
-                {className: "AppApi", method: "addManager", args: [7, 9, fn]},
+                {className: "PlayerApi", method: "appManagers", args: []},
+                {className: "AppApi", method: "managers", args: [{id: 7}]},
+                {className: "AppApi", method: "addManager", args: [{id: 7, pid: 9}]},
             ]);
             expect(messages).toEqual([
                 {text: Data.messages.errorRoleRequiredGroup, type: "warning", timeout: null},
@@ -1256,13 +1316,14 @@ describe("EntityRelationEdit.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "remove");
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "PlayerApi", method: "showById", args: [7, fn]},
-                {className: "GroupApi", method: "removeMember", args: [9, 7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "PlayerApi", method: "showById", args: [{id: 7}]},
+                {className: "GroupApi", method: "removeMember", args: [{id: 9, pid: 7}]},
             ]);
             expect(messages).toEqual([]);
         });
@@ -1272,10 +1333,11 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groupsManage"});
 
             await wrapper.setProps({typeId: 7});
+            await flushPromises();
             wrapper.vm.addOrRemoveEntityToEntity(9, "add");
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
             ]);
             expect(wrapper.vm.tableContent).toEqual([]);
         });
@@ -1299,7 +1361,6 @@ describe("EntityRelationEdit.vue", () => {
      * already in the table, so the chain starts with Group Two (id 10).
      */
     describe("addAllGroupsToApp()", () => {
-        const fn = expect.any(Function); // the trailing callback argument of every API call
 
         it("adds all remaining groups one after another and refreshes the table", async () => {
             respondApi(null, selectData, 200);
@@ -1308,16 +1369,17 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
-            await nextTick();
+            await flushPromises();
+            await flushPromises();
             wrapper.vm.addAllGroupsToApp();
             await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
-                {className: "AppApi", method: "userAppAddGroup", args: [7, 11, fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 10}]},
+                {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 11}]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.currentSelectContent).toEqual([
                 {id: 10, name: "Group Two"},
@@ -1333,16 +1395,17 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
-            await nextTick();
+            await flushPromises();
+            await flushPromises();
             respondApi("Error", null, 403);
             wrapper.vm.addAllGroupsToApp();
             await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
-                {className: "AppApi", method: "show", args: [7, fn]}, // via getTableContent()
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 10}]},
+                {className: "AppApi", method: "show", args: [{id: 7}]}, // via getTableContent()
             ]);
             expect(messages).toEqual([{text: "Failed with status: 403", type: "warning", timeout: null}]);
         });
@@ -1355,16 +1418,17 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
-            await nextTick();
+            await flushPromises();
+            await flushPromises();
             respondApi("Error", null, 429);
             wrapper.vm.addAllGroupsToApp();
             await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "userAppAddGroup", args: [7, 10, fn]},
-                {className: "AppApi", method: "show", args: [7, fn]}, // via getTableContent()
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 10}]},
+                {className: "AppApi", method: "show", args: [{id: 7}]}, // via getTableContent()
             ]);
             expect(messages).toEqual([
                 {text: "Too many requests. Reload the tab and try again.", type: "warning", timeout: null},
@@ -1378,15 +1442,16 @@ describe("EntityRelationEdit.vue", () => {
             respondApi(null, {groups: groupsData}, 200);
 
             await wrapper.setProps({typeId: 7});
-            await nextTick();
+            await flushPromises();
+            await flushPromises();
             expect(wrapper.vm.currentSelectContent).toEqual([]);
             wrapper.vm.addAllGroupsToApp();
             await flushPromises();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
-                {className: "AppApi", method: "show", args: [7, fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "show", args: [{id: 7}]},
             ]);
         });
 
@@ -1397,7 +1462,7 @@ describe("EntityRelationEdit.vue", () => {
             wrapper.vm.addAllGroupsToApp();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
             ]);
         });
 
@@ -1408,7 +1473,7 @@ describe("EntityRelationEdit.vue", () => {
             wrapper.vm.addAllGroupsToApp();
 
             expect(calls).toEqual([
-                {className: "GroupApi", method: "userGroupAll", args: [fn]},
+                {className: "GroupApi", method: "userGroupAll", args: []},
             ]);
         });
     });
@@ -1431,14 +1496,14 @@ describe("EntityRelationEdit.vue", () => {
                 {error: null, data: directorsData, statusCode: 200},
             );
             const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups", typeId: 5});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
                 ["CorporationApi", "getGroupsTracking"],
                 ["CorporationApi", "corporationTrackingDirector"],
             ]);
-            expect(calls[2].args).toEqual([5, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{id: 5}]);
             expect(wrapper.vm.directors).toEqual(directorsData);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
             expect(wrapper.vm.selectContentLoaded).toEqual(groupsData);
@@ -1451,7 +1516,7 @@ describe("EntityRelationEdit.vue", () => {
                 {error: "Error", data: null, statusCode: 403},
             );
             const {wrapper} = mountEntityRelationEdit({type: "Corporation", contentType: "groups", typeId: 5});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(3);
             expect(wrapper.vm.directors).toEqual([]);
@@ -1463,7 +1528,7 @@ describe("EntityRelationEdit.vue", () => {
                 {error: null, data: {groups: []}, statusCode: 200},
             );
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "groups", typeId: 5});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],

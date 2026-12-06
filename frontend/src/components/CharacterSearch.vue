@@ -61,18 +61,20 @@ export default {
 
 const findCharacter = debounce(async vm => {
     let fn;
-    const params = [vm.searchTerm];
+    let params;
     if (vm.admin) {
         fn = apis.character.findCharacter.bind(apis.character);
-        params.push({
+        params = {
+            name: vm.searchTerm,
             currentOnly: vm.currentOnly ? 'true' : 'false',
             plugin: vm.plugin ? 'true' : 'false',
-        });
+        };
     } else {
         fn = apis.character.findPlayer.bind(apis.character);
+        params = {name: vm.searchTerm};
     }
     try {
-        const data = await callApi(fn, ...params);
+        const data = await callApi(fn, params);
         vm.$emit('result', data);
     } catch { // 403 usually
         vm.$emit('result', []);

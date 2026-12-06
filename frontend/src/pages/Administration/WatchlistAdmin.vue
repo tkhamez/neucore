@@ -100,7 +100,7 @@
 </template>
 
 <script>
-import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Admin from '../../components/EntityRelationEdit.vue';
 import Edit from '../../components/EntityEdit.vue';
 import Helper from "../../classes/Helper";
@@ -151,8 +151,8 @@ export default {
         },
 
         async create(newName) {
-            return callApiWithResponse(apis.watchlist.watchlistCreate.bind(apis.watchlist), newName)
-                .then(({data}) => {
+            return callApi(apis.watchlist.watchlistCreate.bind(apis.watchlist), {name: newName})
+                .then(data => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Watchlist created.', 'success');
                     window.location.hash = `#WatchlistAdmin/${data.id}`;
@@ -169,7 +169,7 @@ export default {
 
         async deleteIt(id) {
             try {
-                await callApi(apis.watchlist.watchlistDelete.bind(apis.watchlist), id);
+                await callApi(apis.watchlist.watchlistDelete.bind(apis.watchlist), {id: id});
                 this.$refs.editModal.hideModal();
                 this.h.message('Watchlist deleted.', 'success');
                 window.location.hash = '#WatchlistAdmin';
@@ -183,7 +183,7 @@ export default {
         },
 
         async rename(id, name) {
-            return callApiWithResponse(apis.watchlist.watchlistRename.bind(apis.watchlist), id, name)
+            return callApi(apis.watchlist.watchlistRename.bind(apis.watchlist), {id: id, name: name})
                 .then(() => {
                     this.h.message('Watchlist renamed.', 'success');
                     this.$refs.editModal.hideModal();
@@ -201,7 +201,7 @@ export default {
         async saveLockWatchlistSettings(checked) {
             const lock = checked ? '1' : '0';
             return callApi(apis.watchlist.watchlistLockWatchlistSettings.bind(apis.watchlist),
-                this.currentWatchlist.id, lock)
+                {id: this.currentWatchlist.id, lock: lock})
                 .then(data => {
                     this.currentWatchlist = data;
                     for (let i = 0; i < this.watchlists.length; i++) {

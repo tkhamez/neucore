@@ -1,7 +1,6 @@
-import {nextTick} from "vue";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import AppManagement from "../../../../src/pages/Management/AppManagement.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -49,7 +48,7 @@ describe("AppManagement.vue", () => {
             ...options,
         });
         await wrapper.setProps({route: ["AppManagement", "20"]});
-        await nextTick();
+        await flushPromises();
         return {wrapper, emitter};
     }
 
@@ -70,7 +69,7 @@ describe("AppManagement.vue", () => {
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "show"],
             ]);
-            expect(calls[0].args).toEqual([20, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 20}]);
             expect(wrapper.vm.app).toEqual(appData);
         });
 
@@ -81,7 +80,7 @@ describe("AppManagement.vue", () => {
             });
 
             await wrapper.setProps({route: ["AppManagement", "99"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(0);
             expect(wrapper.vm.app).toBeNull();
@@ -92,7 +91,7 @@ describe("AppManagement.vue", () => {
             expect(wrapper.vm.app).toEqual(appData);
 
             await wrapper.setProps({route: ["AppManagement"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(1); // no further calls
             expect(wrapper.vm.app).toBeNull();
@@ -106,7 +105,7 @@ describe("AppManagement.vue", () => {
             respondApi("Error", null, 403);
 
             await wrapper.setProps({route: ["AppManagement", "20"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(1);
             expect(wrapper.vm.app).toBeNull();
@@ -125,7 +124,7 @@ describe("AppManagement.vue", () => {
                 ["AppApi", "show"],
                 ["AppApi", "changeSecret"],
             ]);
-            expect(calls[1].args).toEqual([20, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 20}]);
             expect(wrapper.vm.secret).toBe("new-secret");
         });
 

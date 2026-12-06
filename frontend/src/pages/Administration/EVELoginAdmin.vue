@@ -189,7 +189,7 @@
 </template>
 
 <script>
-import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Multiselect from '@suadelabs/vue3-multiselect';
 import Data from '../../classes/Data';
 import Helper from "../../classes/Helper";
@@ -245,8 +245,8 @@ export default {
         },
 
         async create(id) {
-            return callApiWithResponse(apis.settings.userSettingsEveLoginCreate.bind(apis.settings), id)
-                .then(({data}) => {
+            return callApi(apis.settings.userSettingsEveLoginCreate.bind(apis.settings), {name: id})
+                .then(data => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Login created.', 'success');
                     window.location.hash = `#EVELoginAdmin/${data.id}`;
@@ -262,7 +262,7 @@ export default {
         },
 
         async deleteIt(id) {
-            return callApi(apis.settings.userSettingsEveLoginDelete.bind(apis.settings), id)
+            return callApi(apis.settings.userSettingsEveLoginDelete.bind(apis.settings), {id: id})
                 .then(() => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Login deleted.', 'success');
@@ -275,7 +275,7 @@ export default {
         },
 
         async update() {
-            return callApiWithResponse(apis.settings.userSettingsEveLoginUpdate.bind(apis.settings), this.activeLogin)
+            return callApi(apis.settings.userSettingsEveLoginUpdate.bind(apis.settings), {eveLogin: this.activeLogin})
                 .then(() => {
                     this.h.message('Login saved.', 'success');
                     fetchLogins(this);
@@ -343,7 +343,7 @@ function fetchTokens(vm) {
         return;
     }
     vm.tokens = [];
-    callApi(apis.settings.userSettingsEveLoginTokens.bind(apis.settings), vm.activeLogin.id)
+    callApi(apis.settings.userSettingsEveLoginTokens.bind(apis.settings), {id: vm.activeLogin.id})
         .then(data => {
             vm.tokens = data;
         })

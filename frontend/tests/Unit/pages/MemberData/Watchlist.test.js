@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import Watchlist from "../../../../src/pages/MemberData/Watchlist.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -61,7 +60,7 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["WatchlistApi", "watchlistListAvailable"],
@@ -77,7 +76,7 @@ describe("MemberData/Watchlist.vue", () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountWatchlist();
             const messages = collectMessages(emitter);
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(2);
             expect(wrapper.vm.watchlists).toEqual([]);
@@ -93,8 +92,7 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist({props: {route: ["Watchlist", "4", "kick"]}});
-            await nextTick();
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.vm.currentWatchlist).toEqual(watchlistsData[1]);
             expect(wrapper.vm.selectedId).toBe(4);
@@ -108,8 +106,7 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist({props: {route: ["Watchlist", "3", "settings"]}});
-            await nextTick();
-            await nextTick();
+            await flushPromises();
 
             // the manage IDs are not loaded yet when setTab() runs, so the
             // settings tab is rejected; the selectedId watcher then re-appends
@@ -126,7 +123,7 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist({props: {route: ["Watchlist", "99"]}});
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.vm.currentWatchlist).toBeNull();
             expect(wrapper.vm.selectedId).toBe("");
@@ -141,10 +138,10 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist();
-            await nextTick();
+            await flushPromises();
 
             await wrapper.setProps({route: ["Watchlist", "3", "settings"]});
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.vm.currentWatchlist).toEqual(watchlistsData[0]);
             expect(wrapper.vm.tab).toBe("settings");
@@ -156,10 +153,10 @@ describe("MemberData/Watchlist.vue", () => {
                 {error: null, data: manageData, statusCode: 200},
             );
             const {wrapper} = mountWatchlist();
-            await nextTick();
+            await flushPromises();
 
             await wrapper.setProps({route: ["Watchlist", "4", "bogus"]});
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.vm.currentWatchlist).toEqual(watchlistsData[1]);
             expect(wrapper.vm.tab).toBe("warnings");

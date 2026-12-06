@@ -26,7 +26,7 @@ export default class Player {
             if (characters.length > 0) {
                 const id = characters[0].id;
                 characters.splice(0, 1);
-                character.updateCharacter(id, () => {
+                void character.updateCharacter(id, () => {
                     updateCharacters();
                 }, `Character ${totalCharacters - characters.length}/${totalCharacters} updated.`);
             } else {
@@ -53,7 +53,7 @@ export default class Player {
      * @param {function} callback
      */
     updateServices(player, callback) {
-        return callApi(apis.service.serviceUpdateAllAccounts.bind(apis.service), player.id)
+        return callApi(apis.service.serviceUpdateAllAccounts.bind(apis.service), {playerId: player.id})
             .then(data => {
                 this.helper.message(`Updated ${data} service account(s).`, 'success', 3000);
                 callback();

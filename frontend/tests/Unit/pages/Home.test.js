@@ -1,8 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {createNanoEvents} from "nanoevents";
-import {nextTick} from "vue";
 import Home from "../../../src/pages/Home.vue";
-import {mountWithGlobals} from "../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -67,7 +66,7 @@ describe("Home.vue", () => {
         it("emits the player change and loads the EVE logins", async () => {
             respondApi(null, loginsData, 200);
             const {wrapper, playerChanges} = mountHome();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -92,13 +91,13 @@ describe("Home.vue", () => {
             const {wrapper, playerChanges} = mountHome();
 
             await wrapper.vm.makeMain(7);
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "setMain"],
             ]);
-            expect(calls[1].args).toEqual([7, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{cid: 7}]);
             expect(playerChanges).toEqual(["playerChange", "playerChange"]);
         });
 
@@ -130,7 +129,7 @@ describe("Home.vue", () => {
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["AuthApi", "userAuthPasswordLogin"],
             ]);
-            expect(calls[1].args).toEqual(["123", "secret", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{playerId: "123", password: "secret"}]);
             expect(wrapper.vm.passwordLoginMessage).toBe("Success");
             expect(reloadSpy).toHaveBeenCalledTimes(1);
             reloadSpy.mockRestore();
@@ -159,13 +158,13 @@ describe("Home.vue", () => {
             respondApi(null, {withoutDelay: true}, 200);
 
             store.setPlayer(playerData);
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "groupsDisabled"],
             ]);
-            expect(calls[1].args).toEqual([expect.any(Function)]);
+            expect(calls[1].args).toEqual([]);
             expect(wrapper.vm.deactivated).toEqual({withoutDelay: true});
         });
 
@@ -175,7 +174,7 @@ describe("Home.vue", () => {
             respondApi("Error", null, 403);
 
             store.setPlayer(playerData);
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(2);
             expect(wrapper.vm.deactivated).toEqual({});
@@ -187,7 +186,7 @@ describe("Home.vue", () => {
             const {wrapper, store} = mountHome();
 
             store.setPlayer(null);
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(1); // the guard returns before the API call
             expect(wrapper.vm.deactivated).toEqual({});

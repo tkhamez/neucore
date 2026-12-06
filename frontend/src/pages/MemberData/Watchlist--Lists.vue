@@ -174,7 +174,8 @@ export default {
             const reload = () => {
                 loadList(this);
             };
-            return callApi(apis.watchlist.watchlistExemptionAdd.bind(apis.watchlist), this.id, playerId)
+            return callApi(apis.watchlist.watchlistExemptionAdd.bind(apis.watchlist),
+                {id: this.id, player: playerId})
                 .then(reload, reload);
         },
 
@@ -187,18 +188,22 @@ export default {
                 return;
             }
             let fn;
+            let params;
             if (type === 'Players') {
                 fn = apis.watchlist.watchlistExemptionRemove.bind(apis.watchlist);
+                params = {id: this.id, player: id};
             } else if (type === 'Alliances') {
                 fn = apis.watchlist.watchlistAllowlistAllianceRemove.bind(apis.watchlist);
+                params = {id: this.id, alliance: id};
             } else if (type === 'Corporations') {
                 fn = apis.watchlist.watchlistAllowlistCorporationRemove.bind(apis.watchlist);
+                params = {id: this.id, corporation: id};
             } else {
                 return;
             }
 
             try {
-                await callApi(fn, this.id, id);
+                await callApi(fn, params);
             } catch { // reload anyway
             }
             loadList(this, true);
@@ -227,7 +232,7 @@ function loadList(vm, onlyPlayers) {
 
     // load table data
     if (vm.tab === 'warnings') {
-        callApi(apis.watchlist.watchlistPlayers.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistPlayers.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.listContent.Player = data;
             }, () => {
@@ -235,7 +240,7 @@ function loadList(vm, onlyPlayers) {
                 vm.h.message('Failed to load list.', 'error');
             });
     } else if (vm.tab === 'allow') {
-        callApi(apis.watchlist.watchlistExemptionList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistExemptionList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.listContent.Player = data;
             }, () => {
@@ -247,7 +252,7 @@ function loadList(vm, onlyPlayers) {
         }
 
         vm.listContent.Alliance = [];
-        callApi(apis.watchlist.watchlistAllowlistAllianceList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistAllowlistAllianceList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.listContent.Alliance = data;
             }, () => {
@@ -255,14 +260,14 @@ function loadList(vm, onlyPlayers) {
             });
 
         vm.listContent.Corporation = [];
-        callApi(apis.watchlist.watchlistAllowlistCorporationList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistAllowlistCorporationList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.listContent.Corporation = data;
             }, () => {
                 vm.h.message('Failed to load list.', 'error');
             });
     } else if (vm.tab === 'kick') {
-        callApi(apis.watchlist.watchlistPlayersKicklist.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistPlayersKicklist.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.listContent.Player = data;
             }, () => {
@@ -274,7 +279,7 @@ function loadList(vm, onlyPlayers) {
     // load alliance and corporation config
     if (vm.tab === 'warnings') {
         vm.alliances = [];
-        callApi(apis.watchlist.watchlistAllianceList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistAllianceList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.alliances = data;
             }, () => {
@@ -282,7 +287,7 @@ function loadList(vm, onlyPlayers) {
             });
 
         vm.corporations = [];
-        callApi(apis.watchlist.watchlistCorporationList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistCorporationList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.corporations = data;
             }, () => {
@@ -293,7 +298,7 @@ function loadList(vm, onlyPlayers) {
     // load kicklist alliance and corporation config
     if (vm.tab === 'kick') {
         vm.kicklistAlliances = [];
-        callApi(apis.watchlist.watchlistKicklistAllianceList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistKicklistAllianceList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.kicklistAlliances = data;
             }, () => {
@@ -301,7 +306,7 @@ function loadList(vm, onlyPlayers) {
             });
 
         vm.kicklistCorporations = [];
-        callApi(apis.watchlist.watchlistKicklistCorporationList.bind(apis.watchlist), vm.id)
+        callApi(apis.watchlist.watchlistKicklistCorporationList.bind(apis.watchlist), {id: vm.id})
             .then(data => {
                 vm.kicklistCorporations = data;
             }, () => {

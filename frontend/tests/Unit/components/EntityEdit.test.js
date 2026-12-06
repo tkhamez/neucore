@@ -51,7 +51,7 @@ describe("components/EntityEdit.vue", () => {
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "setVisibility"],
             ]);
-            expect(calls[0].args).toEqual([4, "private", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 4, choice: "private"}]);
             expect(messages).toEqual([{text: "Visibility saved.", type: "success", timeout: 1500}]);
             expect(settingsChanges).toEqual(["settingsChange"]);
             expect(playerChanges).toEqual(["playerChange"]);
@@ -90,7 +90,7 @@ describe("components/EntityEdit.vue", () => {
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupSetAutoAccept"],
             ]);
-            expect(calls[0].args).toEqual([4, "off", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 4, choice: "off"}]);
             expect(messages).toEqual([{text: "auto-accept saved.", type: "success", timeout: 1500}]);
             expect(wrapper.emitted("groupChange")).toHaveLength(1);
         });
@@ -107,7 +107,7 @@ describe("components/EntityEdit.vue", () => {
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupSetIsDefault"],
             ]);
-            expect(calls[0].args).toEqual([4, "on", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 4, choice: "on"}]);
             expect(messages).toEqual([{text: "Error saving is-default.", type: "danger", timeout: null}]);
             expect(wrapper.emitted("groupChange")).toBeUndefined();
         });

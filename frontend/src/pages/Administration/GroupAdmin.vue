@@ -147,7 +147,7 @@
 
 <script>
 import {debounce} from "../../classes/Debounce";
-import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 import AddEntity  from '../../components/EntityAdd.vue';
@@ -216,8 +216,8 @@ export default {
         },
 
         async create(name) {
-            return callApiWithResponse(apis.group.userGroupCreate.bind(apis.group), name)
-                .then(({data}) => {
+            return callApi(apis.group.userGroupCreate.bind(apis.group), {name: name})
+                .then(data => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Group created.', 'success');
                     window.location.hash = `#GroupAdmin/${data.id}`;
@@ -235,7 +235,7 @@ export default {
         },
 
         async deleteIt(id) {
-            return callApi(apis.group.userGroupDelete.bind(apis.group), id)
+            return callApi(apis.group.userGroupDelete.bind(apis.group), {id: id})
                 .then(() => {
                     this.$refs.editModal.hideModal();
                     this.h.message('Group deleted.', 'success');
@@ -252,7 +252,7 @@ export default {
         },
 
         async rename(id, name) {
-            return callApiWithResponse(apis.group.userGroupRename.bind(apis.group), id, name)
+            return callApi(apis.group.userGroupRename.bind(apis.group), {id: id, name: name})
                 .then(() => {
                     this.h.message('Group renamed.', 'success');
                     this.$refs.editModal.hideModal();
@@ -281,7 +281,7 @@ export default {
 }
 
 const changeDescriptionDebounced = debounce((vm, value) => {
-    callApi(apis.group.userGroupUpdateDescription.bind(apis.group), vm.groupId, value)
+    callApi(apis.group.userGroupUpdateDescription.bind(apis.group), {id: vm.groupId, description: value})
         .catch(error => {
             if (error.status === 403) {
                 vm.h.message('Unauthorized.', 'error');
@@ -321,7 +321,7 @@ function setActiveGroupData(vm) {
 function fetchMembers(vm) {
     vm.members = [];
     vm.membersLoaded = false;
-    callApi(apis.group.userGroupMembers.bind(apis.group), vm.groupId)
+    callApi(apis.group.userGroupMembers.bind(apis.group), {id: vm.groupId})
         .then(data => {
             vm.members = data;
             vm.membersLoaded = true;

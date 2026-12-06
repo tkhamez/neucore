@@ -47,7 +47,7 @@ describe("Player.js", () => {
 
             expect(calls).toEqual([
                 {className: "ServiceApi", method: "serviceUpdateAllAccounts",
-                    args: [7, expect.any(Function)]},
+                    args: [{playerId: 7}]},
             ]);
             expect(collectMessages(vm)).toEqual([
                 {text: "Updated 3 service account(s).", type: "success", timeout: 3000},

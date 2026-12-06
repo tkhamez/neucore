@@ -1,7 +1,4 @@
 {
-    "projectName": "neucore-js-client",
-    "licenseName": "MIT",
-    "disallowAdditionalPropertiesIfNotPresent": false,
-    "projectVersion": "latest",
-    "skipDefaultUserAgent": true
+  "licenseName": "MIT",
+  "disallowAdditionalPropertiesIfNotPresent": false
 }

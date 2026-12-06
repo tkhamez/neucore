@@ -1,9 +1,8 @@
 // noinspection DuplicatedCode
 
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import Esi from "../../../../src/pages/MemberData/Esi.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushMicrotasks, flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -33,8 +32,8 @@ function collectMessages(emitter) {
 /**
  * Characterisation tests for the API call sites in
  * src/pages/MemberData/Esi.vue: getEveLogin() (on mount), charSearchDelayed()
- * (debounced CharacterApi.findCharacter) and request() (ESIApi.request for
- * GET, ESIApi.requestPost for POST). The response of request() is read from
+ * (debounced CharacterApi.findCharacter) and request() (ESIApi.requestGetRaw
+ * for GET, ESIApi.requestPostRaw for POST). The response of request() is read from
  * the raw response text (JSON parsed manually, the raw text is kept when it
  * is not JSON). The path files are loaded via window.fetch (stubbed here,
  * empty result), the <multiselect> components are stubbed.
@@ -58,7 +57,7 @@ describe("MemberData/Esi.vue", () => {
         it("loads the EVE logins and selects the default login", async () => {
             respondApi(null, loginsData, 200);
             const {wrapper} = mountEsi();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -89,13 +88,13 @@ describe("MemberData/Esi.vue", () => {
             expect(calls.length).toBe(1); // not before the delay
 
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["CharacterApi", "findCharacter"],
             ]);
-            expect(calls[1].args).toEqual(["Test Character", {currentOnly: "true"}, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{name: "Test Character", currentOnly: "true"}]);
             expect(wrapper.vm.charSearchResult).toEqual(charSearchData);
             expect(wrapper.vm.charSearchIsLoading).toBe(false);
         });
@@ -106,7 +105,7 @@ describe("MemberData/Esi.vue", () => {
 
             wrapper.vm.charSearch("ab");
             vi.advanceTimersByTime(250);
-            await Promise.resolve();
+            await flushMicrotasks();
 
             expect(calls.length).toBe(1); // only the eveLogins call from mount
         });
@@ -120,7 +119,7 @@ describe("MemberData/Esi.vue", () => {
 
             wrapper.vm.charSearch("Test Character");
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.length).toBe(2);
             expect(wrapper.vm.charSearchResult).toEqual([]);
@@ -138,24 +137,23 @@ describe("MemberData/Esi.vue", () => {
             wrapper.vm.selectedLoginName = "core.default";
             wrapper.vm.esiRoute = "/characters/123";
             wrapper.vm.httpMethod = "GET";
-            respondApi(null, null, 200, '{"body": {"result": 1}, "headers": [["X-Pages", "3"]]}');
+            respondApi(null, {body: {result: 1}, headers: [["X-Pages", "3"]]}, 200);
 
             await wrapper.vm.request();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
-                ["ESIApi", "request"],
+                ["ESIApi", "requestGetRaw"],
             ]);
             expect(calls[1].args).toEqual([
                 {character: 123, login: "core.default", route: "/characters/123", debug: "false"},
-                expect.any(Function),
             ]);
             expect(wrapper.vm.status).toBe(200);
             expect(wrapper.vm.body).toEqual({result: 1});
             expect(wrapper.vm.headers).toEqual([["X-Pages", "3"]]);
         });
 
-        it("sends a POST request with the request body", () => {
+        it("sends a POST request with the body, character, login and route", () => {
             respondApi(null, loginsData, 200); // mount
             const {wrapper} = mountEsi();
 
@@ -164,15 +162,19 @@ describe("MemberData/Esi.vue", () => {
             wrapper.vm.esiRoute = "/characters/123/post";
             wrapper.vm.httpMethod = "POST";
             wrapper.vm.requestBody = "the body";
-            respondApi(null, null, 200, '{"body": {}}');
+            respondApi(null, {body: {}}, 200);
 
             wrapper.vm.request();
 
-            expect(calls[1].method).toBe("requestPost");
+            expect(calls[1].method).toBe("requestPostRaw");
             expect(calls[1].args).toEqual([
-                "the body",
-                {character: 123, login: "core.default", route: "/characters/123/post", debug: "false"},
-                expect.any(Function),
+                {
+                    body: "the body",
+                    character: 123,
+                    login: "core.default",
+                    route: "/characters/123/post",
+                    debug: "false",
+                },
             ]);
         });
 
@@ -184,7 +186,7 @@ describe("MemberData/Esi.vue", () => {
             wrapper.vm.selectedLoginName = "core.default";
             wrapper.vm.esiRoute = "/characters/123";
             wrapper.vm.httpMethod = "GET";
-            respondApi(null, null, 200, "not json");
+            respondApi(null, "not json", 200);
 
             await wrapper.vm.request();
 

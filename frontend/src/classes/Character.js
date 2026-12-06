@@ -53,7 +53,7 @@ export default class Character {
      * @param {string} [successMessage]
      */
     updateCharacter(characterId, callback, successMessage) {
-        return callApiWithResponse(apis.character.update.bind(apis.character), characterId)
+        return callApiWithResponse(apis.character.updateRaw.bind(apis.character), {id: characterId})
             .then(({response}) => {
                 if (response.statusCode === 204) {
                     this.helper.message(
@@ -82,7 +82,7 @@ export default class Character {
      * @param {function} [callback]
      */
     deleteCharacter(characterId, adminReason, callback) {
-        return callApi(apis.player.deleteCharacter.bind(apis.player), characterId, {adminReason: adminReason || ''})
+        return callApi(apis.player.deleteCharacter.bind(apis.player), {id: characterId, adminReason: adminReason || ''})
             .then(() => {
                 this.helper.message('Deleted character.', 'success');
                 if (typeof callback === typeof Function) {

@@ -226,7 +226,7 @@ function readSettings(vm) {
 
     for (const [name, value] of Object.entries(vm.settings)) {
         if (name === 'account_deactivation_alliances') {
-            callApi(apis.alliance.userAllianceAlliances.bind(apis.alliance), value.split(','))
+            callApi(apis.alliance.userAllianceAlliances.bind(apis.alliance), {requestBody: value.split(',')})
                 .then(data => {
                     vm.accountDeactivationAlliances = data;
                 })
@@ -234,7 +234,10 @@ function readSettings(vm) {
                 });
         }
         if (name === 'account_deactivation_corporations') {
-            callApi(apis.corporation.userCorporationCorporations.bind(apis.corporation), value.split(','))
+            callApi(
+                apis.corporation.userCorporationCorporations.bind(apis.corporation),
+                {requestBody: value.split(',')}
+            )
                 .then(data => {
                     vm.accountDeactivationCorporations = data;
                 })

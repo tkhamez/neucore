@@ -77,8 +77,8 @@ describe("components/PlayerModal.vue", () => {
                 ["PlayerApi", "userPlayerCharacters"],
                 ["PlayerApi", "groupsDisabledById"],
             ]);
-            expect(calls[0].args).toEqual([7, expect.any(Function)]);
-            expect(calls[1].args).toEqual([7, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 7}]);
+            expect(calls[1].args).toEqual([{id: 7}]);
             expect(wrapper.vm.unauthorized).toBeNull();
             expect(wrapper.vm.selectedPlayer).toEqual(playerData);
             expect(wrapper.vm.characterMovements).toEqual(expectedMovements);

@@ -204,7 +204,7 @@
 <script>
 import {toRef} from "vue";
 import Multiselect from '@suadelabs/vue3-multiselect';
-import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 import Edit from '../../components/EntityEdit.vue';
@@ -267,8 +267,8 @@ export default {
 
     methods: {
         async create(name) {
-            return callApiWithResponse(apis.pluginAdmin.pluginAdminCreate.bind(apis.pluginAdmin), name)
-                .then(({data}) => {
+            return callApi(apis.pluginAdmin.pluginAdminCreate.bind(apis.pluginAdmin), {name: name})
+                .then(data => {
                     this.emitter.emit('settingsChange');
                     this.$refs.editModal.hideModal();
                     this.h.message('Plugin created.', 'success');
@@ -285,7 +285,7 @@ export default {
         },
 
         async deleteIt(id) {
-            return callApi(apis.pluginAdmin.pluginAdminDelete.bind(apis.pluginAdmin), id)
+            return callApi(apis.pluginAdmin.pluginAdminDelete.bind(apis.pluginAdmin), {id: id})
                 .then(() => {
                     this.emitter.emit('settingsChange');
                     this.$refs.editModal.hideModal();
@@ -299,7 +299,7 @@ export default {
         },
 
         async rename(id, name) {
-            return callApiWithResponse(apis.pluginAdmin.pluginAdminRename.bind(apis.pluginAdmin), id, name)
+            return callApi(apis.pluginAdmin.pluginAdminRename.bind(apis.pluginAdmin), {id: id, name: name})
                 .then(() => {
                     this.emitter.emit('settingsChange');
                     this.$refs.editModal.hideModal();
@@ -354,10 +354,9 @@ export default {
             const config = this.activePlugin.configurationDatabase;
             config.URLs = this.URLs.filter(url => url.url || url.title || url.target);
             config.requiredGroups = Util.buildIdList(this.requiredGroups);
-            return callApiWithResponse(
+            return callApi(
                 apis.pluginAdmin.pluginAdminSaveConfiguration.bind(apis.pluginAdmin),
-                this.activePlugin.id,
-                {configuration: JSON.stringify(config)}
+                {id: this.activePlugin.id, _configuration: config}
             )
                 .then(() => {
                     this.emitter.emit('settingsChange');
@@ -435,7 +434,7 @@ function getPlugin(vm) {
         return;
     }
 
-    callApi(apis.pluginAdmin.pluginAdminGet.bind(apis.pluginAdmin), vm.route[1])
+    callApi(apis.pluginAdmin.pluginAdminGet.bind(apis.pluginAdmin), {id: vm.route[1]})
         .then(data => {
             vm.activePlugin = data;
             if (vm.activePlugin.configurationFile) {

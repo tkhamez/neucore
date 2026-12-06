@@ -1,6 +1,7 @@
 
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import Util from "../../../src/classes/Util.js";
+import {flushMicrotasks} from "../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -8,10 +9,9 @@ vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"
 /**
  * Characterisation tests for Util.findCorporationsOrAlliancesDelayed().
  *
- * They pin down the behaviour of the dynamic API dispatch
- * (`api[method].apply(…)`): the input guards, the debouncing, which method of
- * which API class is called with which argument, and how the callback result
- * (success / error) is handled.
+ * They pin down the behaviour of the find calls in src/classes/Util.js: the
+ * input guards, the debouncing, which method of which API class is called
+ * with which argument, and how the result (success / error) is handled.
  */
 describe("Util.findCorporationsOrAlliancesDelayed", () => {
     let callback;
@@ -64,12 +64,12 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         respondApi(null, [{id: 1, name: "Corporation A"}], 200);
         Util.findCorporationsOrAlliancesDelayed("query", "Corporations", callback);
         vi.advanceTimersByTime(250);
-        await Promise.resolve(); // let the async debounced function finish
+        await flushMicrotasks();
 
         expect(calls).toEqual([{
             className: "CorporationApi",
             method: "userCorporationFind",
-            args: ["query", expect.any(Function)],
+            args: [{query: "query"}],
         }]);
         expect(callback).toHaveBeenCalledWith([{id: 1, name: "Corporation A"}]);
     });
@@ -78,12 +78,12 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         respondApi(null, [{id: 2, name: "Alliance B"}], 200);
         Util.findCorporationsOrAlliancesDelayed("query", "Alliances", callback);
         vi.advanceTimersByTime(250);
-        await Promise.resolve(); // let the async debounced function finish
+        await flushMicrotasks();
 
         expect(calls).toEqual([{
             className: "AllianceApi",
             method: "userAllianceFind",
-            args: ["query", expect.any(Function)],
+            args: [{query: "query"}],
         }]);
         expect(callback).toHaveBeenCalledWith([{id: 2, name: "Alliance B"}]);
     });
@@ -92,7 +92,7 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         respondApi("Not Found", null, 404);
         Util.findCorporationsOrAlliancesDelayed("query", "Corporations", callback);
         vi.advanceTimersByTime(250);
-        await Promise.resolve(); // let the async debounced function finish
+        await flushMicrotasks();
 
         expect(calls).toHaveLength(1);
         expect(callback).toHaveBeenCalledWith([]);
@@ -108,7 +108,7 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         vi.advanceTimersByTime(250);
 
         expect(calls).toHaveLength(1);
-        expect(calls[0].args[0]).toBe("corpn");
+        expect(calls[0].args[0]).toEqual({query: "corpn"});
     });
 
     it("sends a second request after the debounce window has passed", () => {
@@ -119,6 +119,6 @@ describe("Util.findCorporationsOrAlliancesDelayed", () => {
         vi.advanceTimersByTime(250);
 
         expect(calls).toHaveLength(2);
-        expect(calls.map(call => call.args[0])).toEqual(["corp", "corpo"]);
+        expect(calls.map(call => call.args[0])).toEqual([{query: "corp"}, {query: "corpo"}]);
     });
 });

@@ -1,7 +1,6 @@
-import {nextTick} from "vue";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import PlayerManagement from "../../../../src/pages/Management/PlayerManagement.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -42,7 +41,7 @@ function collectPlayerChanges(emitter) {
 async function setupPlayer(wrapper) {
     wrapper.vm.playerId = 7;
     wrapper.vm.playerData = {id: 7, name: "Test", status: "managed"};
-    await nextTick(); // render the <admin> stub so that $refs.admin exists
+    await flushPromises(); // render the <admin> stub so that $refs.admin exists
 }
 
 /**
@@ -62,12 +61,12 @@ describe("PlayerManagement.vue", () => {
         it("loads the managed players on mount", async () => {
             respondApi(null, [{id: 7, name: "Managed Player"}], 200);
             const {wrapper} = mountPlayerManagement();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PlayerApi", "withStatus"],
             ]);
-            expect(calls[0].args).toEqual(["managed", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{name: "managed"}]);
             expect(wrapper.vm.players).toEqual([{id: 7, name: "Managed Player"}]);
         });
 
@@ -95,7 +94,7 @@ describe("PlayerManagement.vue", () => {
                 "setStatus",
                 "withStatus",
             ]);
-            expect(calls[1].args).toEqual([7, "managed", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 7, status: "managed"}]);
             expect(adminCalls).toEqual(["getSelectContent", "getTableContent"]);
         });
 

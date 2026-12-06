@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import CharacterSearch from "../../../src/components/CharacterSearch.vue";
-import {mountWithGlobals} from "../../helpers.js";
+import {flushMicrotasks, mountWithGlobals} from "../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -52,15 +51,13 @@ describe("components/CharacterSearch.vue", () => {
             expect(calls.length).toBe(0); // not before the delay
 
             vi.advanceTimersByTime(250);
-            await Promise.resolve();
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CharacterApi", "findCharacter"],
             ]);
             expect(calls[0].args).toEqual([
-                "Test Char",
-                {currentOnly: "false", plugin: "false"},
-                expect.any(Function),
+                {name: "Test Char", currentOnly: "false", plugin: "false"},
             ]);
             expect(wrapper.emitted("result")).toEqual([[charData]]);
         });
@@ -72,7 +69,7 @@ describe("components/CharacterSearch.vue", () => {
 
             wrapper.vm.findCharacter("Test Char");
             vi.advanceTimersByTime(250);
-            await Promise.resolve();
+            await flushMicrotasks();
 
             expect(calls.length).toBe(1);
             expect(wrapper.emitted("result")).toEqual([[[]]]);
@@ -85,20 +82,18 @@ describe("components/CharacterSearch.vue", () => {
 
             wrapper.vm.findCharacter("Test Char");
             vi.advanceTimersByTime(250);
-            await Promise.resolve();
+            await flushMicrotasks();
 
             wrapper.vm.plugin = true;
             // the watcher is pre-flush: it only registers the debounced call
             // after the scheduler has run
-            await nextTick();
+            await flushMicrotasks();
             vi.advanceTimersByTime(250);
-            await Promise.resolve();
+            await flushMicrotasks();
 
             expect(calls.length).toBe(2);
             expect(calls[1].args).toEqual([
-                "Test Char",
-                {currentOnly: "true", plugin: "true"},
-                expect.any(Function),
+                {name: "Test Char", currentOnly: "true", plugin: "true"},
             ]);
         });
     });
@@ -111,12 +106,12 @@ describe("components/CharacterSearch.vue", () => {
 
             wrapper.vm.findCharacter("Test Pla");
             vi.advanceTimersByTime(250);
-            await Promise.resolve();
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CharacterApi", "findPlayer"],
             ]);
-            expect(calls[0].args).toEqual(["Test Pla", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{name: "Test Pla"}]);
             expect(wrapper.emitted("result")).toEqual([[[{id: 7, name: "Test Player"}]]]);
         });
     });

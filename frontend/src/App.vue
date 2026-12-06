@@ -39,9 +39,7 @@
 
 <script>
 import {defineAsyncComponent, toRef} from "vue";
-import superAgentPlugin from './superagent-plugin.js';
-import {ApiClient} from 'neucore-js-client';
-import {apis, callApi} from "./classes/NeucoreApi";
+import {apis, backendHost, callApi, setCsrfToken, setHelper} from "./classes/NeucoreApi";
 import Data   from "./classes/Data";
 import Helper from "./classes/Helper";
 import Util   from "./classes/Util";
@@ -158,30 +156,20 @@ export default {
             messageType: '',
 
             settingsLoaded: false,
-
-            csrfToken: '',
         }
     },
 
     created() {
-        // environment variables
+        // environment variables (the backend host is resolved in NeucoreApi, which
+        // configures the API client with it)
         Data.envVars = {
             baseUrl: import.meta.env.BASE_URL,
             eveImageServer: import.meta.env.VITE_EVE_IMAGE_SERVER,
-            backendHost: import.meta.env.VITE_BACKEND_HOST,
+            backendHost: backendHost,
         };
-        if (!Data.envVars.backendHost) {
-            const winLocation = window.location;
-            let port = '';
-            if (winLocation.port !== '' && `${winLocation.port}` !== '80' && `${winLocation.port}` !== '443') {
-                port = `:${winLocation.port}`;
-            }
-            Data.envVars.backendHost = `${winLocation.protocol}//${winLocation.hostname}${port}`;
-        }
 
-        // configure neucore-js-client
-        ApiClient.instance.basePath = `${Data.envVars.backendHost}/api`;
-        ApiClient.instance.plugins = [superAgentPlugin(this.h)];
+        // provide the app helper to the API client (global ajax loading indicator)
+        setHelper(this.h);
 
         // Store redirect param from login
         this.loginRedirect = Util.getHashParameter('redirect', '');
@@ -224,7 +212,7 @@ export default {
         this.getSettings(_ => {
             // Make sure the first request is finished before making another one, so the rest of
             // them have the session cookie.
-            getCsrfHeader(this);
+            getCsrfHeader();
             this.getAuthenticatedCharacter();
 
             // These pages trigger a "playerChange" event, so it is not necessary to load the player already here.
@@ -369,12 +357,12 @@ export default {
     },
 }
 
-function getCsrfHeader(vm) {
+function getCsrfHeader() {
     callApi(apis.auth.authCsrfToken.bind(apis.auth))
         .then(data => {
-            vm.csrfToken = data;
+            setCsrfToken(data);
         }, () => {
-            vm.csrfToken = '';
+            setCsrfToken('');
         });
 }
 

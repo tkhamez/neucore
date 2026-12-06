@@ -216,14 +216,14 @@ export default {
 
         async getApp(id) {
             try {
-                this.app = await callApi(apis.app.show.bind(apis.app), id);
+                this.app = await callApi(apis.app.show.bind(apis.app), {id: id});
             } catch (e) { // 403 usually
             }
         },
 
         async generateSecret() {
             try {
-                this.secret = await callApi(apis.app.changeSecret.bind(apis.app), this.app.id);
+                this.secret = await callApi(apis.app.changeSecret.bind(apis.app), {id: this.app.id});
             } catch (e) { // 403 usually
             }
         },

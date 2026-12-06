@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import AppAdmin from "../../../../src/pages/Administration/AppAdmin.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -66,12 +65,12 @@ describe("AppAdmin.vue", () => {
         it("loads the apps on mount and sets the name of the app from the route", async () => {
             respondApi(null, appListData, 200);
             const {wrapper} = mountAppAdmin({props: {route: ["AppAdmin", "5", "groups"]}});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
             expect(wrapper.vm.apps).toEqual(appListData);
             expect(wrapper.vm.appId).toBe(5);
             expect(wrapper.vm.appName).toBe("App Five");
@@ -107,7 +106,7 @@ describe("AppAdmin.vue", () => {
                 ["AppApi", "create"],
                 ["AppApi", "userAppAll"],
             ]);
-            expect(calls[1].args).toEqual(["My App", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{name: "My App"}]);
             expect(messages).toEqual([{text: "App created.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(window.location.hash).toBe("#AppAdmin/99");
@@ -168,10 +167,10 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "callDelete"],
+                ["AppApi", "_delete"],
                 ["AppApi", "userAppAll"],
             ]);
-            expect(calls[1].args).toEqual([5, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 5}]);
             expect(messages).toEqual([{text: "App deleted.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(playerChanges).toEqual(["playerChange"]);
@@ -192,7 +191,7 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "callDelete"],
+                ["AppApi", "_delete"],
             ]);
             expect(messages).toEqual([{text: "Error deleting app", type: "danger", timeout: null}]);
             expect(editCalls).toEqual([]);
@@ -218,7 +217,7 @@ describe("AppAdmin.vue", () => {
                 ["AppApi", "rename"],
                 ["AppApi", "userAppAll"],
             ]);
-            expect(calls[1].args).toEqual([5, "New Name", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 5, name: "New Name"}]);
             expect(messages).toEqual([{text: "App renamed.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(playerChanges).toEqual(["playerChange"]);

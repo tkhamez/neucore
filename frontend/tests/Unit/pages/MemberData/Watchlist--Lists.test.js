@@ -1,9 +1,8 @@
 // noinspection DuplicatedCode
 
-import {nextTick} from "vue";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import WatchlistLists from "../../../../src/pages/MemberData/Watchlist--Lists.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -42,15 +41,15 @@ describe("Watchlist--Lists.vue", () => {
         it("loads the exemption list, alliance list and corporation list in the allow tab", async () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7});
-            await nextTick();
+            await flushPromises();
 
             expect(calls).toEqual([
                 {className: "WatchlistApi", method: "watchlistExemptionList",
-                    args: [7, expect.any(Function)]},
+                    args: [{id: 7}]},
                 {className: "WatchlistApi", method: "watchlistAllowlistAllianceList",
-                    args: [7, expect.any(Function)]},
+                    args: [{id: 7}]},
                 {className: "WatchlistApi", method: "watchlistAllowlistCorporationList",
-                    args: [7, expect.any(Function)]},
+                    args: [{id: 7}]},
             ]);
             expect(wrapper.vm.listContent.Player).toEqual(playerData);
         });
@@ -80,10 +79,10 @@ describe("Watchlist--Lists.vue", () => {
 
             expect(calls.length).toBe(3);
             respondApi(null, [], 200);
-            await nextTick();
-            await nextTick();
+            await flushPromises();
             await wrapper.find("button").trigger("click");
-            await nextTick();
+            // the remove and the reload run through the promise chain
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -92,7 +91,7 @@ describe("Watchlist--Lists.vue", () => {
                 "watchlistExemptionRemove",
                 "watchlistExemptionList",
             ]);
-            expect(calls[3].args).toEqual([7, 42, expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: 7, player: 42}]);
             expect(wrapper.vm.listContent.Player).toEqual([]);
         });
 
@@ -103,7 +102,8 @@ describe("Watchlist--Lists.vue", () => {
 
             respondApi("Error", null, 500);
             await wrapper.vm.removeFromAllowlist("Players", 42);
-            await nextTick();
+            // the reload after the failed removal runs through the promise chain
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -120,8 +120,8 @@ describe("Watchlist--Lists.vue", () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7});
 
-            wrapper.vm.removeFromAllowlist("Alliances", 100);
-            await nextTick();
+            await wrapper.vm.removeFromAllowlist("Alliances", 100);
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -130,15 +130,15 @@ describe("Watchlist--Lists.vue", () => {
                 "watchlistAllowlistAllianceRemove",
                 "watchlistExemptionList",
             ]);
-            expect(calls[3].args).toEqual([7, 100, expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: 7, alliance: 100}]);
         });
 
         it("removes a corporation via watchlistAllowlistCorporationRemove", async () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7});
 
-            wrapper.vm.removeFromAllowlist("Corporations", 100);
-            await nextTick();
+            await wrapper.vm.removeFromAllowlist("Corporations", 100);
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistExemptionList",
@@ -147,7 +147,7 @@ describe("Watchlist--Lists.vue", () => {
                 "watchlistAllowlistCorporationRemove",
                 "watchlistExemptionList",
             ]);
-            expect(calls[3].args).toEqual([7, 100, expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: 7, corporation: 100}]);
         });
 
         it("makes no API call for an unknown type", () => {
@@ -179,12 +179,12 @@ describe("Watchlist--Lists.vue", () => {
         it("adds the player and reloads the warning list", async () => {
             respondApi(null, playerData, 200);
             const {wrapper} = mountLists({id: 7, tab: "warnings", manageIds: [7]});
-            await nextTick();
+            await flushPromises();
 
             respondApi(null, [], 200);
-            await nextTick();
             await wrapper.find("button").trigger("click");
-            await nextTick();
+            // the add and the full reload run through the promise chain
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",
@@ -195,7 +195,7 @@ describe("Watchlist--Lists.vue", () => {
                 "watchlistAllianceList",
                 "watchlistCorporationList",
             ]);
-            expect(calls[3].args).toEqual([7, 42, expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: 7, player: 42}]);
             expect(wrapper.vm.listContent.Player).toEqual([]);
         });
 
@@ -206,7 +206,8 @@ describe("Watchlist--Lists.vue", () => {
 
             respondApi("Error", null, 500);
             await wrapper.vm.addToAllowlist(42);
-            await nextTick();
+            // the reload after the failed add runs through the promise chain
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",
@@ -217,7 +218,7 @@ describe("Watchlist--Lists.vue", () => {
                 "watchlistAllianceList",
                 "watchlistCorporationList",
             ]);
-            expect(calls[3].args).toEqual([7, 42, expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: 7, player: 42}]);
             expect(wrapper.vm.listContent.Player).toEqual([]);
             // the reload in the warnings tab fails on all three requests
             expect(messages).toEqual([
@@ -250,14 +251,14 @@ describe("Watchlist--Lists.vue", () => {
         it("loads the warning list, the alliance config and the corporation config", async () => {
             respondApi(null, entityData, 200);
             const {wrapper} = mountLists({id: 7, tab: "warnings"});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",
                 "watchlistAllianceList",
                 "watchlistCorporationList",
             ]);
-            expect(calls[0].args).toEqual([7, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 7}]);
             expect(wrapper.vm.listContent.Player).toEqual(entityData);
             expect(wrapper.vm.alliances).toEqual(entityData);
             expect(wrapper.vm.corporations).toEqual(entityData);
@@ -266,14 +267,14 @@ describe("Watchlist--Lists.vue", () => {
         it("loads the kicklist and its config", async () => {
             respondApi(null, entityData, 200);
             const {wrapper} = mountLists({id: 7, tab: "kick"});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayersKicklist",
                 "watchlistKicklistAllianceList",
                 "watchlistKicklistCorporationList",
             ]);
-            expect(calls[0].args).toEqual([7, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 7}]);
             expect(wrapper.vm.listContent.Player).toEqual(entityData);
             expect(wrapper.vm.kicklistAlliances).toEqual(entityData);
             expect(wrapper.vm.kicklistCorporations).toEqual(entityData);
@@ -284,10 +285,10 @@ describe("Watchlist--Lists.vue", () => {
             const {wrapper, emitter} = mountLists({id: 7, tab: "warnings"});
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
-            await nextTick(); // let the initial loadList finish before the id change
+            await flushPromises(); // let the initial loadList finish before the id change
 
             await wrapper.setProps({id: 8});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",
@@ -297,9 +298,9 @@ describe("Watchlist--Lists.vue", () => {
                 "watchlistAllianceList",
                 "watchlistCorporationList",
             ]);
-            expect(calls[3].args[0]).toBe(8);
-            expect(calls[4].args[0]).toBe(8);
-            expect(calls[5].args[0]).toBe(8);
+            expect(calls[3].args).toEqual([{id: 8}]);
+            expect(calls[4].args).toEqual([{id: 8}]);
+            expect(calls[5].args).toEqual([{id: 8}]);
             expect(wrapper.vm.listContent.Player).toEqual([]);
             expect(wrapper.vm.alliances).toEqual([]);
             expect(wrapper.vm.corporations).toEqual([]);
@@ -315,7 +316,7 @@ describe("Watchlist--Lists.vue", () => {
             const {wrapper} = mountLists({id: 7, tab: "warnings"});
 
             await wrapper.setProps({tab: "kick"});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",
@@ -335,7 +336,7 @@ describe("Watchlist--Lists.vue", () => {
             respondApi("Error", null, 500);
 
             await wrapper.setProps({tab: "allow"});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "watchlistPlayers",

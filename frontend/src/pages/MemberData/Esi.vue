@@ -159,7 +159,7 @@ export default {
         charSearchDelayed: debounce((vm, searchTerm) => {
             vm.charSearchResult = [];
             vm.charSearchIsLoading = true;
-            callApi(apis.character.findCharacter.bind(apis.character), searchTerm, {currentOnly: 'true'})
+            callApi(apis.character.findCharacter.bind(apis.character), {name: searchTerm, currentOnly: 'true'})
                 .then(data => {
                     vm.charSearchResult = data;
                     vm.charSearchIsLoading = false;
@@ -192,11 +192,11 @@ export default {
             };
 
             if (this.httpMethod === 'POST') {
-                return callApiWithResponse(apis.esi.requestPost.bind(apis.esi), this.requestBody, params)
+                return callApiWithResponse(apis.esi.requestPostRaw.bind(apis.esi), {body: this.requestBody, ...params})
                     .then(({response}) => displayResponse(response),
                         error => displayResponse(error.response));
             }
-            return callApiWithResponse(apis.esi.request.bind(apis.esi), params)
+            return callApiWithResponse(apis.esi.requestGetRaw.bind(apis.esi), params)
                 .then(({response}) => displayResponse(response),
                     error => displayResponse(error.response));
         }

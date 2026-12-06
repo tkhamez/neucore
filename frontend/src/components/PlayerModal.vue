@@ -243,7 +243,7 @@ export default {
             this.characterMovements = [];
 
             await Promise.all([
-                callApi(apis.player.userPlayerCharacters.bind(apis.player), playerId)
+                callApi(apis.player.userPlayerCharacters.bind(apis.player), {id: playerId})
                     .then(data => {
                         this.selectedPlayer = data;
                         this.characterMovements = Character.buildCharacterMovements(data);
@@ -253,7 +253,7 @@ export default {
                             this.unauthorized = true;
                         }
                     }),
-                callApi(apis.player.groupsDisabledById.bind(apis.player), playerId)
+                callApi(apis.player.groupsDisabledById.bind(apis.player), {id: playerId})
                     .then(data => {
                         this.playerDeactivated = data;
                     })

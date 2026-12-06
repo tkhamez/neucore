@@ -137,7 +137,7 @@ export default class Util {
             apis.corporation.userCorporationFind.bind(apis.corporation) :
             apis.alliance.userAllianceFind.bind(apis.alliance);
         try {
-            callback(await callApi(fn, query));
+            callback(await callApi(fn, {query: query}));
         } catch {
             callback([]);
         }

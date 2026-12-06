@@ -460,7 +460,7 @@
 <script>
 import {toRef} from "vue";
 import {Modal, Tooltip} from "bootstrap";
-import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Character from "../../classes/Character";
 import Data from "../../classes/Data";
 import Player from "../../classes/Player";
@@ -615,7 +615,7 @@ export default {
             this.activeList = '';
             this.playersChars = [];
             this.searchResult = [];
-            callApi(apis.player.withRole.bind(apis.player), roleName)
+            callApi(apis.player.withRole.bind(apis.player), {name: roleName})
                 .then(data => {
                     this.playersRole = data;
                 })
@@ -674,7 +674,7 @@ export default {
             }
 
             try {
-                await callApi(fn, playerId, param);
+                await callApi(fn, {id: playerId, name: param});
             } catch (error) {
                 if (error.status === 400 && on400) {
                     this.h.message(on400, 'warning');
@@ -748,19 +748,16 @@ export default {
         },
 
         addCharacter(id) {
-            // the response branches on the status code only (no explicit error check)
-            return callApiWithResponse(apis.character.userCharacterAdd.bind(apis.character), id)
-                .then(
-                    ({response}) => this.addCharacterResult(response),
-                    error => this.addCharacterResult(error.response)
-                );
+            // success (201) is handled directly, errors branch on the status code
+            return callApi(apis.character.userCharacterAdd.bind(apis.character), {id: id})
+                .then(() => {
+                    this.h.message('Account with character created.', 'success', 2500);
+                    this.addCharModal.hide();
+                }, error => this.addCharacterResult(error.response));
         },
 
         addCharacterResult(response) {
-            if (response.statusCode === 201) {
-                this.h.message('Account with character created.', 'success', 2500);
-                this.addCharModal.hide();
-            } else if (response.statusCode === 403) {
+            if (response.statusCode === 403) {
                 this.h.message('Forbidden.', 'warning');
             } else if (response.statusCode === 404) {
                 this.h.message('Character not found.', 'warning');
@@ -774,7 +771,7 @@ export default {
 }
 
 function getPlayer(vm) {
-    callApi(apis.player.showById.bind(apis.player), vm.playerId)
+    callApi(apis.player.showById.bind(apis.player), {id: vm.playerId})
         .then(data => {
             vm.playerEdit = data;
             vm.characterMovements = Character.buildCharacterMovements(data);
@@ -783,7 +780,7 @@ function getPlayer(vm) {
             vm.playerEdit = null;
         });
 
-    callApi(apis.player.groupsDisabledById.bind(apis.player), vm.playerId)
+    callApi(apis.player.groupsDisabledById.bind(apis.player), {id: vm.playerId})
         .then(data => {
             vm.playerEditDeactivated = data;
         })

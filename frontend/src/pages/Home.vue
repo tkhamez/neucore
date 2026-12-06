@@ -269,7 +269,7 @@ import mdIns from 'markdown-it-ins';
 import mdAbbr from 'markdown-it-abbr';
 import mdMark from 'markdown-it-mark';
 import mdAttrs from 'markdown-it-attrs';
-import {apis, callApi, callApiWithResponse} from '../classes/NeucoreApi';
+import {apis, callApi} from '../classes/NeucoreApi';
 import Data from "../classes/Data";
 import Character from "../classes/Character";
 import Helper from "../classes/Helper";
@@ -356,7 +356,7 @@ export default {
 
     methods: {
         makeMain(characterId) {
-            callApi(apis.player.setMain.bind(apis.player), characterId)
+            callApi(apis.player.setMain.bind(apis.player), {cid: characterId})
                 .then(() => {
                     this.emitter.emit('playerChange');
                 })
@@ -412,25 +412,16 @@ export default {
 
         async passwordLoginSubmit() {
             this.passwordLoginMessage = '';
+            // a resolved promise means the login succeeded (204), errors land in the catch
             try {
-                const {response} = await callApiWithResponse(
+                await callApi(
                     apis.auth.userAuthPasswordLogin.bind(apis.auth),
-                    this.passwordLoginAccountId,
-                    this.passwordLoginPassword
+                    {playerId: this.passwordLoginAccountId, password: this.passwordLoginPassword}
                 );
-                if (response.statusCode === 204) {
-                    this.passwordLoginMessage = 'Success';
-                    window.location.reload();
-                } else {
-                    this.passwordLoginMessage = 'Login failed.';
-                }
-            } catch (error) {
-                if (error.response && error.response.statusCode === 204) {
-                    this.passwordLoginMessage = 'Success';
-                    window.location.reload();
-                } else {
-                    this.passwordLoginMessage = 'Login failed.';
-                }
+                this.passwordLoginMessage = 'Success';
+                window.location.reload();
+            } catch {
+                this.passwordLoginMessage = 'Login failed.';
             }
         },
     }

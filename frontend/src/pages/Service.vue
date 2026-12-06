@@ -149,7 +149,7 @@ import mdIns from 'markdown-it-ins';
 import mdAbbr from 'markdown-it-abbr';
 import mdMark from 'markdown-it-mark';
 import mdAttrs from 'markdown-it-attrs';
-import {apis, callApi, callApiWithResponse} from "../classes/NeucoreApi";
+import {apis, callApi} from "../classes/NeucoreApi";
 import Helper from "../classes/Helper";
 import Util from "../classes/Util";
 
@@ -299,93 +299,81 @@ export default {
         async register() {
             this.registerButtonDisabled = true;
             this.newPassword = {};
-            let data, response;
             try {
-                ({data, response} = await callApiWithResponse(
-                    apis.service.serviceRegister.bind(apis.service), getServiceId(this), {email: this.formEmail}
-                ));
-            } catch (error) {
-                response = error.response;
-            }
-            if (response.statusCode === 200) {
+                const data = await callApi(
+                    apis.service.serviceRegister.bind(apis.service),
+                    {id: getServiceId(this), email: this.formEmail}
+                );
                 this.h.message('Account successfully registered or initialized.', 'success', 2500);
                 this.registerSuccess = true;
                 this.newPassword[data.characterId] = data.password;
                 getAccountData(this);
-            } else if ([403, 404].indexOf(response.statusCode) !== -1) {
-                this.h.message('Service not found or not authorized.', 'warning');
-                this.registerButtonDisabled = false;
-            } else if (response.statusCode === 409) {
-                const body = JSON.parse(response.text);
-                if (body === 'no_main') {
-                    this.h.message('This account does not have a main character.', 'warning');
-                } else if (body === 'already_registered') {
-                    this.h.message('There is already an account for this character.', 'warning');
-                } else if (body === 'missing_email') {
-                    this.h.message('Please provide an e-mail address.', 'warning');
-                } else if (body === 'email_mismatch') {
-                    this.h.message('This e-mail address belongs to another account.', 'warning');
-                } else if (body === 'invite_wait') {
-                    this.h.message("You've already requested an invite recently, please wait.", 'warning');
-                } else if (body === 'second_account') {
-                    this.h.message('You cannot register a second account.', 'warning');
-                } else {
-                    this.h.message(body, 'warning');
+            } catch (error) {
+                if ([403, 404].indexOf(error.status) !== -1) {
+                    this.h.message('Service not found or not authorized.', 'warning');
+                } else if (error.status === 409) {
+                    const body = JSON.parse(error.response.text);
+                    if (body === 'no_main') {
+                        this.h.message('This account does not have a main character.', 'warning');
+                    } else if (body === 'already_registered') {
+                        this.h.message('There is already an account for this character.', 'warning');
+                    } else if (body === 'missing_email') {
+                        this.h.message('Please provide an e-mail address.', 'warning');
+                    } else if (body === 'email_mismatch') {
+                        this.h.message('This e-mail address belongs to another account.', 'warning');
+                    } else if (body === 'invite_wait') {
+                        this.h.message("You've already requested an invite recently, please wait.", 'warning');
+                    } else if (body === 'second_account') {
+                        this.h.message('You cannot register a second account.', 'warning');
+                    } else {
+                        this.h.message(body, 'warning');
+                    }
+                } else { // 500
+                    this.h.message('Error. Please try again.', 'error');
                 }
-                this.registerButtonDisabled = false;
-            } else { // 500
-                this.h.message('Error. Please try again.', 'error');
                 this.registerButtonDisabled = false;
             }
         },
         async updateAccount(characterId) {
             this.updateAccountButtonDisabled = true;
             this.newPassword = {}
-            let error, response;
             try {
-                ({response} = await callApiWithResponse(
-                    apis.service.serviceUpdateAccount.bind(apis.service), getServiceId(this), characterId
-                ));
-            } catch (err) {
-                error = err;
-                response = err.response;
-            }
-            if (error) {
-                if (response.statusCode === 409) {
-                    this.h.message(JSON.parse(response.text), 'warning');
-                } else if (response.statusCode === 404) {
+                await callApi(
+                    apis.service.serviceUpdateAccount.bind(apis.service),
+                    {id: getServiceId(this), characterId: characterId}
+                );
+                this.h.message('Account successfully updated.', 'success', 2500);
+                getAccountData(this);
+            } catch (error) {
+                if (error.status === 409) {
+                    this.h.message(JSON.parse(error.response.text), 'warning');
+                } else if (error.status === 404) {
                     this.h.message('Account not found.', 'error');
                 } else {
                     this.h.message('Error. Please try again.', 'error');
                 }
-            } else {
-                this.h.message('Account successfully updated.', 'success', 2500);
-                getAccountData(this);
             }
             this.updateAccountButtonDisabled = false;
         },
         async resetPassword(characterId) {
             this.resetPasswordButtonDisabled = true;
             this.newPassword = {}
-            let data, response;
             try {
-                ({data, response} = await callApiWithResponse(
-                    apis.service.serviceResetPassword.bind(apis.service), getServiceId(this), characterId
-                ));
-            } catch (error) {
-                response = error.response;
-            }
-            if (response.statusCode === 200) {
+                const data = await callApi(
+                    apis.service.serviceResetPassword.bind(apis.service),
+                    {id: getServiceId(this), characterId: characterId}
+                );
                 if (this.service.configurationFile.showPassword) {
                     this.h.message('Password successfully changed.', 'success', 2500);
                 }
                 this.newPassword[characterId] = data;
                 getAccountData(this);
-            } else if (response.statusCode === 404) {
-                this.h.message('Service or account not found.', 'warning');
-                this.resetPasswordButtonDisabled = false;
-            } else if (response.statusCode === 500) {
-                this.h.message('Error. Please try again.', 'error');
+            } catch (error) {
+                if (error.status === 404) {
+                    this.h.message('Service or account not found.', 'warning');
+                } else { // 500
+                    this.h.message('Error. Please try again.', 'error');
+                }
                 this.resetPasswordButtonDisabled = false;
             }
         }
@@ -398,7 +386,7 @@ function getServiceId(vm) {
 
 function getData(vm) {
     vm.service = null;
-    callApi(apis.service.serviceGet.bind(apis.service), getServiceId(vm))
+    callApi(apis.service.serviceGet.bind(apis.service), {id: getServiceId(vm)})
         .then(data => {
             vm.service = data;
             if (!vm.service.configurationDatabase) {
@@ -417,7 +405,7 @@ function getData(vm) {
 function getAccountData(vm) {
     vm.accounts = [];
     vm.failedToLoadAccounts = false;
-    callApi(apis.service.serviceAccounts.bind(apis.service), getServiceId(vm))
+    callApi(apis.service.serviceAccounts.bind(apis.service), {id: getServiceId(vm)})
         .then(data => {
             sortAccounts(vm, data);
         }, () => {

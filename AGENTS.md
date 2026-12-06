@@ -98,7 +98,6 @@ docker compose exec neucore_php bin/doc-api-gen.php
 docker compose exec neucore_node markdown-toc ../doc/API.md -i
 # 2. JS API client
 docker compose exec neucore_node /app/frontend/openapi.sh
-docker compose exec neucore_node npm install --ignore-scripts --prefix /app/frontend/neucore-js-client
 # 3. Frontend production build
 docker compose exec neucore_node npm run build
 ```

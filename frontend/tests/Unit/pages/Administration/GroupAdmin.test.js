@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import GroupAdmin from "../../../../src/pages/Administration/GroupAdmin.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushMicrotasks, flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -69,12 +68,12 @@ describe("GroupAdmin.vue", () => {
         it("loads the groups on mount and sets the data of the group from the route", async () => {
             respondApi(null, groupData, 200);
             const {wrapper} = mountGroupAdmin({props: {route: ["GroupAdmin", "4", "managers"]}});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
             expect(wrapper.vm.groups).toEqual(groupData);
             expect(wrapper.vm.groupName).toBe("Group Four");
             expect(wrapper.vm.groupDescription).toBe("The group.");
@@ -84,13 +83,13 @@ describe("GroupAdmin.vue", () => {
         it("loads the members for the members content type", async () => {
             respondApi(null, groupData, 200);
             const {wrapper} = mountGroupAdmin({props: {route: ["GroupAdmin", "4", "members"]}});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
                 ["GroupApi", "userGroupMembers"],
             ]);
-            expect(calls[1].args).toEqual([4, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 4}]);
             expect(wrapper.vm.members).toEqual(groupData);
             expect(wrapper.vm.membersLoaded).toBe(true);
         });
@@ -124,7 +123,7 @@ describe("GroupAdmin.vue", () => {
                 ["GroupApi", "userGroupCreate"],
                 ["GroupApi", "userGroupAll"],
             ]);
-            expect(calls[1].args).toEqual(["My Group", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{name: "My Group"}]);
             expect(messages).toEqual([{text: "Group created.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(window.location.hash).toBe("#GroupAdmin/9");
@@ -183,7 +182,7 @@ describe("GroupAdmin.vue", () => {
                 ["GroupApi", "userGroupDelete"],
                 ["GroupApi", "userGroupAll"],
             ]);
-            expect(calls[1].args).toEqual([4, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 4}]);
             expect(messages).toEqual([{text: "Group deleted.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(playerChanges).toEqual(["playerChange"]);
@@ -234,7 +233,7 @@ describe("GroupAdmin.vue", () => {
                 ["GroupApi", "userGroupRename"],
                 ["GroupApi", "userGroupAll"],
             ]);
-            expect(calls[1].args).toEqual([4, "New Name", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 4, name: "New Name"}]);
             expect(messages).toEqual([{text: "Group renamed.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(playerChanges).toEqual(["playerChange"]);
@@ -286,13 +285,13 @@ describe("GroupAdmin.vue", () => {
             expect(calls.length).toBe(1); // only the mount-time userGroupAll
 
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
                 ["GroupApi", "userGroupUpdateDescription"],
             ]);
-            expect(calls[1].args).toEqual([4, "New description", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 4, description: "New description"}]);
             expect(messages).toEqual([]);
         });
 
@@ -305,7 +304,7 @@ describe("GroupAdmin.vue", () => {
 
             wrapper.vm.changeDescriptionDelayed("New description");
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(messages).toEqual([{text: "Unauthorized.", type: "danger", timeout: null}]);
         });
@@ -319,7 +318,7 @@ describe("GroupAdmin.vue", () => {
 
             wrapper.vm.changeDescriptionDelayed("New description");
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(messages).toEqual([]);
         });

@@ -195,7 +195,10 @@ export default {
 
         async setVisibility() {
             try {
-                await callApi(apis.group.setVisibility.bind(apis.group), this.item.id, this.groupVisibility);
+                await callApi(
+                    apis.group.setVisibility.bind(apis.group),
+                    {id: this.item.id, choice: this.groupVisibility}
+                );
             } catch {
                 this.h.message('Error saving visibility.', 'error');
                 return;
@@ -220,7 +223,7 @@ export default {
                 const value = name === 'auto-accept'
                     ? (this.groupAutoAccept ? 'on' : 'off')
                     : (this.groupIsDefault ? 'on' : 'off');
-                await callApi(fn, this.item.id, value);
+                await callApi(fn, {id: this.item.id, choice: value});
             } catch {
                 this.h.message(`Error saving ${name}.`, 'error');
                 return;

@@ -47,6 +47,7 @@ dd mm yyyy
 
 - Added frontend tests for all API calls to the backend.
 - Added a thin, Promise-based adapter module for the generated API client.
+- Replaced auto-generated JavaScript API client with auto-generated TypeScript client.
 
 ## 3.4.0 
 

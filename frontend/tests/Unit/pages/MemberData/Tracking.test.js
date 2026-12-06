@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import Tracking from "../../../../src/pages/MemberData/Tracking.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushMicrotasks, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -76,7 +75,7 @@ describe("MemberData/Tracking.vue", () => {
         it("loads the tracked corporations", async () => {
             respondApi(null, corporationsData, 200);
             const {wrapper} = mountTracking();
-            await nextTick();
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationTrackedCorporations"],
@@ -90,7 +89,7 @@ describe("MemberData/Tracking.vue", () => {
             respondApi("Error", null, 403);
             const {wrapper, emitter} = mountTracking();
             const messages = collectMessages(emitter);
-            await nextTick();
+            await flushMicrotasks();
 
             expect(calls.length).toBe(1);
             expect(wrapper.vm.corporations).toEqual([]);
@@ -106,33 +105,30 @@ describe("MemberData/Tracking.vue", () => {
                 {error: null, data: membersData, statusCode: 200},
             );
             const {wrapper} = mountTracking();
-            await nextTick();
+            await flushMicrotasks();
 
             await wrapper.setProps({route: ["Tracking", "5", "7"]});
-            await nextTick();
+            await flushMicrotasks();
             expect(calls.length).toBe(1); // not before the delay
             // the null form options are stringified to "" by join()
             expect(window.location.hash).toBe("#Tracking/5/7/////");
 
             vi.advanceTimersByTime(400);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationTrackedCorporations"],
                 ["CorporationApi", "members"],
             ]);
-            expect(calls[1].args).toEqual([
-                5,
-                {
-                    inactive: "7",
-                    active: null,
-                    account: null,
-                    tokenStatus: null,
-                    tokenStatusChanged: null,
-                    mailCount: null,
-                },
-                expect.any(Function),
-            ]);
+            expect(calls[1].args).toEqual([{
+                id: 5,
+                inactive: "7",
+                active: null,
+                account: null,
+                tokenStatus: null,
+                tokenStatusChanged: null,
+                mailCount: null,
+            }]);
             expect(wrapper.vm.corporation).toEqual(corporationsData[0]);
             expect(dataTableMocks.instance.rows.add).toHaveBeenCalledWith(membersData);
         });
@@ -143,11 +139,11 @@ describe("MemberData/Tracking.vue", () => {
             respondApi("Forbidden", null, 403);
             const {wrapper, emitter} = mountTracking();
             const messages = collectMessages(emitter);
-            await nextTick();
+            await flushMicrotasks();
 
             await wrapper.setProps({route: ["Tracking", "5"]});
             vi.advanceTimersByTime(400);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.length).toBe(2);
             expect(messages).toEqual([{text: "Forbidden", type: "warning", timeout: 2000}]);

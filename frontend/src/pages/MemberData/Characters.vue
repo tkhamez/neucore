@@ -83,7 +83,7 @@ export default {
             try {
                 this.listResult = await callApi(
                     apis.player.playerGroupCharactersByAccount.bind(apis.player),
-                    this.input
+                    {body: this.input}
                 );
             } catch {
             }

@@ -56,6 +56,33 @@ export function createTestStore(stateOverrides = {}) {
 }
 
 /**
+ * Resolves once all pending Promises have settled. The API adapter
+ * (src/classes/NeucoreApi.js) resolves responses through microtasks, so tests
+ * need this after a mount or an async method call before asserting on data
+ * that an API response sets.
+ *
+ * @returns {Promise<void>}
+ */
+export function flushPromises() {
+    return new Promise(resolve => {
+        setTimeout(resolve, 0);
+    });
+}
+
+/**
+ * Like flushPromises(), but only awaits microtasks. Use in tests with fake
+ * timers, where setTimeout() never fires: the API adapter's promise chains
+ * settle within a handful of microtasks.
+ *
+ * @returns {Promise<void>}
+ */
+export async function flushMicrotasks() {
+    for (let i = 0; i < 10; i++) {
+        await Promise.resolve();
+    }
+}
+
+/**
  * Mounts a component with the same global setup that main.js applies to the
  * app: the `store` provide and the `emitter`/`globalStore` global properties.
  *

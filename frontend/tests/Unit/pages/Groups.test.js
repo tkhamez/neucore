@@ -1,8 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {createNanoEvents} from "nanoevents";
-import {nextTick} from "vue";
 import Groups from "../../../src/pages/Groups.vue";
-import {mountWithGlobals} from "../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -63,7 +62,7 @@ describe("Groups.vue", () => {
                 {error: null, data: applicationsData, statusCode: 200},
             );
             const {wrapper, playerChanges} = mountGroups();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],
@@ -101,7 +100,7 @@ describe("Groups.vue", () => {
                 ["PlayerApi", "addApplication"],
                 ["PlayerApi", "showApplications"],
             ]);
-            expect(calls[2].args).toEqual([2, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{gid: 2}]);
             expect(playerChanges).toEqual(["playerChange", "playerChange"]);
         });
     });
@@ -122,7 +121,7 @@ describe("Groups.vue", () => {
                 ["PlayerApi", "removeApplication"],
                 ["PlayerApi", "showApplications"],
             ]);
-            expect(calls[2].args).toEqual([2, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{gid: 2}]);
             // unlike apply(), cancel() does not emit the player change
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -137,6 +136,8 @@ describe("Groups.vue", () => {
             const {wrapper, playerChanges} = mountGroups();
 
             await wrapper.vm.askLeave(1, "Group One", true);
+            // askLeave() starts leave() without awaiting it; let that chain settle
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupPublic"],
@@ -144,7 +145,7 @@ describe("Groups.vue", () => {
                 ["PlayerApi", "leaveGroup"],
                 ["PlayerApi", "showApplications"],
             ]);
-            expect(calls[2].args).toEqual([1, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{gid: 1}]);
             expect(wrapper.vm.groupToLeave).toBeNull();
             expect(playerChanges).toEqual(["playerChange", "playerChange"]);
         });
@@ -168,7 +169,7 @@ describe("Groups.vue", () => {
                 ["PlayerApi", "leaveGroup"],
                 ["PlayerApi", "showApplications"],
             ]);
-            expect(calls[2].args).toEqual([2, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{gid: 2}]);
             expect(wrapper.vm.groupToLeave).toBeNull();
             expect(playerChanges).toEqual(["playerChange", "playerChange"]);
         });

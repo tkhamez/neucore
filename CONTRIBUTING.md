@@ -86,7 +86,6 @@ bin/doc-api-gen.php
 # in the neucore_node container
 markdown-toc ../doc/API.md -i
 ./openapi.sh
-cd neucore-js-client && npm install --ignore-scripts && npm run build
 cd .. && npm run build
 ```
 

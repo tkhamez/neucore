@@ -248,7 +248,7 @@ function getMembers(vm) {
         tokenStatusChanged: vm.formOptions.tokenChanged,
         mailCount: vm.formOptions.mailCount,
     };
-    callApi(apis.corporation.members.bind(apis.corporation), vm.corporation.id, opts)
+    callApi(apis.corporation.members.bind(apis.corporation), {id: vm.corporation.id, ...opts})
         .then(data => {
             vm.table.clear(); // it can happen that two of these requests run in parallel
             vm.table.rows.add(data);

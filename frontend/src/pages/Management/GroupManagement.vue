@@ -257,7 +257,7 @@ export default {
             if (this.groupId === null) {
                 return;
             }
-            return callApi(apis.group.addMember.bind(apis.group), this.groupId, playerId)
+            return callApi(apis.group.addMember.bind(apis.group), {id: this.groupId, pid: playerId})
                 .then(() => {
                     addRemoveResult(this, playerId);
                 })
@@ -272,7 +272,7 @@ export default {
             if (this.groupId === null) {
                 return;
             }
-            return callApi(apis.group.removeMember.bind(apis.group), this.groupId, playerId)
+            return callApi(apis.group.removeMember.bind(apis.group), {id: this.groupId, pid: playerId})
                 .then(() => {
                     addRemoveResult(this, playerId);
                 })
@@ -286,7 +286,7 @@ export default {
 
         async accept(applicationId, playerId) {
             try {
-                await callApi(apis.group.acceptApplication.bind(apis.group), applicationId);
+                await callApi(apis.group.acceptApplication.bind(apis.group), {id: applicationId});
                 getApplications(this);
                 if (playerId === this.player.id) {
                     this.emitter.emit('playerChange');
@@ -299,7 +299,7 @@ export default {
         },
 
         async deny(applicationId) {
-            return callApi(apis.group.denyApplication.bind(apis.group), applicationId)
+            return callApi(apis.group.denyApplication.bind(apis.group), {id: applicationId})
                 .catch(() => {
                 })
                 .finally(() => {
@@ -310,7 +310,7 @@ export default {
 }
 
 function getMembers(vm) {
-    callApi(apis.group.userGroupMembers.bind(apis.group), vm.groupId)
+    callApi(apis.group.userGroupMembers.bind(apis.group), {id: vm.groupId})
         .then(data => {
             vm.groupMembers = data;
             vm.groupMembersLoaded = true;
@@ -320,7 +320,7 @@ function getMembers(vm) {
 }
 
 function getRequiredGroups(vm) {
-    callApi(apis.group.requiredGroups.bind(apis.group), vm.groupId)
+    callApi(apis.group.requiredGroups.bind(apis.group), {id: vm.groupId})
         .then(data => {
             vm.requiredGroups = data;
         })
@@ -329,7 +329,7 @@ function getRequiredGroups(vm) {
 }
 
 function getForbiddenGroups(vm) {
-    callApi(apis.group.userGroupForbiddenGroups.bind(apis.group), vm.groupId)
+    callApi(apis.group.userGroupForbiddenGroups.bind(apis.group), {id: vm.groupId})
         .then(data => {
             vm.forbiddenGroups = data;
         })
@@ -338,7 +338,7 @@ function getForbiddenGroups(vm) {
 }
 
 function getGroupManager(vm) {
-    callApi(apis.group.userGroupManagers.bind(apis.group), vm.groupId)
+    callApi(apis.group.userGroupManagers.bind(apis.group), {id: vm.groupId})
         .then(data => {
             vm.groupManagers = data;
         })
@@ -347,7 +347,7 @@ function getGroupManager(vm) {
 }
 
 function getApplications(vm) {
-    callApi(apis.group.applications.bind(apis.group), vm.groupId)
+    callApi(apis.group.applications.bind(apis.group), {id: vm.groupId})
         .then(data => {
             vm.groupApplications = data;
         })

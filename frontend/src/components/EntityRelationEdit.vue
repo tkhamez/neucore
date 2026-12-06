@@ -516,12 +516,9 @@ export default {
                 return;
             }
 
-            let typeParam = this.typeId;
-            if (this.type === 'Role') {
-                typeParam = this.typeName;
-            }
+            const params = this.type === 'Role' ? {roleName: this.typeName} : {id: this.typeId};
             try {
-                const data = await callApi(fn, typeParam);
+                const data = await callApi(fn, params);
                 if (this.type === 'App' && this.contentType === 'groups') {
                     this.tableContent = data.groups;
                 } else if (this.type === 'App' && this.contentType === 'roles') {
@@ -607,8 +604,7 @@ export default {
          */
         async addOrRemoveEntityToEntity(id, action) {
             let fn;
-            let param1;
-            let param2;
+            let params;
             let on400;
             if (
                 this.type === 'App' &&
@@ -620,21 +616,22 @@ export default {
                     } else {
                         fn = apis.app.userAppRemoveGroup.bind(apis.app);
                     }
+                    params = {id: this.typeId, gid: id};
                 } else if (this.contentType === 'roles') {
                     if (action === 'add') {
                         fn = apis.app.addRole.bind(apis.app);
                     } else {
                         fn = apis.app.removeRole.bind(apis.app);
                     }
+                    params = {id: this.typeId, name: id};
                 } else if (this.contentType === 'eveLogins') {
                     if (action === 'add') {
                         fn = apis.app.userAppAddEveLogin.bind(apis.app);
                     } else {
                         fn = apis.app.userAppRemoveEveLogin.bind(apis.app);
                     }
+                    params = {id: this.typeId, eveLoginId: id};
                 }
-                param1 = this.typeId;
-                param2 = id;
             } else if (this.type === 'Player') {
                 if (action === 'add') {
                     fn = apis.group.addMember.bind(apis.group);
@@ -642,8 +639,7 @@ export default {
                 } else {
                     fn = apis.group.removeMember.bind(apis.group);
                 }
-                param1 = id;
-                param2 = this.typeId;
+                params = {id: id, pid: this.typeId};
             } else if (
                 this.type === 'Group' &&
                 (this.contentType === 'corporations' || this.contentType === 'alliances')
@@ -661,8 +657,7 @@ export default {
                         fn = apis.alliance.removeGroup.bind(apis.alliance);
                     }
                 }
-                param1 = id;
-                param2 = this.typeId;
+                params = {id: id, gid: this.typeId};
             } else if (
                 this.type === 'Group' &&
                 (this.contentType === 'requiredGroups' || this.contentType === 'forbiddenGroups')
@@ -680,24 +675,21 @@ export default {
                         fn = apis.group.userGroupRemoveForbiddenGroup.bind(apis.group);
                     }
                 }
-                param1 = this.typeId;
-                param2 = id;
+                params = {id: this.typeId, groupId: id};
             } else if (this.type === 'App' && this.contentType === 'corporations') {
                 if (action === 'add') {
                     fn = apis.app.userAppAddCorporation.bind(apis.app);
                 } else {
                     fn = apis.app.userAppRemoveCorporation.bind(apis.app);
                 }
-                param1 = this.typeId;
-                param2 = id;
+                params = {id: this.typeId, corporationId: id};
             } else if (this.type === 'App' && this.contentType === 'accessGroups') {
                 if (action === 'add') {
                     fn = apis.app.userAppAddAccessGroup.bind(apis.app);
                 } else {
                     fn = apis.app.userAppRemoveAccessGroup.bind(apis.app);
                 }
-                param1 = this.typeId;
-                param2 = id;
+                params = {id: this.typeId, groupId: id};
             } else if (this.contentType === 'managers') {
                 if (this.type === 'Group') {
                     if (action === 'add') {
@@ -714,16 +706,14 @@ export default {
                         fn = apis.app.removeManager.bind(apis.app);
                     }
                 }
-                param1 = this.typeId;
-                param2 = id;
+                params = {id: this.typeId, pid: id};
             } else if (this.type === 'Corporation') {
                 if (action === 'add') {
                     fn = apis.corporation.addGroupTracking.bind(apis.corporation);
                 } else {
                     fn = apis.corporation.removeGroupTracking.bind(apis.corporation);
                 }
-                param1 = this.typeId;
-                param2 = id;
+                params = {id: this.typeId, groupId: id};
             } else if (
                 this.type === 'Watchlist' ||
                 this.type === 'WatchlistKicklist' ||
@@ -736,24 +726,28 @@ export default {
                         } else {
                             fn = apis.watchlist.watchlistGroupRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, group: id};
                     } else if (this.contentType === 'groupsManage') {
                         if (action === 'add') {
                             fn = apis.watchlist.watchlistManagerGroupAdd.bind(apis.watchlist);
                         } else {
                             fn = apis.watchlist.watchlistManagerGroupRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, group: id};
                     } else if (this.contentType === 'alliances') {
                         if (action === 'add') {
                             fn = apis.watchlist.watchlistAllianceAdd.bind(apis.watchlist);
                         } else {
                             fn = apis.watchlist.watchlistAllianceRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, alliance: id};
                     } else {
                         if (action === 'add') {
                             fn = apis.watchlist.watchlistCorporationAdd.bind(apis.watchlist);
                         } else {
                             fn = apis.watchlist.watchlistCorporationRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, corporation: id};
                     }
                 } else if (this.type === 'WatchlistKicklist') {
                     if (this.contentType === 'alliances') {
@@ -762,12 +756,14 @@ export default {
                         } else {
                             fn = apis.watchlist.watchlistKicklistAllianceRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, alliance: id};
                     } else {
                         if (action === 'add') {
                             fn = apis.watchlist.watchlistKicklistCorporationAdd.bind(apis.watchlist);
                         } else {
                             fn = apis.watchlist.watchlistKicklistCorporationRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, corporation: id};
                     }
                 } else if (this.type === 'WatchlistAllowlist') {
                     if (this.contentType === 'alliances') {
@@ -776,31 +772,30 @@ export default {
                         } else {
                             fn = apis.watchlist.watchlistAllowlistAllianceRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, alliance: id};
                     } else {
                         if (action === 'add') {
                             fn = apis.watchlist.watchlistAllowlistCorporationAdd.bind(apis.watchlist);
                         } else {
                             fn = apis.watchlist.watchlistAllowlistCorporationRemove.bind(apis.watchlist);
                         }
+                        params = {id: this.typeId, corporation: id};
                     }
                 }
-                param1 = this.typeId;
-                param2 = id;
             } else if (this.type === 'Role') {
                 if (action === 'add') {
                     fn = apis.role.userRoleAddRequiredGroup.bind(apis.role);
                 } else {
                     fn = apis.role.userRoleRemoveRequiredGroup.bind(apis.role);
                 }
-                param1 = this.typeName;
-                param2 = id;
+                params = {roleName: this.typeName, groupId: id};
             }
             if (!fn) {
                 return;
             }
 
             try {
-                await callApi(fn, param1, param2);
+                await callApi(fn, params);
             } catch (error) { // 403 usually
                 if (error.status === 400 && on400) {
                     this.h.message(on400, 'warning');
@@ -839,7 +834,7 @@ export default {
             }
             for (const group of [...this.currentSelectContent]) {
                 try {
-                    await callApi(apis.app.userAppAddGroup.bind(apis.app), this.typeId, group.id);
+                    await callApi(apis.app.userAppAddGroup.bind(apis.app), {id: this.typeId, gid: group.id});
                 } catch (error) {
                     if (error.status === 429) {
                         this.h.message('Too many requests. Reload the tab and try again.', 'warning');
@@ -867,7 +862,10 @@ async function fetchDirector(vm) {
     }
     vm.directors = [];
     try {
-        vm.directors = await callApi(apis.corporation.corporationTrackingDirector.bind(apis.corporation), vm.typeId);
+        vm.directors = await callApi(
+            apis.corporation.corporationTrackingDirector.bind(apis.corporation),
+            {id: vm.typeId}
+        );
     } catch { // 403 usually
     }
 }

@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import SystemSettingsFeatures from "../../../../src/pages/Administration/SystemSettings--Features.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -46,14 +45,14 @@ describe("SystemSettings--Features.vue", () => {
                 account_deactivation_corporations: "3",
             }},
         });
-        await nextTick();
+        await flushPromises();
 
         expect(calls.map(call => [call.className, call.method])).toEqual([
             ["AllianceApi", "userAllianceAlliances"],
             ["CorporationApi", "userCorporationCorporations"],
         ]);
-        expect(calls[0].args).toEqual([["1", "2"], expect.any(Function)]);
-        expect(calls[1].args).toEqual([["3"], expect.any(Function)]);
+        expect(calls[0].args).toEqual([{requestBody: ["1", "2"]}]);
+        expect(calls[1].args).toEqual([{requestBody: ["3"]}]);
         expect(wrapper.vm.accountDeactivationAlliances).toEqual(allianceData);
         expect(wrapper.vm.accountDeactivationCorporations).toEqual(corporationData);
         // the mount-time and load-time changes do not emit a setting change

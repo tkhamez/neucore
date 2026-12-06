@@ -157,7 +157,7 @@ export default {
 
     methods: {
         getPLayers() {
-            callApi(apis.player.withStatus.bind(apis.player), 'managed')
+            callApi(apis.player.withStatus.bind(apis.player), {name: 'managed'})
                 .then(data => {
                     this.players = data;
                 })
@@ -178,7 +178,10 @@ export default {
 
         async setAccountStatus() {
             const playerId = this.playerId;
-            return callApi(apis.player.setStatus.bind(apis.player), playerId, this.playerData.status)
+            return callApi(
+                apis.player.setStatus.bind(apis.player),
+                {id: playerId, status: this.playerData.status}
+            )
                 .then(() => {
                     this.getPLayers();
                     this.$refs.admin.getSelectContent();

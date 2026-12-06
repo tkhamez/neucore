@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import Service from "../../../src/pages/Service.vue";
-import {mountWithGlobals} from "../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -100,14 +99,14 @@ describe("Service.vue", () => {
                 {error: null, data: [altAccount, mainAccount], statusCode: 200},
             );
             const {wrapper} = mountService();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["ServiceApi", "serviceGet"],
                 ["ServiceApi", "serviceAccounts"],
             ]);
-            expect(calls[0].args).toEqual([5, expect.any(Function)]);
-            expect(calls[1].args).toEqual([5, expect.any(Function)]);
+            expect(calls[0].args).toEqual([{id: 5}]);
+            expect(calls[1].args).toEqual([{id: 5}]);
             expect(wrapper.vm.service).toEqual(serviceData);
             expect(wrapper.vm.accounts).toEqual([mainAccount, altAccount]);
         });
@@ -118,7 +117,7 @@ describe("Service.vue", () => {
                 {error: null, data: [altAccount], statusCode: 200},
             );
             const {wrapper} = mountService();
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.vm.accounts).toEqual([
                 {characterId: 10, username: null, password: null, email: null, status: null},
@@ -129,7 +128,7 @@ describe("Service.vue", () => {
         it("keeps the service null and marks the accounts as failed when the requests fail", async () => {
             respondApi("Error", null, 404);
             const {wrapper, emitter} = mountService();
-            await nextTick();
+            await flushPromises();
             const messages = collectMessages(emitter);
 
             expect(calls.length).toBe(2);
@@ -160,7 +159,7 @@ describe("Service.vue", () => {
                 ["ServiceApi", "serviceRegister"],
                 ["ServiceApi", "serviceAccounts"],
             ]);
-            expect(calls[2].args).toEqual([5, {email: "main@example.com"}, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{id: 5, email: "main@example.com"}]);
             expect(messages).toEqual([{
                 text: "Account successfully registered or initialized.",
                 type: "success",
@@ -177,7 +176,7 @@ describe("Service.vue", () => {
             );
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 403);
+            respondApi("Error", null, 403);
 
             wrapper.vm.formEmail = "main@example.com";
             await wrapper.vm.register();
@@ -198,7 +197,7 @@ describe("Service.vue", () => {
             );
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 409, JSON.stringify("no_main"));
+            respondApi("Error", null, 409, JSON.stringify("no_main"));
 
             wrapper.vm.formEmail = "main@example.com";
             await wrapper.vm.register();
@@ -217,7 +216,7 @@ describe("Service.vue", () => {
             );
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 409, JSON.stringify("already_registered"));
+            respondApi("Error", null, 409, JSON.stringify("already_registered"));
 
             wrapper.vm.formEmail = "main@example.com";
             await wrapper.vm.register();
@@ -236,7 +235,7 @@ describe("Service.vue", () => {
             );
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 409, JSON.stringify("some_unknown_reason"));
+            respondApi("Error", null, 409, JSON.stringify("some_unknown_reason"));
 
             wrapper.vm.formEmail = "main@example.com";
             await wrapper.vm.register();
@@ -284,7 +283,7 @@ describe("Service.vue", () => {
                 ["ServiceApi", "serviceUpdateAccount"],
                 ["ServiceApi", "serviceAccounts"],
             ]);
-            expect(calls[2].args).toEqual([5, 10, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{id: 5, characterId: 10}]);
             expect(messages).toEqual([{
                 text: "Account successfully updated.",
                 type: "success",
@@ -361,7 +360,7 @@ describe("Service.vue", () => {
                 ["ServiceApi", "serviceResetPassword"],
                 ["ServiceApi", "serviceAccounts"],
             ]);
-            expect(calls[2].args).toEqual([5, 10, expect.any(Function)]);
+            expect(calls[2].args).toEqual([{id: 5, characterId: 10}]);
             expect(messages).toEqual([{
                 text: "Password successfully changed.",
                 type: "success",
@@ -394,7 +393,7 @@ describe("Service.vue", () => {
             );
             const {wrapper, emitter} = mountService();
             const messages = collectMessages(emitter);
-            respondApi(null, null, 404);
+            respondApi("Error", null, 404);
 
             await wrapper.vm.resetPassword(10);
 

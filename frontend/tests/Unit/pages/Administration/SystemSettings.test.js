@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import SystemSettings from "../../../../src/pages/Administration/SystemSettings.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushMicrotasks, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -42,11 +42,12 @@ describe("SystemSettings.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemChange"],
             ]);
-            expect(calls[0].args).toEqual(["esi_host", "https://esi.evetech.net", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{name: "esi_host", value: "https://esi.evetech.net"}]);
             expect(messages).toEqual([]);
         });
 
@@ -56,6 +57,7 @@ describe("SystemSettings.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
+            await flushMicrotasks();
 
             expect(messages).toEqual([{text: "Unauthorized.", type: "danger", timeout: null}]);
         });
@@ -66,6 +68,7 @@ describe("SystemSettings.vue", () => {
             const messages = collectMessages(emitter);
 
             await wrapper.vm.changeSetting("esi_host", "https://esi.evetech.net");
+            await flushMicrotasks();
 
             expect(messages).toEqual([]);
         });
@@ -81,12 +84,12 @@ describe("SystemSettings.vue", () => {
             expect(calls.length).toBe(0); // not before the delay
 
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemChange"],
             ]);
-            expect(calls[0].args).toEqual(["esi_host", "https://esi.evetech.net", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{name: "esi_host", value: "https://esi.evetech.net"}]);
         });
 
         it("uses the value of the last call when the input changed repeatedly", async () => {
@@ -98,12 +101,12 @@ describe("SystemSettings.vue", () => {
             vi.advanceTimersByTime(100);
             wrapper.vm.changeSettingDelayed("esi_host", "second");
             vi.advanceTimersByTime(250);
-            await Promise.resolve(); // let the debounced function finish
+            await flushMicrotasks();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "systemChange"],
             ]);
-            expect(calls[0].args).toEqual(["esi_host", "second", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{name: "esi_host", value: "second"}]);
         });
     });
 });

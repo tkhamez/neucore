@@ -34,7 +34,7 @@ class EsiController extends BaseController
 
     #[OA\Get(
         path: '/user/esi/request',
-        operationId: 'request',
+        operationId: 'requestGet',
         description: 'Needs role: esi<br>'
             . 'Example route: /characters/{character_id}/stats/<br>'
             . 'Only for GET request.<br>'

@@ -40,7 +40,7 @@ describe("Character.js", () => {
             await new Character(vm).updateCharacter(900, callback);
 
             expect(calls).toEqual([
-                {className: "CharacterApi", method: "update", args: [900, expect.any(Function)]},
+                {className: "CharacterApi", method: "updateRaw", args: [{id: 900}]},
             ]);
             expect(collectMessages(vm)).toEqual([
                 {text: "Character updated.", type: "success", timeout: 1500},
@@ -90,7 +90,7 @@ describe("Character.js", () => {
 
         it("stays silent on an error without a message", async () => {
             const vm = createVm();
-            respondApi("Error", null, 500);
+            respondApi({message: ""}, null, 500);
             const callback = vi.fn();
 
             await new Character(vm).updateCharacter(900, callback);
@@ -101,16 +101,15 @@ describe("Character.js", () => {
     });
 
     describe("deleteCharacter()", () => {
-        it("deletes the character, reports success and calls the callback", async () => {
+        it("deletes the character with an empty admin reason and reports success", async () => {
             const vm = createVm();
             respondApi(null, null, 200);
-            const callback = vi.fn();
 
             await new Character(vm).deleteCharacter(900);
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "deleteCharacter",
-                    args: [900, {adminReason: ""}, expect.any(Function)]},
+                    args: [{id: 900, adminReason: ""}]},
             ]);
             expect(collectMessages(vm)).toEqual([
                 {text: "Deleted character.", type: "success", timeout: 1500},
@@ -126,7 +125,7 @@ describe("Character.js", () => {
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "deleteCharacter",
-                    args: [900, {adminReason: "Test reason"}, expect.any(Function)]},
+                    args: [{id: 900, adminReason: "Test reason"}]},
             ]);
             expect(callback).toHaveBeenCalledOnce();
         });

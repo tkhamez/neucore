@@ -244,21 +244,27 @@ function readSettings(vm) {
 
     for (const [name, value] of Object.entries(vm.settings)) {
         if (name === 'mail_invalid_token_alliances') {
-            callApi(apis.alliance.userAllianceAlliances.bind(apis.alliance), value.split(','))
+            callApi(apis.alliance.userAllianceAlliances.bind(apis.alliance), {requestBody: value.split(',')})
                 .then(data => {
                     vm.mailInvalidTokenAlliances = data;
                 })
                 .catch(() => {
                 });
         } else if (name === 'mail_invalid_token_corporations') {
-            callApi(apis.corporation.userCorporationCorporations.bind(apis.corporation), value.split(','))
+            callApi(
+                apis.corporation.userCorporationCorporations.bind(apis.corporation),
+                {requestBody: value.split(',')}
+            )
                 .then(data => {
                     vm.mailInvalidTokenCorporations = data;
                 })
                 .catch(() => {
                 });
         } else if (name === 'mail_missing_character_corporations') {
-            callApi(apis.corporation.userCorporationCorporations.bind(apis.corporation), value.split(','))
+            callApi(
+                apis.corporation.userCorporationCorporations.bind(apis.corporation),
+                {requestBody: value.split(',')}
+            )
                 .then(data => {
                     vm.mailMissingCharacterCorporations = data;
                 })

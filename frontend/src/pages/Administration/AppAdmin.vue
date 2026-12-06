@@ -91,7 +91,7 @@
 </template>
 
 <script>
-import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
+import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Util from "../../classes/Util";
 import Edit  from '../../components/EntityEdit.vue';
@@ -145,7 +145,7 @@ export default {
 
         async create(name) {
             try {
-                const {data} = await callApiWithResponse(apis.app.create.bind(apis.app), name);
+                const data = await callApi(apis.app.create.bind(apis.app), {name: name});
                 this.$refs.editModal.hideModal();
                 this.h.message('App created.', 'success');
                 window.location.hash = `#AppAdmin/${data.id}`;
@@ -163,7 +163,7 @@ export default {
 
         async deleteIt(id) {
             try {
-                await callApi(apis.app.callDelete.bind(apis.app), id);
+                await callApi(apis.app._delete.bind(apis.app), {id: id});
                 this.$refs.editModal.hideModal();
                 this.h.message('App deleted.', 'success');
                 window.location.hash = '#AppAdmin';
@@ -177,7 +177,7 @@ export default {
         },
 
         async rename(id, name) {
-            return callApiWithResponse(apis.app.rename.bind(apis.app), id, name)
+            return callApi(apis.app.rename.bind(apis.app), {id: id, name: name})
                 .then(() => {
                     this.h.message('App renamed.', 'success');
                     this.$refs.editModal.hideModal();

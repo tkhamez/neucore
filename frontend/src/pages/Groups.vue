@@ -107,7 +107,7 @@ export default {
         async apply(groupId) {
             try {
                 try {
-                    return await callApi(apis.player.addApplication.bind(apis.player), groupId);
+                    return await callApi(apis.player.addApplication.bind(apis.player), {gid: groupId});
                 } catch {
                 }
             } finally {
@@ -119,7 +119,7 @@ export default {
         async cancel(groupId) {
             try {
                 try {
-                    return await callApi(apis.player.removeApplication.bind(apis.player), groupId);
+                    return await callApi(apis.player.removeApplication.bind(apis.player), {gid: groupId});
                 } catch {
                 }
             } finally {
@@ -148,7 +148,7 @@ export default {
             this.groupToLeave = null;
             try {
                 try {
-                    return await callApi(apis.player.leaveGroup.bind(apis.player), id);
+                    return await callApi(apis.player.leaveGroup.bind(apis.player), {gid: id});
                 } catch {
                 }
             } finally {

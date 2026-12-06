@@ -104,9 +104,6 @@ jobs:
       - name: Generate OpenAPI client
         if: ${{ github.repository_owner == 'tkhamez' && matrix.php-version == '8.5' }}
         run: cd frontend && ./openapi.sh
-      - name: Install OpenAPI client
-        if: ${{ github.repository_owner == 'tkhamez' && matrix.php-version == '8.5' }}
-        run: cd frontend/neucore-js-client && npm install --ignore-scripts
       - name: Install Frontend
         if: ${{ github.repository_owner == 'tkhamez' && matrix.php-version == '8.5' }}
         run: cd frontend && npm ci

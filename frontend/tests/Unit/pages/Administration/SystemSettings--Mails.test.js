@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import SystemSettingsMails from "../../../../src/pages/Administration/SystemSettings--Mails.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -53,7 +52,7 @@ describe("SystemSettings--Mails.vue", () => {
                 {error: null, data: corporationTwoData, statusCode: 200},
             );
             const {wrapper} = mountMails({store: {settings: mailSettings}});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -61,9 +60,9 @@ describe("SystemSettings--Mails.vue", () => {
                 ["CorporationApi", "userCorporationCorporations"],
                 ["CorporationApi", "userCorporationCorporations"],
             ]);
-            expect(calls[1].args).toEqual([["1"], expect.any(Function)]);
-            expect(calls[2].args).toEqual([["2"], expect.any(Function)]);
-            expect(calls[3].args).toEqual([["3"], expect.any(Function)]);
+            expect(calls[1].args).toEqual([{requestBody: ["1"]}]);
+            expect(calls[2].args).toEqual([{requestBody: ["2"]}]);
+            expect(calls[3].args).toEqual([{requestBody: ["3"]}]);
             expect(wrapper.vm.trackingCorporations).toEqual(trackedCorporationData);
             expect(wrapper.vm.mailInvalidTokenAlliances).toEqual(allianceData);
             expect(wrapper.vm.mailInvalidTokenCorporations).toEqual(corporationOneData);
@@ -105,6 +104,7 @@ describe("SystemSettings--Mails.vue", () => {
             respondApi(null, "", 200);
 
             await wrapper.vm.sendInvalidTokenTestMail();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -124,6 +124,7 @@ describe("SystemSettings--Mails.vue", () => {
             respondApi(null, "Could not send the mail", 200);
 
             await wrapper.vm.sendInvalidTokenTestMail();
+            await flushPromises();
 
             expect(messages).toEqual([{
                 text: "Could not send the mail",
@@ -139,6 +140,7 @@ describe("SystemSettings--Mails.vue", () => {
             respondApi("Error", null, 403);
 
             await wrapper.vm.sendInvalidTokenTestMail();
+            await flushPromises();
 
             expect(calls.length).toBe(2);
             expect(messages).toEqual([]);
@@ -153,6 +155,7 @@ describe("SystemSettings--Mails.vue", () => {
             respondApi(null, "", 200);
 
             await wrapper.vm.sendMissingCharacterTestMail();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
@@ -172,6 +175,7 @@ describe("SystemSettings--Mails.vue", () => {
             respondApi(null, "Could not send the mail", 200);
 
             await wrapper.vm.sendMissingCharacterTestMail();
+            await flushPromises();
 
             expect(messages).toEqual([{
                 text: "Could not send the mail",
@@ -187,6 +191,7 @@ describe("SystemSettings--Mails.vue", () => {
             respondApi("Error", null, 403);
 
             await wrapper.vm.sendMissingCharacterTestMail();
+            await flushPromises();
 
             expect(calls.length).toBe(2);
             expect(messages).toEqual([]);

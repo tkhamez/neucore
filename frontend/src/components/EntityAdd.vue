@@ -138,7 +138,7 @@ async function addAlliCorp(vm) {
     }
 
     try {
-        const data = await callApi(fn, vm.searchSelected.id);
+        const data = await callApi(fn, {id: vm.searchSelected.id});
         vm.addAlliCorpModal.hide();
         vm.h.message(`${vm.addType} "[${data.ticker}] ${data.name}" added.`, 'success');
         vm.$emit('success');

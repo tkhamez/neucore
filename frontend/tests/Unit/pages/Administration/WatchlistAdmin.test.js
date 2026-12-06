@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import WatchlistAdmin from "../../../../src/pages/Administration/WatchlistAdmin.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -65,12 +64,12 @@ describe("WatchlistAdmin.vue", () => {
         it("loads the watchlists on mount and selects the one from the route", async () => {
             respondApi(null, watchlistData, 200);
             const {wrapper} = mountWatchlistAdmin({props: {route: ["WatchlistAdmin", "3", "setting"]}});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["WatchlistApi", "watchlistListAll"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
             expect(wrapper.vm.watchlists).toEqual(watchlistData);
             expect(wrapper.vm.currentWatchlist).toEqual(watchlistData[0]);
             expect(wrapper.vm.contentType).toBe("setting");
@@ -105,7 +104,7 @@ describe("WatchlistAdmin.vue", () => {
                 ["WatchlistApi", "watchlistCreate"],
                 ["WatchlistApi", "watchlistListAll"],
             ]);
-            expect(calls[1].args).toEqual(["My List", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{name: "My List"}]);
             expect(messages).toEqual([{text: "Watchlist created.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(window.location.hash).toBe("#WatchlistAdmin/8");
@@ -150,13 +149,15 @@ describe("WatchlistAdmin.vue", () => {
             respondApi(null, [], 200);
 
             await wrapper.vm.deleteIt(3);
+            // deleteIt() starts the getWatchlists() reload without awaiting it
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["WatchlistApi", "watchlistListAll"],
                 ["WatchlistApi", "watchlistDelete"],
                 ["WatchlistApi", "watchlistListAll"],
             ]);
-            expect(calls[1].args).toEqual([3, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 3}]);
             expect(messages).toEqual([{text: "Watchlist deleted.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(playerChanges).toEqual(["playerChange"]);
@@ -206,7 +207,7 @@ describe("WatchlistAdmin.vue", () => {
                 ["WatchlistApi", "watchlistRename"],
                 ["WatchlistApi", "watchlistListAll"],
             ]);
-            expect(calls[1].args).toEqual([3, "New Name", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 3, name: "New Name"}]);
             expect(messages).toEqual([{text: "Watchlist renamed.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
         });
@@ -238,7 +239,7 @@ describe("WatchlistAdmin.vue", () => {
         it("locks the settings and updates the watchlist data", async () => {
             respondApi(null, watchlistData, 200);
             const {wrapper} = mountWatchlistAdmin({props: {route: ["WatchlistAdmin", "3", "setting"]}});
-            await nextTick();
+            await flushPromises();
             const lockedData = {id: 3, name: "Watchlist Three", lockWatchlistSettings: true};
             respondApi(null, lockedData, 200);
 
@@ -248,7 +249,7 @@ describe("WatchlistAdmin.vue", () => {
                 ["WatchlistApi", "watchlistListAll"],
                 ["WatchlistApi", "watchlistLockWatchlistSettings"],
             ]);
-            expect(calls[1].args).toEqual([3, "1", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 3, lock: "1"}]);
             expect(wrapper.vm.currentWatchlist).toEqual(lockedData);
             expect(wrapper.vm.watchlists).toEqual([lockedData]);
         });
@@ -256,20 +257,20 @@ describe("WatchlistAdmin.vue", () => {
         it("unlocks the settings (lock = '0')", async () => {
             respondApi(null, watchlistData, 200);
             const {wrapper} = mountWatchlistAdmin({props: {route: ["WatchlistAdmin", "3", "setting"]}});
-            await nextTick();
+            await flushPromises();
             const unlockedData = {id: 3, name: "Watchlist Three", lockWatchlistSettings: false};
             respondApi(null, unlockedData, 200);
 
             await wrapper.vm.saveLockWatchlistSettings(false);
 
-            expect(calls[1].args).toEqual([3, "0", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 3, lock: "0"}]);
             expect(wrapper.vm.currentWatchlist).toEqual(unlockedData);
         });
 
         it("reports a failure and keeps the watchlist data", async () => {
             respondApi(null, watchlistData, 200);
             const {wrapper, emitter} = mountWatchlistAdmin({props: {route: ["WatchlistAdmin", "3", "setting"]}});
-            await nextTick();
+            await flushPromises();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 

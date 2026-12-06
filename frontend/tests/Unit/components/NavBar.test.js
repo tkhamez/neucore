@@ -55,7 +55,7 @@ describe("components/NavBar.vue", () => {
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AuthApi", "userAuthPasswordGenerate"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
             expect(wrapper.vm.newPassword).toBe("generated-secret");
             expect(wrapper.vm.passwordError).toBe("");
             expect(wrapper.vm.generatePasswordButtonDisabled).toBe(false);

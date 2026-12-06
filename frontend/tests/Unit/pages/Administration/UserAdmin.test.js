@@ -1,10 +1,9 @@
 // noinspection DuplicatedCode
 
-import {nextTick} from "vue";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import UserAdmin from "../../../../src/pages/Administration/UserAdmin.vue";
 import Data from "../../../../src/classes/Data.js";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -85,12 +84,14 @@ describe("UserAdmin.vue", () => {
             wrapper.vm.playersRole = [{id: 1, name: "Old Account"}];
 
             await wrapper.vm.getPlayerByRole("tracking");
+            // getPlayerByRole() is fire-and-forget; let the request settle
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "withRole"],
             ]);
-            expect(calls[1].args).toEqual(["tracking", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{name: "tracking"}]);
             expect(wrapper.vm.playersRole).toEqual([{id: 9, name: "Role Account"}]);
             expect(wrapper.vm.playersChars).toEqual([]);
             expect(wrapper.vm.searchResult).toEqual([]);
@@ -132,13 +133,13 @@ describe("UserAdmin.vue", () => {
             wrapper.vm.searchResult = [{id: 8, name: "Search Account"}];
 
             wrapper.vm.getPlayers("withCharacters");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "withCharacters"],
             ]);
-            expect(calls[1].args).toEqual([expect.any(Function)]);
+            expect(calls[1].args).toEqual([]);
             expect(wrapper.vm.playersChars).toEqual([{id: 3, name: "With Characters"}]);
             expect(wrapper.vm.activeRole).toBe("");
             expect(wrapper.vm.playersRole).toEqual([]);
@@ -150,7 +151,7 @@ describe("UserAdmin.vue", () => {
             const {wrapper} = mountUserAdmin();
 
             wrapper.vm.getPlayers("withoutCharacters");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -167,7 +168,7 @@ describe("UserAdmin.vue", () => {
             respondApi("Error", null, 500);
 
             wrapper.vm.getPlayers("withCharacters");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.length).toBe(2);
             expect(wrapper.vm.playersChars).toEqual([{id: 3, name: "With Characters"}]);
@@ -198,12 +199,11 @@ describe("UserAdmin.vue", () => {
             });
             const playerChanges = collectPlayerChanges(emitter);
             respondApi(null, {...playerEditData, name: "Reloaded"}, 200);
-            await nextTick(); // let the route-based getPlayer() finish
+            await flushPromises(); // let the route-based getPlayer() finish
             wrapper.vm.playerEdit = {...playerEditData};
 
             wrapper.vm.changePlayerAttribute("userPlayerAddRole", "tracking");
-            await nextTick();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -214,9 +214,8 @@ describe("UserAdmin.vue", () => {
                 ["PlayerApi", "groupsDisabledById"],
             ]);
             // the mutation and the reload both target the player from the route
-            expect(calls[3].args[0]).toBe(7);
-            expect(calls[3].args[1]).toBe("tracking");
-            expect(calls[4].args[0]).toBe(7);
+            expect(calls[3].args).toEqual([{id: 7, name: "tracking"}]);
+            expect(calls[4].args).toEqual([{id: 7}]);
             expect(wrapper.vm.playerEdit.name).toBe("Reloaded");
             expect(playerChanges).toEqual([]); // logged-in player (id 0) is not affected
         });
@@ -226,11 +225,11 @@ describe("UserAdmin.vue", () => {
                 props: {route: ["UserAdmin", "7"], authChar: {id: 900, name: "Auth Character"}},
             });
             respondApi(null, playerEditData, 200);
-            await nextTick(); // let the route-based getPlayer() finish
+            await flushPromises(); // let the route-based getPlayer() finish
             wrapper.vm.playerEdit = {...playerEditData};
 
             wrapper.vm.changePlayerAttribute("userPlayerRemoveRole", "tracking");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -240,8 +239,7 @@ describe("UserAdmin.vue", () => {
                 ["PlayerApi", "showById"],
                 ["PlayerApi", "groupsDisabledById"],
             ]);
-            expect(calls[3].args[0]).toBe(7);
-            expect(calls[3].args[1]).toBe("tracking");
+            expect(calls[3].args).toEqual([{id: 7, name: "tracking"}]);
         });
 
         it("warns about required groups on 400 and still reloads", async () => {
@@ -250,11 +248,11 @@ describe("UserAdmin.vue", () => {
             });
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
-            await nextTick(); // let the route-based getPlayer() finish
+            await flushPromises(); // let the route-based getPlayer() finish
             wrapper.vm.playerEdit = {...playerEditData};
 
             wrapper.vm.changePlayerAttribute("userPlayerAddRole", "tracking");
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "userSettingsEveLoginList",
@@ -275,13 +273,11 @@ describe("UserAdmin.vue", () => {
             const messages = collectMessages(emitter);
             const playerChanges = collectPlayerChanges(emitter);
             respondApi("Error", null, 500);
-            await nextTick(); // let the route-based getPlayer() finish
-            await nextTick(); // ...including the hop-2 .catch of the failed showById
+            await flushPromises(); // let the route-based getPlayer() finish
             wrapper.vm.playerEdit = {...playerEditData};
 
             wrapper.vm.changePlayerAttribute("userPlayerAddRole", "tracking");
-            await nextTick();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => call.method)).toEqual([
                 "userSettingsEveLoginList",
@@ -309,7 +305,7 @@ describe("UserAdmin.vue", () => {
             respondApi(null, playerEditData, 200);
 
             wrapper.vm.changePlayerAttribute("userPlayerAddRole", "tracking");
-            await nextTick();
+            await flushPromises();
 
             expect(playerChanges).toEqual(["playerChange"]);
         });
@@ -342,15 +338,15 @@ describe("UserAdmin.vue", () => {
             respondApi(null, player, 200);
 
             await wrapper.setProps({route: ["UserAdmin", "7"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "showById"],
                 ["PlayerApi", "groupsDisabledById"],
             ]);
-            expect(calls[1].args).toEqual([7, expect.any(Function)]);
-            expect(calls[2].args).toEqual([7, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 7}]);
+            expect(calls[2].args).toEqual([{id: 7}]);
             expect(wrapper.vm.playerEdit).toEqual(player);
             expect(wrapper.vm.playerEditDeactivated).toEqual(player);
             // the movement objects are the original response objects, mutated
@@ -374,14 +370,14 @@ describe("UserAdmin.vue", () => {
             respondApi("Error", null, 500);
 
             await wrapper.setProps({route: ["UserAdmin", "7"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "showById"],
                 ["PlayerApi", "groupsDisabledById"],
             ]);
-            expect(calls[1].args).toEqual([7, expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: 7}]);
             expect(wrapper.vm.playerEdit).toBeNull();
             expect(wrapper.vm.playerEditDeactivated).toEqual({}); // no assignment on error
             expect(messages).toEqual([]);
@@ -394,12 +390,12 @@ describe("UserAdmin.vue", () => {
             respondApi(null, playerEditData, 200);
 
             await wrapper.setProps({route: ["UserAdmin", "7"]});
-            await nextTick();
+            await flushPromises();
             expect(wrapper.vm.playerEditDeactivated).toEqual(playerEditData);
 
             respondApi("Error", null, 500);
             await wrapper.setProps({route: ["UserAdmin", "8"]});
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
@@ -408,8 +404,8 @@ describe("UserAdmin.vue", () => {
                 ["PlayerApi", "showById"],
                 ["PlayerApi", "groupsDisabledById"],
             ]);
-            expect(calls[3].args[0]).toBe(8);
-            expect(calls[4].args[0]).toBe(8);
+            expect(calls[3].args).toEqual([{id: 8}]);
+            expect(calls[4].args).toEqual([{id: 8}]);
             expect(wrapper.vm.playerEdit).toBeNull();
             expect(wrapper.vm.playerEditDeactivated).toEqual(playerEditData); // kept
             expect(messages).toEqual([]);
@@ -425,19 +421,19 @@ describe("UserAdmin.vue", () => {
             const logins = [{id: 1, name: "Main Login"}];
             respondApi(null, logins, 200);
             const {wrapper} = mountUserAdmin();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["SettingsApi", "userSettingsEveLoginList"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
             expect(wrapper.vm.eveLogins).toEqual(logins);
         });
 
         it("keeps eveLogins null when the request fails", async () => {
             respondApi("Error", null, 500);
             const {wrapper} = mountUserAdmin();
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.vm.eveLogins).toBeNull();
         });
@@ -471,7 +467,7 @@ describe("UserAdmin.vue", () => {
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["CharacterApi", "userCharacterAdd"],
             ]);
-            expect(calls[1].args).toEqual(["999", expect.any(Function)]);
+            expect(calls[1].args).toEqual([{id: "999"}]);
             expect(messages).toEqual([{text: "Account with character created.", type: "success", timeout: 2500}]);
             expect(hide).toHaveBeenCalledOnce();
         });

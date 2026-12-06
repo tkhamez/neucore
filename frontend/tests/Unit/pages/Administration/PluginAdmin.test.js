@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import PluginAdmin from "../../../../src/pages/Administration/PluginAdmin.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -125,7 +124,7 @@ describe("PluginAdmin.vue", () => {
                 {error: null, data: configurationsData, statusCode: 200},
             );
             const {wrapper} = mountPluginAdmin();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -140,8 +139,7 @@ describe("PluginAdmin.vue", () => {
 
         it("loads the plugin from the route when the player has the plugin-admin role", async () => {
             const {wrapper} = mountWithPluginLoaded();
-            await nextTick();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PluginAdminApi", "pluginAdminList"],
@@ -149,7 +147,7 @@ describe("PluginAdmin.vue", () => {
                 ["PluginAdminApi", "pluginAdminConfigurations"],
                 ["PluginAdminApi", "pluginAdminGet"],
             ]);
-            expect(calls[3].args).toEqual(["3", expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: "3"}]);
             expect(wrapper.vm.activePlugin).toEqual(pluginData);
             expect(wrapper.vm.isService).toBe(true);
             expect(wrapper.vm.requiredGroups).toEqual([groupsData[0]]);
@@ -207,7 +205,7 @@ describe("PluginAdmin.vue", () => {
                 ["PluginAdminApi", "pluginAdminCreate"],
                 ["PluginAdminApi", "pluginAdminList"],
             ]);
-            expect(calls[3].args).toEqual(["my plugin", expect.any(Function)]);
+            expect(calls[3].args).toEqual([{name: "my plugin"}]);
             expect(window.location.hash).toBe("#PluginAdmin/7");
             expect(editCalls).toEqual(["hideModal"]);
             expect(settingsChanges).toEqual(["settingsChange"]);
@@ -258,7 +256,7 @@ describe("PluginAdmin.vue", () => {
                 ["PluginAdminApi", "pluginAdminDelete"],
                 ["PluginAdminApi", "pluginAdminList"],
             ]);
-            expect(calls[3].args).toEqual([3, expect.any(Function)]);
+            expect(calls[3].args).toEqual([{id: 3}]);
             expect(window.location.hash).toBe("#PluginAdmin");
             expect(editCalls).toEqual(["hideModal"]);
             expect(settingsChanges).toEqual(["settingsChange"]);
@@ -282,7 +280,7 @@ describe("PluginAdmin.vue", () => {
     describe("rename()", () => {
         it("renames the plugin and reloads the list and the plugin", async () => {
             const {wrapper, emitter, editCalls} = mountWithPluginLoaded();
-            await nextTick();
+            await flushPromises();
             const messages = collectMessages(emitter);
 
             queueResponses(
@@ -301,7 +299,7 @@ describe("PluginAdmin.vue", () => {
                 ["PluginAdminApi", "pluginAdminList"],
                 ["PluginAdminApi", "pluginAdminGet"],
             ]);
-            expect(calls[4].args).toEqual([3, "New Name", expect.any(Function)]);
+            expect(calls[4].args).toEqual([{id: 3, name: "New Name"}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(messages).toEqual([{text: "Plugin renamed.", type: "success", timeout: 1500}]);
         });
@@ -334,8 +332,7 @@ describe("PluginAdmin.vue", () => {
     describe("saveConfiguration()", () => {
         it("saves the configuration and reloads the list and the plugin", async () => {
             const {wrapper, emitter, editCalls} = mountWithPluginLoaded();
-            await nextTick();
-            await nextTick();
+            await flushPromises();
             const messages = collectMessages(emitter);
 
             wrapper.vm.URLs = [
@@ -370,19 +367,14 @@ describe("PluginAdmin.vue", () => {
                 ["PluginAdminApi", "pluginAdminList"],
                 ["PluginAdminApi", "pluginAdminGet"],
             ]);
-            expect(calls[4].args).toEqual([
-                3,
-                {configuration: JSON.stringify(expectedConfiguration)},
-                expect.any(Function),
-            ]);
+            expect(calls[4].args).toEqual([{id: 3, _configuration: expectedConfiguration}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(messages).toEqual([{text: "Configuration updated.", type: "success", timeout: 1500}]);
         });
 
         it("reports a 400 as 'Missing name.' (same message as create/rename)", async () => {
             const {wrapper, emitter} = mountWithPluginLoaded();
-            await nextTick();
-            await nextTick();
+            await flushPromises();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 400);
 
@@ -394,8 +386,7 @@ describe("PluginAdmin.vue", () => {
 
         it("reports other errors as 'Error updating configuration.'", async () => {
             const {wrapper, emitter} = mountWithPluginLoaded();
-            await nextTick();
-            await nextTick();
+            await flushPromises();
             const messages = collectMessages(emitter);
             respondApi("Error", null, 500);
 

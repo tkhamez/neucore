@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import Statistics from "../../../../src/pages/Administration/Statistics.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -107,7 +106,7 @@ describe("Statistics.vue", () => {
         const data = responseData();
         queueMountResponses(data);
         const {wrapper} = mountStatistics();
-        await nextTick(); // let the watchers triggered by mounted() run
+        await flushPromises(); // let the watchers triggered by mounted() run
 
         expect(calls.map(call => [call.className, call.method])).toEqual([
             ["StatisticsApi", "statisticsPlayerLogins"],
@@ -116,11 +115,11 @@ describe("Statistics.vue", () => {
             ["StatisticsApi", "statisticsTotalDailyAppRequests"],
             ["StatisticsApi", "statisticsHourlyAppRequests"],
         ]);
-        expect(calls[0].args).toEqual([{until: wrapper.vm.untilPlayerLogins, periods: 12}, expect.any(Function)]);
-        expect(calls[1].args).toEqual([{until: wrapper.vm.untilTotalMonthlyApp, periods: 12}, expect.any(Function)]);
-        expect(calls[2].args).toEqual([{until: wrapper.vm.untilMonthlyAppRequests, periods: 12}, expect.any(Function)]);
-        expect(calls[3].args).toEqual([{until: wrapper.vm.untilTotalDailyApp, periods: 4}, expect.any(Function)]);
-        expect(calls[4].args).toEqual([{until: wrapper.vm.untilHourlyAppRequests, periods: 7}, expect.any(Function)]);
+        expect(calls[0].args).toEqual([{until: wrapper.vm.untilPlayerLogins, periods: 12}]);
+        expect(calls[1].args).toEqual([{until: wrapper.vm.untilTotalMonthlyApp, periods: 12}]);
+        expect(calls[2].args).toEqual([{until: wrapper.vm.untilMonthlyAppRequests, periods: 12}]);
+        expect(calls[3].args).toEqual([{until: wrapper.vm.untilTotalDailyApp, periods: 4}]);
+        expect(calls[4].args).toEqual([{until: wrapper.vm.untilHourlyAppRequests, periods: 7}]);
 
         // the response arrays are reversed (ascending to descending) in place
         expect(wrapper.vm.csvData.playerLogins).toEqual([
@@ -155,7 +154,7 @@ describe("Statistics.vue", () => {
         respondApi("Error", null, 403);
         const {wrapper, emitter} = mountStatistics();
         const messages = collectMessages(emitter);
-        await nextTick(); // let the watchers triggered by mounted() run
+        await flushPromises(); // let the watchers triggered by mounted() run
 
         expect(calls.length).toBe(5);
         expect(wrapper.vm.csvData.playerLogins).toEqual([]);
@@ -170,14 +169,14 @@ describe("Statistics.vue", () => {
         echartsInit.mockReturnValue(fakeChart());
         queueMountResponses(responseData());
         const {wrapper} = mountStatistics();
-        await nextTick(); // let the watchers triggered by mounted() run
+        await flushPromises(); // let the watchers triggered by mounted() run
 
         respondApi(null, responseData().playerLogins, 200);
         wrapper.vm.periodsPlayerLogins = 11;
-        await nextTick();
+        await flushPromises();
 
         expect(calls.length).toBe(6);
-        expect(calls[5].args).toEqual([{until: wrapper.vm.untilPlayerLogins, periods: 11}, expect.any(Function)]);
+        expect(calls[5].args).toEqual([{until: wrapper.vm.untilPlayerLogins, periods: 11}]);
         expect(wrapper.vm.csvData.playerLogins).toEqual([
             ["Month", "Total logins", "Unique logins"],
             ["2026-11", 12, 6],

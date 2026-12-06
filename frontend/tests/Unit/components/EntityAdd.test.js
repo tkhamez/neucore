@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import EntityAdd from "../../../src/components/EntityAdd.vue";
-import {mountWithGlobals} from "../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../mocks/neucoreJsClient.js"));
@@ -39,12 +38,12 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Corporation";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 12345};
-        await nextTick();
+        await flushPromises();
 
         expect(calls).toEqual([{
             className: "CorporationApi",
             method: "userCorporationAdd",
-            args: [12345, expect.any(Function)],
+            args: [{id: 12345}],
         }]);
     });
 
@@ -54,12 +53,12 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Alliance";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 6789};
-        await nextTick();
+        await flushPromises();
 
         expect(calls).toEqual([{
             className: "AllianceApi",
             method: "add",
-            args: [6789, expect.any(Function)],
+            args: [{id: 6789}],
         }]);
     });
 
@@ -67,7 +66,7 @@ describe("EntityAdd addAlliCorp", () => {
         const {wrapper} = mountEntityAdd();
         wrapper.vm.addType = "Unknown";
         wrapper.vm.searchSelected = {id: 1};
-        await nextTick();
+        await flushPromises();
 
         expect(calls).toEqual([]);
     });
@@ -78,9 +77,9 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Corporation";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 1};
-        await nextTick();
+        await flushPromises();
         wrapper.vm.searchSelected = null;
-        await nextTick();
+        await flushPromises();
 
         expect(calls).toHaveLength(1);
     });
@@ -92,7 +91,7 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Corporation";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 12345};
-        await nextTick();
+        await flushPromises();
 
         expect(wrapper.vm.addAlliCorpModal.hide).toHaveBeenCalledOnce();
         expect(messages).toEqual([
@@ -108,7 +107,7 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Alliance";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 6789};
-        await nextTick();
+        await flushPromises();
 
         expect(messages).toEqual([{text: "Alliance already exist.", type: "warning", timeout: null}]);
         expect(wrapper.vm.addAlliCorpModal.hide).not.toHaveBeenCalled();
@@ -122,7 +121,7 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Corporation";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 12345};
-        await nextTick();
+        await flushPromises();
 
         expect(messages).toEqual([{text: "Corporation not found.", type: "danger", timeout: null}]);
         expect(wrapper.vm.addAlliCorpModal.hide).not.toHaveBeenCalled();
@@ -136,7 +135,7 @@ describe("EntityAdd addAlliCorp", () => {
         wrapper.vm.addType = "Corporation";
         wrapper.vm.addAlliCorpModal = {hide: vi.fn()};
         wrapper.vm.searchSelected = {id: 12345};
-        await nextTick();
+        await flushPromises();
 
         expect(messages).toEqual([{text: "Error adding Corporation.", type: "danger", timeout: null}]);
         expect(wrapper.vm.addAlliCorpModal.hide).not.toHaveBeenCalled();

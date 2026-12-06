@@ -89,7 +89,7 @@ export default {
         }, 250),
 
         changeSetting(name, value) {
-            callApi(apis.settings.systemChange.bind(apis.settings), name, value)
+            callApi(apis.settings.systemChange.bind(apis.settings), {name: name, value: value})
                 .catch(error => {
                     if (error.status === 403) {
                         this.h.message('Unauthorized.', 'error');

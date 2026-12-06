@@ -1,7 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {nextTick} from "vue";
 import TrackingAdmin from "../../../../src/pages/Administration/TrackingAdmin.vue";
-import {mountWithGlobals} from "../../../helpers.js";
+import {flushPromises, mountWithGlobals} from "../../../helpers.js";
 import {calls, resetApiMock, respondApi} from "../../../mocks/neucoreJsClient.js";
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
@@ -38,12 +37,12 @@ describe("TrackingAdmin.vue", () => {
             ];
             respondApi(null, corporationData, 200);
             const {wrapper} = mountTrackingAdmin();
-            await nextTick();
+            await flushPromises();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["CorporationApi", "corporationAllTrackedCorporations"],
             ]);
-            expect(calls[0].args).toEqual([expect.any(Function)]);
+            expect(calls[0].args).toEqual([]);
             expect(wrapper.vm.corporations).toEqual(corporationData);
         });
 

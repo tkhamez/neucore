@@ -46,7 +46,7 @@ describe("MemberData/Characters.vue", () => {
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["PlayerApi", "playerGroupCharactersByAccount"],
             ]);
-            expect(calls[0].args).toEqual(["Main Char\nAlt One", expect.any(Function)]);
+            expect(calls[0].args).toEqual([{body: "Main Char\nAlt One"}]);
             expect(wrapper.vm.listResult).toEqual(listResult);
         });
 
