@@ -41,7 +41,10 @@ class PluginConfigurationFile extends PluginConfiguration implements \JsonSerial
      *
      * @var string[]
      */
-    #[OA\Property(enum: ['general', 'service'])]
+    #[OA\Property(
+        type: 'array',
+        items: new OA\Items(type: 'string', enum: ['general', 'service']),
+    )]
     public array $types = [];
 
     public string $phpClass = '';
@@ -56,7 +59,10 @@ class PluginConfigurationFile extends PluginConfiguration implements \JsonSerial
     /**
      * @var string[]
      */
-    #[OA\Property(enum: ['username', 'password', 'email', 'status', 'name'])]
+    #[OA\Property(
+        type: 'array',
+        items: new OA\Items(type: 'string', enum: ['username', 'password', 'email', 'status', 'name']),
+    )]
     public array $properties = [];
 
     #[OA\Property]
@@ -65,7 +71,10 @@ class PluginConfigurationFile extends PluginConfiguration implements \JsonSerial
     /**
      * @var string[]
      */
-    #[OA\Property(enum: ['update-account', 'reset-password'])]
+    #[OA\Property(
+        type: 'array',
+        items: new OA\Items(type: 'string', enum: ['update-account', 'reset-password']),
+    )]
     public array $actions = [];
 
     /**
