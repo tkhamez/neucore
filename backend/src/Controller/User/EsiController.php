@@ -171,6 +171,12 @@ class EsiController extends BaseController
                 schema: new OA\Schema(type: 'integer'),
             ),
             new OA\Parameter(
+                name: 'login',
+                description: 'The EVE login name.',
+                in: 'query',
+                schema: new OA\Schema(type: 'string'),
+            ),
+            new OA\Parameter(
                 name: 'route',
                 description: 'The ESI route.',
                 in: 'query',
