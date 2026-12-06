@@ -39,6 +39,9 @@ dd mm yyyy
 **Fixes**
 
 - Readded missing redirect parameter to login links from Markdown.
+- ESI page: routes that exist for both GET and POST can now be selected (the multiselect
+  tracked by the shared path, so selecting the second variant cleared the selection); clearing
+  the route selection no longer breaks the page.
 
 **Development**
 

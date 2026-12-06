@@ -34,7 +34,7 @@
                     only GET and POST request are implemented.
                 </small>
                 <multiselect v-model="selectedPath" :options="paths" :loading="false"
-                             label="name" track-by="path" id="esiRoute"
+                             label="name" track-by="name" id="esiRoute"
                              placeholder="Select route"></multiselect>
                 <br>
                 <select class="form-select" v-model="httpMethod">
@@ -135,6 +135,10 @@ export default {
 
     watch: {
         selectedPath() {
+            if (!this.selectedPath) {
+                this.esiRoute = '';
+                return;
+            }
             this.esiRoute = this.selectedPath.path;
             if (this.selectedPath.name.indexOf('GET') === 0) {
                 this.httpMethod = 'GET';
