@@ -112,24 +112,6 @@ describe("AppAdmin.vue", () => {
             expect(window.location.hash).toBe("#AppAdmin/99");
         });
 
-        it("reports an existing app name as an error", async () => {
-            respondApi(null, appListData, 200);
-            const {wrapper, emitter, editCalls} = mountAppAdmin();
-            const messages = collectMessages(emitter);
-            respondApi("Error", null, 409);
-
-            await wrapper.vm.create("App Five");
-
-            expect(calls.map(call => [call.className, call.method])).toEqual([
-                ["AppApi", "userAppAll"],
-                ["AppApi", "userAppCreate"],
-            ]);
-            expect(messages).toEqual([
-                {text: "An app with this name already exists.", type: "danger", timeout: null},
-            ]);
-            expect(editCalls).toEqual([]);
-        });
-
         it("reports an invalid name as an error", async () => {
             respondApi(null, appListData, 200);
             const {wrapper, emitter} = mountAppAdmin();
@@ -221,19 +203,6 @@ describe("AppAdmin.vue", () => {
             expect(messages).toEqual([{text: "App renamed.", type: "success", timeout: 1500}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(playerChanges).toEqual(["playerChange"]);
-        });
-
-        it("reports an existing app name as an error", async () => {
-            respondApi(null, appListData, 200);
-            const {wrapper, emitter} = mountAppAdmin();
-            const messages = collectMessages(emitter);
-            respondApi("Error", null, 409);
-
-            await wrapper.vm.rename(5, "App Six");
-
-            expect(messages).toEqual([
-                {text: "An app with this name already exists.", type: "danger", timeout: null},
-            ]);
         });
 
         it("reports an invalid app name as an error", async () => {

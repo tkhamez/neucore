@@ -151,9 +151,7 @@ export default {
                 window.location.hash = `#AppAdmin/${data.id}`;
                 getApps(this);
             } catch (error) {
-                if (error.status === 409) {
-                    this.h.message('An app with this name already exists.', 'error');
-                } else if (error.status === 400) {
+                if (error.status === 400) {
                     this.h.message('Invalid name.', 'error');
                 } else {
                     this.h.message('Error creating app.', 'error');
@@ -185,9 +183,7 @@ export default {
                     getApps(this);
                 })
                 .catch(error => {
-                    if (error.status === 409) {
-                        this.h.message('An app with this name already exists.', 'error');
-                    } else if (error.status === 400) {
+                    if (error.status === 400) {
                         this.h.message('Invalid app name.', 'error');
                     } else {
                         this.h.message('Error renaming app.', 'error');
