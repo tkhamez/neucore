@@ -57,7 +57,7 @@ class RepositoryFactory
 
     public static function getInstance(ObjectManager $objectManager): self
     {
-        if (self::$instance === null) {
+        if (self::$instance === null || self::$instance->objectManager !== $objectManager) {
             self::$instance = new self($objectManager);
         }
         return self::$instance;

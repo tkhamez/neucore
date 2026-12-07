@@ -50,6 +50,7 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use Slim\App;
 use Symfony\Component\Console\Application as ConsoleApplication;
@@ -227,11 +228,11 @@ class Application
         return $this->container;
     }
 
-    public function runWebApp(): void
+    public function runWebApp(?ServerRequestInterface $request = null): void
     {
         $this->runEnv = self::RUN_WEB;
         try {
-            $this->getApp()->run();
+            $this->getApp()->run($request);
         } catch (Throwable $e) {
             $this->logException($e);
             if (!headers_sent()) {
