@@ -222,6 +222,7 @@ Select and table to add and remove objects from other objects.
 import {toRef} from "vue";
 import {Modal} from "bootstrap";
 import Multiselect from '@suadelabs/vue3-multiselect';
+import {RELATION_MUTATION, TABLE_CONTENT} from "../classes/EntityRelationApi";
 import {apis, callApi} from "../classes/NeucoreApi";
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
@@ -459,89 +460,20 @@ export default {
         async getTableContent() {
             this.tableContent = [];
 
-            let fn;
-            if (this.type === 'Group' && this.contentType === 'managers') {
-                fn = apis.group.userGroupManagers.bind(apis.group);
-            } else if (this.type === 'App' && this.contentType === 'managers') {
-                fn = apis.app.userAppManagers.bind(apis.app);
-            } else if (this.type === 'Group' && this.contentType === 'corporations') {
-                fn = apis.group.corporations.bind(apis.group);
-            } else if (this.type === 'Group' && this.contentType === 'alliances') {
-                fn = apis.group.alliances.bind(apis.group);
-            } else if (
-                this.type === 'App'
-                && (
-                    this.contentType === 'groups'
-                    || this.contentType === 'roles'
-                    || this.contentType === 'eveLogins'
-                    || this.contentType === 'corporations'
-                    || this.contentType === 'accessGroups'
-                )
-            ) {
-                fn = apis.app.userAppShow.bind(apis.app);
-            } else if (this.type === 'Player' && this.contentType === 'groups') {
-                fn = apis.player.showById.bind(apis.player);
-            } else if (this.type === 'Group' && this.contentType === 'requiredGroups') {
-                fn = apis.group.requiredGroups.bind(apis.group);
-            } else if (this.type === 'Group' && this.contentType === 'forbiddenGroups') {
-                fn = apis.group.userGroupForbiddenGroups.bind(apis.group);
-            } else if (this.type === 'Corporation' && this.contentType === 'groups') {
-                fn = apis.corporation.getGroupsTracking.bind(apis.corporation);
-            } else if (this.type === 'Watchlist' && this.contentType === 'groups') {
-                fn = apis.watchlist.watchlistGroupList.bind(apis.watchlist);
-            } else if (this.type === 'Watchlist' && this.contentType === 'groupsManage') {
-                fn = apis.watchlist.watchlistManagerGroupList.bind(apis.watchlist);
-            } else if (this.type === 'Watchlist' && this.contentType === 'alliances') {
-                fn = apis.watchlist.watchlistAllianceList.bind(apis.watchlist);
-            } else if (this.type === 'Watchlist' && this.contentType === 'corporations') {
-                fn = apis.watchlist.watchlistCorporationList.bind(apis.watchlist);
-            } else if (
-                (this.type === 'WatchlistKicklist' || this.type === 'WatchlistAllowlist') &&
-                this.contentType === 'alliances'
-            ) {
-                fn = this.type === 'WatchlistKicklist' ?
-                    apis.watchlist.watchlistKicklistAllianceList.bind(apis.watchlist) :
-                    apis.watchlist.watchlistAllowlistAllianceList.bind(apis.watchlist);
-            } else if (
-                (this.type === 'WatchlistKicklist' || this.type === 'WatchlistAllowlist') &&
-                this.contentType === 'corporations'
-            ) {
-                fn = this.type === 'WatchlistKicklist' ?
-                    apis.watchlist.watchlistKicklistCorporationList.bind(apis.watchlist) :
-                    apis.watchlist.watchlistAllowlistCorporationList.bind(apis.watchlist);
-            } else if (this.type === 'Role') {
-                fn = apis.role.userRoleRequiredGroups.bind(apis.role);
-            }
-            if (!fn) {
+            const entry = TABLE_CONTENT[`${this.type}|${this.contentType}`] ?? TABLE_CONTENT[this.type];
+            if (!entry) {
                 return;
             }
 
-            const params = this.type === 'Role' ? {roleName: this.typeName} : {id: this.typeId};
+            const params = entry.param === 'typeName' ? {roleName: this.typeName} : {id: this.typeId};
             try {
-                const data = await callApi(fn, params);
-                if (this.type === 'App' && this.contentType === 'groups') {
-                    this.tableContent = data.groups;
-                } else if (this.type === 'App' && this.contentType === 'roles') {
-                    // transform string to object and remove "app" role
-                    const roles = [];
-                    for (const role of data.roles) {
-                        if (role !== 'app') {
-                            roles.push({ id: role, name: role });
-                        }
-                    }
-                    this.tableContent = roles;
-                } else if (this.type === 'App' && this.contentType === 'eveLogins') {
-                    this.tableContent = data.eveLogins;
-                } else if (this.type === 'App' && this.contentType === 'corporations') {
-                    this.tableContent = data.corporations || [];
-                } else if (this.type === 'App' && this.contentType === 'accessGroups') {
-                    this.tableContent = data.accessGroups || [];
-                }  else if (this.type === 'Player') {
+                const data = await callApi(entry.method, params);
+                if (this.type === 'Player') {
                     this.tableContent = data.groups;
                     this.$emit('activePlayer', data); // pass data to parent
-                }  else {
-                    this.tableContent = data;
+                    return;
                 }
+                this.tableContent = entry.transform ? entry.transform(data) : data;
             } catch { // 403 usually
                 if (this.type === 'Player') {
                     this.$emit('activePlayer', null); // pass data to parent
@@ -603,202 +535,23 @@ export default {
          * @param {string} action "add" or "remove"
          */
         async addOrRemoveEntityToEntity(id, action) {
-            let fn;
-            let params;
-            let on400;
-            if (
-                this.type === 'App' &&
-                (this.contentType === 'groups' || this.contentType === 'roles' || this.contentType === 'eveLogins')
-            ) {
-                if (this.contentType === 'groups') {
-                    if (action === 'add') {
-                        fn = apis.app.userAppAddGroup.bind(apis.app);
-                    } else {
-                        fn = apis.app.userAppRemoveGroup.bind(apis.app);
-                    }
-                    params = {id: this.typeId, gid: id};
-                } else if (this.contentType === 'roles') {
-                    if (action === 'add') {
-                        fn = apis.app.userAppAddRole.bind(apis.app);
-                    } else {
-                        fn = apis.app.userAppRemoveRole.bind(apis.app);
-                    }
-                    params = {id: this.typeId, name: id};
-                } else if (this.contentType === 'eveLogins') {
-                    if (action === 'add') {
-                        fn = apis.app.userAppAddEveLogin.bind(apis.app);
-                    } else {
-                        fn = apis.app.userAppRemoveEveLogin.bind(apis.app);
-                    }
-                    params = {id: this.typeId, eveLoginId: id};
-                }
-            } else if (this.type === 'Player') {
-                if (action === 'add') {
-                    fn = apis.group.addMember.bind(apis.group);
-                    on400 = Data.messages.errorRequiredForbiddenGroup;
-                } else {
-                    fn = apis.group.removeMember.bind(apis.group);
-                }
-                params = {id: id, pid: this.typeId};
-            } else if (
-                this.type === 'Group' &&
-                (this.contentType === 'corporations' || this.contentType === 'alliances')
-            ) {
-                if (this.contentType === 'corporations') {
-                    if (action === 'add') {
-                        fn = apis.corporation.userCorporationAddGroup.bind(apis.corporation);
-                    } else {
-                        fn = apis.corporation.userCorporationRemoveGroup.bind(apis.corporation);
-                    }
-                } else if (this.contentType === 'alliances') {
-                    if (action === 'add') {
-                        fn = apis.alliance.addGroup.bind(apis.alliance);
-                    } else {
-                        fn = apis.alliance.removeGroup.bind(apis.alliance);
-                    }
-                }
-                params = {id: id, gid: this.typeId};
-            } else if (
-                this.type === 'Group' &&
-                (this.contentType === 'requiredGroups' || this.contentType === 'forbiddenGroups')
-            ) {
-                if (this.contentType === 'requiredGroups') {
-                    if (action === 'add') {
-                        fn = apis.group.addRequiredGroup.bind(apis.group);
-                    } else {
-                        fn = apis.group.removeRequiredGroup.bind(apis.group);
-                    }
-                } else {
-                    if (action === 'add') {
-                        fn = apis.group.userGroupAddForbiddenGroup.bind(apis.group);
-                    } else {
-                        fn = apis.group.userGroupRemoveForbiddenGroup.bind(apis.group);
-                    }
-                }
-                params = {id: this.typeId, groupId: id};
-            } else if (this.type === 'App' && this.contentType === 'corporations') {
-                if (action === 'add') {
-                    fn = apis.app.userAppAddCorporation.bind(apis.app);
-                } else {
-                    fn = apis.app.userAppRemoveCorporation.bind(apis.app);
-                }
-                params = {id: this.typeId, corporationId: id};
-            } else if (this.type === 'App' && this.contentType === 'accessGroups') {
-                if (action === 'add') {
-                    fn = apis.app.userAppAddAccessGroup.bind(apis.app);
-                } else {
-                    fn = apis.app.userAppRemoveAccessGroup.bind(apis.app);
-                }
-                params = {id: this.typeId, groupId: id};
-            } else if (this.contentType === 'managers') {
-                if (this.type === 'Group') {
-                    if (action === 'add') {
-                        fn = apis.group.userGroupAddManager.bind(apis.group);
-                        on400 = Data.messages.errorRoleRequiredGroup;
-                    } else {
-                        fn = apis.group.userGroupRemoveManager.bind(apis.group);
-                    }
-                } else if (this.type === 'App') {
-                    if (action === 'add') {
-                        fn = apis.app.userAppAddManager.bind(apis.app);
-                        on400 = Data.messages.errorRoleRequiredGroup;
-                    } else {
-                        fn = apis.app.userAppRemoveManager.bind(apis.app);
-                    }
-                }
-                params = {id: this.typeId, pid: id};
-            } else if (this.type === 'Corporation') {
-                if (action === 'add') {
-                    fn = apis.corporation.addGroupTracking.bind(apis.corporation);
-                } else {
-                    fn = apis.corporation.removeGroupTracking.bind(apis.corporation);
-                }
-                params = {id: this.typeId, groupId: id};
-            } else if (
-                this.type === 'Watchlist' ||
-                this.type === 'WatchlistKicklist' ||
-                this.type === 'WatchlistAllowlist'
-            ) {
-                if (this.type === 'Watchlist') {
-                    if (this.contentType === 'groups') {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistGroupAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistGroupRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, group: id};
-                    } else if (this.contentType === 'groupsManage') {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistManagerGroupAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistManagerGroupRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, group: id};
-                    } else if (this.contentType === 'alliances') {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistAllianceAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistAllianceRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, alliance: id};
-                    } else {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistCorporationAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistCorporationRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, corporation: id};
-                    }
-                } else if (this.type === 'WatchlistKicklist') {
-                    if (this.contentType === 'alliances') {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistKicklistAllianceAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistKicklistAllianceRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, alliance: id};
-                    } else {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistKicklistCorporationAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistKicklistCorporationRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, corporation: id};
-                    }
-                } else if (this.type === 'WatchlistAllowlist') {
-                    if (this.contentType === 'alliances') {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistAllowlistAllianceAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistAllowlistAllianceRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, alliance: id};
-                    } else {
-                        if (action === 'add') {
-                            fn = apis.watchlist.watchlistAllowlistCorporationAdd.bind(apis.watchlist);
-                        } else {
-                            fn = apis.watchlist.watchlistAllowlistCorporationRemove.bind(apis.watchlist);
-                        }
-                        params = {id: this.typeId, corporation: id};
-                    }
-                }
-            } else if (this.type === 'Role') {
-                if (action === 'add') {
-                    fn = apis.role.userRoleAddRequiredGroup.bind(apis.role);
-                } else {
-                    fn = apis.role.userRoleRemoveRequiredGroup.bind(apis.role);
-                }
-                params = {roleName: this.typeName, groupId: id};
-            }
-            if (!fn) {
+            const rel = RELATION_MUTATION[`${this.type}|${this.contentType}`] ?? RELATION_MUTATION[this.type];
+            const call = rel ? rel[action] : undefined;
+            if (!call) {
                 return;
             }
 
+            const values = {typeId: this.typeId, typeName: this.typeName, id};
+            const params = {};
+            for (const [name, source] of Object.entries(call.params)) {
+                params[name] = values[source];
+            }
+
             try {
-                await callApi(fn, params);
+                await callApi(call.method, params);
             } catch (error) { // 403 usually
-                if (error.status === 400 && on400) {
-                    this.h.message(on400, 'warning');
+                if (error.status === 400 && call.on400) {
+                    this.h.message(call.on400, 'warning');
                 }
                 return;
             }
