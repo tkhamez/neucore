@@ -1,4 +1,5 @@
 {
   "licenseName": "MIT",
-  "disallowAdditionalPropertiesIfNotPresent": false
+  "disallowAdditionalPropertiesIfNotPresent": false,
+  "modelPropertyNaming": "original"
 }
