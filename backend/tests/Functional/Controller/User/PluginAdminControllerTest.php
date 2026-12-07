@@ -416,7 +416,7 @@ class PluginAdminControllerTest extends WebTestCase
         $response = $this->runApp(
             'PUT',
             "/api/user/plugin-admin/$this->serviceId/save-configuration",
-            ['configuration' => \json_encode([
+            [
                 'directoryName' => 'plugin3', // did not change
                 'active' => true,
                 'requiredGroups' => [1, 2],
@@ -426,8 +426,8 @@ class PluginAdminControllerTest extends WebTestCase
                 'textRegister' => 'reg',
                 'textPending' => 'pending',
                 'configurationData' => 'config',
-            ])],
-            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            ],
+            ['Content-Type' => 'application/json'],
             [LoggerInterface::class => $this->log],
             [['NEUCORE_PLUGINS_INSTALL_DIR', __DIR__ . '/PluginAdminController']],
         );
@@ -461,14 +461,14 @@ class PluginAdminControllerTest extends WebTestCase
         $response1 = $this->runApp(
             'PUT',
             "/api/user/plugin-admin/$this->serviceId/save-configuration",
-            ['configuration' => ['invalid']],
-            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            ['invalid'],
+            ['Content-Type' => 'application/json'],
         );
         $response2 = $this->runApp(
             'PUT',
             "/api/user/plugin-admin/$this->serviceId/save-configuration",
-            ['configuration' => "invalid"],
-            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            'invalid',
+            ['Content-Type' => 'application/json'],
         );
 
         $this->assertEquals(400, $response1->getStatusCode());
@@ -482,8 +482,8 @@ class PluginAdminControllerTest extends WebTestCase
         $response = $this->runApp(
             'PUT',
             "/api/user/plugin-admin/$this->serviceId/save-configuration",
-            ['configuration' => \json_encode(['directoryName' => '../plugin3'])],
-            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            ['directoryName' => '../plugin3'],
+            ['Content-Type' => 'application/json'],
         );
 
         $this->assertEquals(400, $response->getStatusCode());

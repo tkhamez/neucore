@@ -356,7 +356,7 @@ export default {
             config.requiredGroups = Util.buildIdList(this.requiredGroups);
             return callApi(
                 apis.pluginAdmin.pluginAdminSaveConfiguration.bind(apis.pluginAdmin),
-                {id: this.activePlugin.id, _configuration: config}
+                {id: this.activePlugin.id, pluginConfigurationDatabase: config}
             )
                 .then(() => {
                     this.emitter.emit('settingsChange');
@@ -367,7 +367,7 @@ export default {
                 })
                 .catch(error => {
                     if (error.status === 400) {
-                        this.h.message('Missing name.', 'error');
+                        this.h.message('Invalid configuration data.', 'error');
                     } else {
                         this.h.message('Error updating configuration.', 'error');
                     }

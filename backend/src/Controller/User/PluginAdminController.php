@@ -315,17 +315,11 @@ class PluginAdminController extends BaseController
         summary: 'Saves the plugin configuration.',
         security: [['Session' => [], 'CSRF' => []]],
         requestBody: new OA\RequestBody(
+            description: 'JSON encoded data.',
+            required: true,
             content: new OA\MediaType(
-                mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
-                    properties: [
-                        new OA\Property(
-                            property: 'configuration',
-                            ref: '#/components/schemas/PluginConfigurationDatabase',
-                        ),
-                    ],
-                    type: 'object',
-                ),
+                mediaType: 'application/json',
+                schema: new OA\Schema(ref: '#/components/schemas/PluginConfigurationDatabase'),
             ),
         ),
         tags: ['PluginAdmin'],
@@ -356,28 +350,22 @@ class PluginAdminController extends BaseController
             return $this->response->withStatus(404);
         }
 
-        $configuration = $this->getBodyParam($request, 'configuration', '');
-
-        if (!is_string($configuration)) {
+        $data = \json_decode((string) $request->getBody(), true);
+        if (!is_array($data) || array_is_list($data)) {
             return $this->response->withStatus(400);
         }
-        $data = \json_decode($configuration, true);
-        if (is_array($data)) {
-            if (
-                isset($data['directoryName'])
-                && (
-                    !is_string($data['directoryName'])
-                    || !PluginConfiguration::isValidDirectoryName($data['directoryName'])
-                )
-            ) {
-                return $this->response->withStatus(400);
-            }
-
-            $configRequest = PluginConfigurationDatabase::fromArray($data);
-            $plugin->setConfigurationDatabase($configRequest);
-        } else {
+        if (
+            isset($data['directoryName'])
+            && (
+                !is_string($data['directoryName'])
+                || !PluginConfiguration::isValidDirectoryName($data['directoryName'])
+            )
+        ) {
             return $this->response->withStatus(400);
         }
+
+        $configRequest = PluginConfigurationDatabase::fromArray($data);
+        $plugin->setConfigurationDatabase($configRequest);
 
         $response = $this->flushAndReturn(204);
 

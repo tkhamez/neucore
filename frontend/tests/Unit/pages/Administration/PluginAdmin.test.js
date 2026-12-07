@@ -367,12 +367,12 @@ describe("PluginAdmin.vue", () => {
                 ["PluginAdminApi", "pluginAdminList"],
                 ["PluginAdminApi", "pluginAdminGet"],
             ]);
-            expect(calls[4].args).toEqual([{id: 3, _configuration: expectedConfiguration}]);
+            expect(calls[4].args).toEqual([{id: 3, pluginConfigurationDatabase: expectedConfiguration}]);
             expect(editCalls).toEqual(["hideModal"]);
             expect(messages).toEqual([{text: "Configuration updated.", type: "success", timeout: 1500}]);
         });
 
-        it("reports a 400 as 'Missing name.' (same message as create/rename)", async () => {
+        it("reports a 400 as 'Invalid configuration data.'", async () => {
             const {wrapper, emitter} = mountWithPluginLoaded();
             await flushPromises();
             const messages = collectMessages(emitter);
@@ -381,7 +381,7 @@ describe("PluginAdmin.vue", () => {
             await wrapper.vm.saveConfiguration();
 
             expect(calls.length).toBe(5); // no reload
-            expect(messages).toEqual([{text: "Missing name.", type: "danger", timeout: null}]);
+            expect(messages).toEqual([{text: "Invalid configuration data.", type: "danger", timeout: null}]);
         });
 
         it("reports other errors as 'Error updating configuration.'", async () => {
