@@ -103,7 +103,7 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "create"],
+                ["AppApi", "userAppCreate"],
                 ["AppApi", "userAppAll"],
             ]);
             expect(calls[1].args).toEqual([{name: "My App"}]);
@@ -122,7 +122,7 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "create"],
+                ["AppApi", "userAppCreate"],
             ]);
             expect(messages).toEqual([
                 {text: "An app with this name already exists.", type: "danger", timeout: null},
@@ -167,7 +167,7 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "_delete"],
+                ["AppApi", "userAppDelete"],
                 ["AppApi", "userAppAll"],
             ]);
             expect(calls[1].args).toEqual([{id: 5}]);
@@ -191,7 +191,7 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "_delete"],
+                ["AppApi", "userAppDelete"],
             ]);
             expect(messages).toEqual([{text: "Error deleting app", type: "danger", timeout: null}]);
             expect(editCalls).toEqual([]);
@@ -214,7 +214,7 @@ describe("AppAdmin.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["AppApi", "userAppAll"],
-                ["AppApi", "rename"],
+                ["AppApi", "userAppRename"],
                 ["AppApi", "userAppAll"],
             ]);
             expect(calls[1].args).toEqual([{id: 5, name: "New Name"}]);

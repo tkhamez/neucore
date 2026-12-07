@@ -463,7 +463,7 @@ export default {
             if (this.type === 'Group' && this.contentType === 'managers') {
                 fn = apis.group.userGroupManagers.bind(apis.group);
             } else if (this.type === 'App' && this.contentType === 'managers') {
-                fn = apis.app.managers.bind(apis.app);
+                fn = apis.app.userAppManagers.bind(apis.app);
             } else if (this.type === 'Group' && this.contentType === 'corporations') {
                 fn = apis.group.corporations.bind(apis.group);
             } else if (this.type === 'Group' && this.contentType === 'alliances') {
@@ -478,7 +478,7 @@ export default {
                     || this.contentType === 'accessGroups'
                 )
             ) {
-                fn = apis.app.show.bind(apis.app);
+                fn = apis.app.userAppShow.bind(apis.app);
             } else if (this.type === 'Player' && this.contentType === 'groups') {
                 fn = apis.player.showById.bind(apis.player);
             } else if (this.type === 'Group' && this.contentType === 'requiredGroups') {
@@ -619,9 +619,9 @@ export default {
                     params = {id: this.typeId, gid: id};
                 } else if (this.contentType === 'roles') {
                     if (action === 'add') {
-                        fn = apis.app.addRole.bind(apis.app);
+                        fn = apis.app.userAppAddRole.bind(apis.app);
                     } else {
-                        fn = apis.app.removeRole.bind(apis.app);
+                        fn = apis.app.userAppRemoveRole.bind(apis.app);
                     }
                     params = {id: this.typeId, name: id};
                 } else if (this.contentType === 'eveLogins') {
@@ -700,10 +700,10 @@ export default {
                     }
                 } else if (this.type === 'App') {
                     if (action === 'add') {
-                        fn = apis.app.addManager.bind(apis.app);
+                        fn = apis.app.userAppAddManager.bind(apis.app);
                         on400 = Data.messages.errorRoleRequiredGroup;
                     } else {
-                        fn = apis.app.removeManager.bind(apis.app);
+                        fn = apis.app.userAppRemoveManager.bind(apis.app);
                     }
                 }
                 params = {id: this.typeId, pid: id};

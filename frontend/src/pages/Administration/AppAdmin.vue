@@ -145,7 +145,7 @@ export default {
 
         async create(name) {
             try {
-                const data = await callApi(apis.app.create.bind(apis.app), {name: name});
+                const data = await callApi(apis.app.userAppCreate.bind(apis.app), {name: name});
                 this.$refs.editModal.hideModal();
                 this.h.message('App created.', 'success');
                 window.location.hash = `#AppAdmin/${data.id}`;
@@ -163,7 +163,7 @@ export default {
 
         async deleteIt(id) {
             try {
-                await callApi(apis.app._delete.bind(apis.app), {id: id});
+                await callApi(apis.app.userAppDelete.bind(apis.app), {id: id});
                 this.$refs.editModal.hideModal();
                 this.h.message('App deleted.', 'success');
                 window.location.hash = '#AppAdmin';
@@ -177,7 +177,7 @@ export default {
         },
 
         async rename(id, name) {
-            return callApi(apis.app.rename.bind(apis.app), {id: id, name: name})
+            return callApi(apis.app.userAppRename.bind(apis.app), {id: id, name: name})
                 .then(() => {
                     this.h.message('App renamed.', 'success');
                     this.$refs.editModal.hideModal();

@@ -67,7 +67,7 @@ describe("AppManagement.vue", () => {
             const {wrapper} = await mountWithAppLoaded();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
-                ["AppApi", "show"],
+                ["AppApi", "userAppShow"],
             ]);
             expect(calls[0].args).toEqual([{id: 20}]);
             expect(wrapper.vm.app).toEqual(appData);
@@ -121,8 +121,8 @@ describe("AppManagement.vue", () => {
             await wrapper.vm.generateSecret();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
-                ["AppApi", "show"],
-                ["AppApi", "changeSecret"],
+                ["AppApi", "userAppShow"],
+                ["AppApi", "userAppChangeSecret"],
             ]);
             expect(calls[1].args).toEqual([{id: 20}]);
             expect(wrapper.vm.secret).toBe("new-secret");
@@ -136,8 +136,8 @@ describe("AppManagement.vue", () => {
             wrapper.vm.generateSecret();
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
-                ["AppApi", "show"],
-                ["AppApi", "changeSecret"],
+                ["AppApi", "userAppShow"],
+                ["AppApi", "userAppChangeSecret"],
             ]);
             expect(wrapper.vm.secret).toBeNull();
             expect(messages).toEqual([]);

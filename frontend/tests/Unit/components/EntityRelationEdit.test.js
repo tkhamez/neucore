@@ -224,7 +224,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "appManagers", args: []},
-                {className: "AppApi", method: "managers", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppManagers", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(managersData);
         });
@@ -266,7 +266,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -279,7 +279,7 @@ describe("EntityRelationEdit.vue", () => {
             await flushPromises();
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual([
                 {id: "tracking", name: "tracking"},
@@ -298,7 +298,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "SettingsApi", method: "userSettingsEveLoginList", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(eveLoginsData);
         });
@@ -311,7 +311,7 @@ describe("EntityRelationEdit.vue", () => {
             await flushPromises();
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(corporationsData);
         });
@@ -337,7 +337,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.tableContent).toEqual(groupsData);
         });
@@ -636,7 +636,7 @@ describe("EntityRelationEdit.vue", () => {
             const {wrapper} = mountEntityRelationEdit({type: "App", contentType: "corporations", typeId: 7});
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.withGroups).toEqual([]);
         });
@@ -711,7 +711,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 9}]},
                 {className: "AppApi", method: "userAppRemoveGroup", args: [{id: 7, gid: 9}]},
             ]);
@@ -727,9 +727,9 @@ describe("EntityRelationEdit.vue", () => {
             wrapper.vm.addOrRemoveEntityToEntity("tracking", "remove");
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [{id: 7}]},
-                {className: "AppApi", method: "addRole", args: [{id: 7, name: "tracking"}]},
-                {className: "AppApi", method: "removeRole", args: [{id: 7, name: "tracking"}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddRole", args: [{id: 7, name: "tracking"}]},
+                {className: "AppApi", method: "userAppRemoveRole", args: [{id: 7, name: "tracking"}]},
             ]);
         });
 
@@ -744,7 +744,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "SettingsApi", method: "userSettingsEveLoginList", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddEveLogin", args: [{id: 7, eveLoginId: 77}]},
                 {className: "AppApi", method: "userAppRemoveEveLogin", args: [{id: 7, eveLoginId: 77}]},
             ]);
@@ -760,7 +760,7 @@ describe("EntityRelationEdit.vue", () => {
             wrapper.vm.addOrRemoveEntityToEntity(21, "remove");
 
             expect(calls).toEqual([
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddCorporation", args: [{id: 7, corporationId: 21}]},
                 {className: "AppApi", method: "userAppRemoveCorporation", args: [{id: 7, corporationId: 21}]},
             ]);
@@ -777,7 +777,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddAccessGroup", args: [{id: 7, groupId: 9}]},
                 {className: "AppApi", method: "userAppRemoveAccessGroup", args: [{id: 7, groupId: 9}]},
             ]);
@@ -794,9 +794,9 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "appManagers", args: []},
-                {className: "AppApi", method: "managers", args: [{id: 7}]},
-                {className: "AppApi", method: "addManager", args: [{id: 7, pid: 5}]},
-                {className: "AppApi", method: "removeManager", args: [{id: 7, pid: 5}]},
+                {className: "AppApi", method: "userAppManagers", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddManager", args: [{id: 7, pid: 5}]},
+                {className: "AppApi", method: "userAppRemoveManager", args: [{id: 7, pid: 5}]},
             ]);
         });
 
@@ -1085,9 +1085,9 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 9}]},
-                {className: "AppApi", method: "show", args: [{id: 7}]}, // via getTableContent()
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]}, // via getTableContent()
             ]);
             expect(playerChanges).toEqual([]);
         });
@@ -1302,8 +1302,8 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "PlayerApi", method: "appManagers", args: []},
-                {className: "AppApi", method: "managers", args: [{id: 7}]},
-                {className: "AppApi", method: "addManager", args: [{id: 7, pid: 9}]},
+                {className: "AppApi", method: "userAppManagers", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppAddManager", args: [{id: 7, pid: 9}]},
             ]);
             expect(messages).toEqual([
                 {text: Data.messages.errorRoleRequiredGroup, type: "warning", timeout: null},
@@ -1376,10 +1376,10 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 10}]},
                 {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 11}]},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
             expect(wrapper.vm.currentSelectContent).toEqual([
                 {id: 10, name: "Group Two"},
@@ -1403,9 +1403,9 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 10}]},
-                {className: "AppApi", method: "show", args: [{id: 7}]}, // via getTableContent()
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]}, // via getTableContent()
             ]);
             expect(messages).toEqual([{text: "Failed with status: 403", type: "warning", timeout: null}]);
         });
@@ -1426,9 +1426,9 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
                 {className: "AppApi", method: "userAppAddGroup", args: [{id: 7, gid: 10}]},
-                {className: "AppApi", method: "show", args: [{id: 7}]}, // via getTableContent()
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]}, // via getTableContent()
             ]);
             expect(messages).toEqual([
                 {text: "Too many requests. Reload the tab and try again.", type: "warning", timeout: null},
@@ -1450,8 +1450,8 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls).toEqual([
                 {className: "GroupApi", method: "userGroupAll", args: []},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
-                {className: "AppApi", method: "show", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
+                {className: "AppApi", method: "userAppShow", args: [{id: 7}]},
             ]);
         });
 
@@ -1532,7 +1532,7 @@ describe("EntityRelationEdit.vue", () => {
 
             expect(calls.map(call => [call.className, call.method])).toEqual([
                 ["GroupApi", "userGroupAll"],
-                ["AppApi", "show"],
+                ["AppApi", "userAppShow"],
             ]);
             expect(wrapper.vm.directors).toEqual([]);
         });

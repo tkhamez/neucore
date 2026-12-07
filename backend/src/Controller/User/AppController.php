@@ -80,7 +80,7 @@ class AppController extends BaseController
 
     #[OA\Post(
         path: '/user/app/create',
-        operationId: 'create',
+        operationId: 'userAppCreate',
         description: 'Needs role: app-admin<br>'
             . 'Generates a random secret that must be changed by an app manager.',
         summary: 'Create an app.',
@@ -146,7 +146,7 @@ class AppController extends BaseController
 
     #[OA\Put(
         path: '/user/app/{id}/rename',
-        operationId: 'rename',
+        operationId: 'userAppRename',
         description: 'Needs role: app-admin',
         summary: 'Rename an app.',
         security: [['Session' => [], 'CSRF' => []]],
@@ -207,7 +207,7 @@ class AppController extends BaseController
 
     #[OA\Delete(
         path: '/user/app/{id}/delete',
-        operationId: 'delete',
+        operationId: 'userAppDelete',
         description: 'Needs role: app-admin',
         summary: 'Delete an app.',
         security: [['Session' => [], 'CSRF' => []]],
@@ -241,7 +241,7 @@ class AppController extends BaseController
 
     #[OA\Get(
         path: '/user/app/{id}/managers',
-        operationId: 'managers',
+        operationId: 'userAppManagers',
         description: 'Needs role: app-admin',
         summary: 'List all managers of an app.',
         security: [['Session' => []]],
@@ -290,7 +290,7 @@ class AppController extends BaseController
 
     #[OA\Put(
         path: '/user/app/{id}/add-manager/{pid}',
-        operationId: 'addManager',
+        operationId: 'userAppAddManager',
         description: 'Needs role: app-admin',
         summary: 'Assign a player as manager to an app.',
         security: [['Session' => [], 'CSRF' => []]],
@@ -341,7 +341,7 @@ class AppController extends BaseController
 
     #[OA\Put(
         path: '/user/app/{id}/remove-manager/{pid}',
-        operationId: 'removeManager',
+        operationId: 'userAppRemoveManager',
         description: 'Needs role: app-admin',
         summary: 'Remove a manager (player) from an app.',
         security: [['Session' => [], 'CSRF' => []]],
@@ -383,7 +383,7 @@ class AppController extends BaseController
 
     #[OA\Get(
         path: '/user/app/{id}/show',
-        operationId: 'show',
+        operationId: 'userAppShow',
         description: 'Needs role: app-admin, app-manager<br>'
             . 'Managers can only see groups of their own apps.',
         summary: 'Shows app information.',
@@ -512,7 +512,7 @@ class AppController extends BaseController
 
     #[OA\Put(
         path: '/user/app/{id}/add-role/{name}',
-        operationId: 'addRole',
+        operationId: 'userAppAddRole',
         description: 'Needs role: app-admin',
         summary: 'Add a role to the app.',
         security: [['Session' => [], 'CSRF' => []]],
@@ -558,7 +558,7 @@ class AppController extends BaseController
 
     #[OA\Put(
         path: '/user/app/{id}/remove-role/{name}',
-        operationId: 'removeRole',
+        operationId: 'userAppRemoveRole',
         description: 'Needs role: app-admin',
         summary: 'Remove a role from an app.',
         security: [['Session' => [], 'CSRF' => []]],
@@ -858,7 +858,7 @@ class AppController extends BaseController
 
     #[OA\Put(
         path: '/user/app/{id}/change-secret',
-        operationId: 'changeSecret',
+        operationId: 'userAppChangeSecret',
         description: 'Needs role: app-manager',
         summary: 'Generates a new application secret. The new secret is returned, it cannot be retrieved afterwards.',
         security: [['Session' => [], 'CSRF' => []]],
