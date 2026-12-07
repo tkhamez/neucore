@@ -85,6 +85,7 @@ describe("SystemSettings--Mails.vue", () => {
 
     describe("removeMailChar()", () => {
         it("clears the mail character and emits the change", async () => {
+            respondApi(null, [], 200); // mount
             const {wrapper} = mountMails();
 
             wrapper.vm.removeMailChar();
