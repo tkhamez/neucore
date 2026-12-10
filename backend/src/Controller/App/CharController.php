@@ -10,6 +10,7 @@ use Neucore\Entity\Player;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AppAuth;
 use Neucore\Service\ObjectManager;
+use Neucore\Service\PluginService;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -33,6 +34,7 @@ class CharController extends BaseController
         ObjectManager $objectManager,
         RepositoryFactory $repositoryFactory,
         private readonly AppAuth $appAuth,
+        private readonly PluginService $pluginService,
     ) {
         parent::__construct($response, $objectManager, $repositoryFactory);
     }
@@ -469,6 +471,53 @@ class CharController extends BaseController
             'name' => $player->getName(),
             'characters' => $player->getCharacters(),
         ]);
+    }
+
+    #[OA\Get(
+        path: '/app/v1/service-accounts/{characterId}',
+        operationId: 'serviceAccountsV1',
+        description: 'Needs role: app-chars.<br>'
+            . 'Only accounts from active service plugins are returned, which can be none.',
+        summary: 'Returns the service accounts (e.g. Slack or Discord) of the player account '
+            . 'to which the character ID belongs.',
+        security: [['BearerAuth' => []]],
+        tags: ['Application - Characters'],
+        parameters: [
+            new OA\Parameter(
+                name: 'characterId',
+                description: 'EVE character ID of any character of the player account.',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'integer'),
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: '200',
+                description: 'The service accounts of the player account.',
+                content: new OA\JsonContent(
+                    type: 'array',
+                    items: new OA\Items(ref: '#/components/schemas/ServiceAccount'),
+                ),
+            ),
+            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OA\Response(response: '404', description: 'Character not found.'),
+            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+        ],
+    )]
+    public function serviceAccountsV1(string $characterId): ResponseInterface
+    {
+        $character = $this->repositoryFactory->getCharacterRepository()->find((int) $characterId);
+        if ($character === null) {
+            return $this->response->withStatus(404, self::ERROR_CHARACTER_NOT_FOUND);
+        }
+
+        $player = $character->getPlayer();
+        if (!$this->appAuth->isPlayerAllowed($player->getId())) {
+            return $this->response->withStatus(403);
+        }
+
+        return $this->withJson($this->pluginService->getActiveServiceAccounts($player, true));
     }
 
     #[OA\Get(

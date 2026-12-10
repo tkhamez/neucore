@@ -52,6 +52,7 @@ return [
     '/api/app/v1/character-list'                       => ['POST', [CharController::class, 'characterListV1']],
     '/api/app/v1/player-chars/{playerId}'              => ['GET',  [CharController::class, 'playerCharactersV1']],
     '/api/app/v1/player-with-characters/{characterId}' => ['GET',  [CharController::class, 'playerWithCharactersV1']],
+    '/api/app/v1/service-accounts/{characterId}'       => ['GET',  [CharController::class, 'serviceAccountsV1']],
     '/api/app/v1/removed-characters/{characterId}'     => ['GET',  [CharController::class, 'removedCharactersV1']],
     '/api/app/v1/incoming-characters/{characterId}'    => ['GET',  [CharController::class, 'incomingCharactersV1']],
     '/api/app/v1/corp-players/{corporationId}'         => ['GET',  [CharController::class, 'corporationPlayersV1']],

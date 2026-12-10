@@ -10,6 +10,9 @@ dd mm yyyy
 
 **New**
 
+- New app endpoint `GET /api/app/v1/service-accounts/{characterId}` (role `app-chars`): returns the service
+  accounts of active plugins (e.g. Slack or Discord) for the player account of a character. This is the
+  REST counterpart of the MCP tool `get_service_accounts`.
 - New MCP tool `get_rate_limits`: reports the remaining Neucore API rate limit quota and the
   reset countdown for the app-level limit, the IP-level limit and the effective (strictest) limit.
 - MCP: All tools now carry capability annotations. `esi_request` is marked as not read-only,

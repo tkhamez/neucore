@@ -21,6 +21,7 @@ return [
     '/api/app/v1/characters'                       => [Role::APP_CHARS],
     '/api/app/v1/player-chars'                     => [Role::APP_CHARS],
     '/api/app/v1/player-with-characters'           => [Role::APP_CHARS],
+    '/api/app/v1/service-accounts'                 => [Role::APP_CHARS],
     '/api/app/v1/removed-characters'               => [Role::APP_CHARS],
     '/api/app/v1/incoming-characters'              => [Role::APP_CHARS],
     '/api/app/v1/corp-players'                     => [Role::APP_CHARS],
