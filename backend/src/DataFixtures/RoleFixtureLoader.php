@@ -40,6 +40,11 @@ class RoleFixtureLoader
             24 => Role::APP_ESI_PROXY,
             25 => Role::APP_ESI_TOKEN,
             26 => Role::APP_MCP,
+            27 => Role::APP_MCP_CHARS,
+            28 => Role::APP_MCP_GROUPS,
+            29 => Role::APP_MCP_SERVICE,
+            30 => Role::APP_MCP_TRACKING,
+            31 => Role::APP_MCP_ESI_PROXY,
         ];
 
         foreach ($roles as $id => $name) {

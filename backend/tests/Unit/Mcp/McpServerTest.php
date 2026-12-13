@@ -9,6 +9,7 @@ use Mcp\Schema\ResourceDefinition;
 use Mcp\Schema\Tool;
 use Mcp\Server\Handler\Request\ListToolsHandler;
 use Mcp\Server\Stateless\StatelessProtocol;
+use Neucore\Entity\Role;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\McpServer;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,7 +39,7 @@ class McpServerTest extends TestCase
     #[Test]
     public function testCreateServer_returnsStatelessProtocol(): void
     {
-        $server = $this->mcpServer->createServer();
+        $server = $this->mcpServer->createServer($this->getMcpRoles());
 
         /** @noinspection PhpConditionAlreadyCheckedInspection */
         self::assertInstanceOf(StatelessProtocol::class, $server);
@@ -143,7 +144,7 @@ class McpServerTest extends TestCase
     #[Test]
     public function testCreateServer_registersAllExpectedToolsAndResources(): void
     {
-        $registry = $this->getRegistry();
+        $registry = $this->getRegistry($this->getMcpRoles());
 
         $toolNames = array_map(
             static fn(Tool $tool): string => $tool->name,
@@ -185,11 +186,97 @@ class McpServerTest extends TestCase
     }
 
     /**
+     * Without the additional MCP roles, only tools that do not require a role are registered.
      * @throws \ReflectionException
      */
-    private function getRegistry(): RegistryInterface
+    #[Test]
+    public function testCreateServer_registersOnlyUnrestrictedToolsWithoutRoles(): void
     {
-        $protocol = $this->mcpServer->createServer();
+        $registry = $this->getRegistry([]);
+
+        $toolNames = array_map(
+            static fn(Tool $tool): string => $tool->name,
+            $registry->getTools()->references,
+        );
+        sort($toolNames);
+
+        self::assertSame([
+            'doc_esi_assets',
+            'doc_esi_pagination',
+            'doc_esi_rate_limits',
+            'doc_global_rate_limits',
+            'get_alliance',
+            'get_corporation',
+            'get_rate_limits',
+        ], $toolNames);
+
+        $resourceUris = array_map(
+            static fn(ResourceDefinition $resource): string => $resource->uri,
+            $registry->getResources()->references,
+        );
+        sort($resourceUris);
+
+        self::assertSame([
+            'neucore://doc/esi-assets',
+            'neucore://doc/esi-pagination',
+            'neucore://doc/esi-rate-limits',
+            'neucore://doc/global-rate-limits',
+        ], $resourceUris);
+    }
+
+    /**
+     * Only the tools of the classes that require one of the assigned roles are registered
+     * in addition to the unrestricted tools.
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testCreateServer_registersOnlyToolsOfAssignedRoles(): void
+    {
+        $registry = $this->getRegistry([Role::APP_MCP_CHARS, Role::APP_MCP_TRACKING]);
+
+        $toolNames = array_map(
+            static fn(Tool $tool): string => $tool->name,
+            $registry->getTools()->references,
+        );
+        sort($toolNames);
+
+        self::assertSame([
+            'doc_esi_assets',
+            'doc_esi_pagination',
+            'doc_esi_rate_limits',
+            'doc_global_rate_limits',
+            'find_characters',
+            'find_players',
+            'get_alliance',
+            'get_character',
+            'get_corporation',
+            'get_member_tracking',
+            'get_player',
+            'get_rate_limits',
+        ], $toolNames);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getMcpRoles(): array
+    {
+        return [
+            Role::APP_MCP_CHARS,
+            Role::APP_MCP_GROUPS,
+            Role::APP_MCP_SERVICE,
+            Role::APP_MCP_TRACKING,
+            Role::APP_MCP_ESI_PROXY,
+        ];
+    }
+
+    /**
+     * @param string[] $roles
+     * @throws \ReflectionException
+     */
+    private function getRegistry(array $roles): RegistryInterface
+    {
+        $protocol = $this->mcpServer->createServer($roles);
         $handlers = (new \ReflectionProperty($protocol, 'requestHandlers'))->getValue($protocol);
         foreach ($handlers as $handler) {
             if ($handler instanceof ListToolsHandler) {

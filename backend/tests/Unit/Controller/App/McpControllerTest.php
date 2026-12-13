@@ -8,6 +8,7 @@ use GuzzleHttp\Psr7\Utils;
 use Neucore\Controller\App\McpController;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\McpServer;
+use Neucore\Service\AppAuth;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -22,7 +23,7 @@ class McpControllerTest extends TestCase
     {
         $mcpServer = $this->createMock(McpServer::class);
 
-        $controller = new McpController($mcpServer);
+        $controller = new McpController($mcpServer, $this->createMock(AppAuth::class));
 
         /** @noinspection PhpConditionAlreadyCheckedInspection */
         self::assertInstanceOf(McpController::class, $controller);
@@ -37,7 +38,10 @@ class McpControllerTest extends TestCase
             $this->createMock(LoggerInterface::class),
         );
 
-        $controller = new McpController($mcpServer);
+        $controller = new McpController(
+            $mcpServer,
+            $this->createMock(AppAuth::class),
+        );
 
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', '/app/v1/mcp')

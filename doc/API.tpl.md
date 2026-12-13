@@ -180,3 +180,28 @@ Allows an app to use ESI access tokens.
 Allows an app to use the MCP server.
 
 {app-mcp}
+
+#### app-mcp-chars
+
+Allows an app to use the character tools of the MCP server (find players and characters, get a
+player or a character). See [MCP-Server.md](MCP-Server.md).
+
+#### app-mcp-groups
+
+Allows an app to use the group tools of the MCP server (get the groups of a player, get the
+members of a group). See [MCP-Server.md](MCP-Server.md).
+
+#### app-mcp-service
+
+Allows an app to use the service tool of the MCP server (get the service accounts of a player).
+See [MCP-Server.md](MCP-Server.md).
+
+#### app-mcp-tracking
+
+Allows an app to use the tracking tool of the MCP server (get corporation member tracking data).
+See [MCP-Server.md](MCP-Server.md).
+
+#### app-mcp-esi-proxy
+
+Allows an app to use the ESI tool of the MCP server (make authenticated ESI requests using a
+character's ESI token). See [MCP-Server.md](MCP-Server.md).

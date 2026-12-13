@@ -7,6 +7,7 @@ namespace Neucore\Controller\App;
 use Mcp\Server\Transport\Http\Middleware\CorsMiddleware;
 use Mcp\Server\Transport\StatelessHttpTransport;
 use Neucore\Mcp\McpServer;
+use Neucore\Service\AppAuth;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -14,12 +15,17 @@ use Psr\Http\Message\ServerRequestInterface;
 #[OA\Tag(name: 'Application - MCP')]
 class McpController
 {
-    public function __construct(private readonly McpServer $mcpServerFactory) {}
+    public function __construct(
+        private readonly McpServer $mcpServerFactory,
+        private readonly AppAuth $appAuth,
+    ) {}
 
     #[OA\Post(
         path: '/app/v1/mcp',
         operationId: 'mcpV1',
-        description: 'Needs role: app-mcp.',
+        description: 'Needs role: app-mcp.<br>Some tools need an additional role: app-mcp-chars, '
+            . 'app-mcp-groups, app-mcp-service, app-mcp-tracking or app-mcp-esi-proxy. '
+            . 'See doc/MCP-Server.md for the mapping.',
         summary: 'The Neucore MCP server.',
         security: [['BearerAuth' => []]],
         requestBody: new OA\RequestBody(
@@ -80,8 +86,16 @@ class McpController
     )]
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        $roles = [];
+        $app = $this->appAuth->getCurrentApp();
+        if ($app !== null) {
+            foreach ($app->getRoles() as $role) {
+                $roles[] = $role->getName();
+            }
+        }
+
         $transport = new StatelessHttpTransport(
-            $this->mcpServerFactory->createServer(),
+            $this->mcpServerFactory->createServer($roles),
             // Only use the default CorsMiddleware,
             // not the DnsRebindingProtectionMiddleware
             // See also StatelessHttpTransport::defaultMiddleware()

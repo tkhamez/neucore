@@ -20,9 +20,11 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(
     type: 'string',
     enum: ['app', 'app-groups', 'app-chars', 'app-tracking', 'app-esi-login', 'app-esi-proxy',
-        'app-esi-token', 'app-mcp', 'user', 'user-admin', 'user-manager', 'user-chars', 'group-admin',
-        'group-manager', 'app-admin', 'app-manager', 'plugin-admin', 'statistics', 'esi',
-        'settings', 'tracking', 'tracking-admin', 'watchlist', 'watchlist-manager', 'watchlist-admin'],
+        'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups', 'app-mcp-service',
+        'app-mcp-tracking', 'app-mcp-esi-proxy', 'user', 'user-admin', 'user-manager', 'user-chars',
+        'group-admin', 'group-manager', 'app-admin', 'app-manager', 'plugin-admin', 'statistics',
+        'esi', 'settings', 'tracking', 'tracking-admin', 'watchlist', 'watchlist-manager',
+        'watchlist-admin'],
 )]
 class Role implements \JsonSerializable
 {
@@ -34,6 +36,11 @@ class Role implements \JsonSerializable
     public const APP_ESI_PROXY = 'app-esi-proxy';
     public const APP_ESI_TOKEN = 'app-esi-token';
     public const APP_MCP = 'app-mcp';
+    public const APP_MCP_CHARS = 'app-mcp-chars';
+    public const APP_MCP_GROUPS = 'app-mcp-groups';
+    public const APP_MCP_SERVICE = 'app-mcp-service';
+    public const APP_MCP_TRACKING = 'app-mcp-tracking';
+    public const APP_MCP_ESI_PROXY = 'app-mcp-esi-proxy';
 
     public const ANONYMOUS = 'anonymous';
 

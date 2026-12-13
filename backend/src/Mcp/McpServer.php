@@ -10,6 +10,7 @@ use Mcp\Schema\ServerCapabilities;
 use Mcp\Server;
 use Mcp\Server\Builder;
 use Mcp\Server\Stateless\StatelessProtocol;
+use Neucore\Entity\Role;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\Resources\DocResources;
@@ -47,13 +48,35 @@ class McpServer
         DocResources::class,
     ];
 
+    /**
+     * Maps tool classes to the app role that is required in addition to app-mcp. All tools of
+     * such a class need the role. Classes without an entry and resources only require app-mcp.
+     *
+     * @var array<class-string, non-empty-string>
+     */
+    private const CLASS_ROLES = [
+        CharacterTools::class => Role::APP_MCP_CHARS,
+        EsiTools::class => Role::APP_MCP_ESI_PROXY,
+        GroupTools::class => Role::APP_MCP_GROUPS,
+        ServiceTools::class => Role::APP_MCP_SERVICE,
+        TrackingTools::class => Role::APP_MCP_TRACKING,
+    ];
+
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly RepositoryFactory $repositoryFactory,
         private readonly LoggerInterface $logger,
     ) {}
 
-    public function createServer(): StatelessProtocol
+    /**
+     * $roles contains the role names that are assigned to the app that makes the current request.
+     * Tool classes that require an additional role (see CLASS_ROLES) are only registered if the
+     * app has that role. This applies to both tools/list and tools/call: calling a tool that was
+     * not registered returns a "tool not found" error.
+     *
+     * @param string[] $roles
+     */
+    public function createServer(array $roles): StatelessProtocol
     {
         $builder = Server::builder()
             ->setServerInfo(
@@ -79,6 +102,10 @@ class McpServer
             ->setLogger($this->getLogger());
 
         foreach (self::ELEMENT_CLASSES as $class) {
+            $requiredRole = self::CLASS_ROLES[$class] ?? null;
+            if ($requiredRole !== null && !in_array($requiredRole, $roles, true)) {
+                continue;
+            }
             $this->registerClass($builder, $class);
         }
 
