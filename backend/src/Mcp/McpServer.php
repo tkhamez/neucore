@@ -15,8 +15,11 @@ use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\Resources\DocResources;
 use Neucore\Mcp\Tools\DocTools;
 use Neucore\Mcp\Tools\EsiTools;
-use Neucore\Mcp\Tools\PlayerTools;
+use Neucore\Mcp\Tools\GroupTools;
+use Neucore\Mcp\Tools\CharacterTools;
+use Neucore\Mcp\Tools\AffiliationTools;
 use Neucore\Mcp\Tools\RateLimitTools;
+use Neucore\Mcp\Tools\ServiceTools;
 use Neucore\Mcp\Tools\TrackingTools;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,11 +34,16 @@ class McpServer
      * @var list<class-string>
      */
     private const ELEMENT_CLASSES = [
-        PlayerTools::class,
-        TrackingTools::class,
-        EsiTools::class,
-        RateLimitTools::class,
+        // Tools
+        AffiliationTools::class,
+        CharacterTools::class,
         DocTools::class,
+        EsiTools::class,
+        GroupTools::class,
+        RateLimitTools::class,
+        ServiceTools::class,
+        TrackingTools::class,
+        // Resources
         DocResources::class,
     ];
 

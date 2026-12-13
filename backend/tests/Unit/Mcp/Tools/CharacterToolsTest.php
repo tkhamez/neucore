@@ -7,47 +7,34 @@ namespace Tests\Unit\Mcp\Tools;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Mcp\Exception\ToolCallException;
-use Neucore\Data\ServiceAccount;
-use Neucore\Entity\Alliance;
 use Neucore\Entity\App;
 use Neucore\Entity\Character;
-use Neucore\Entity\Corporation;
-use Neucore\Entity\Group;
 use Neucore\Entity\Player;
 use Neucore\Factory\RepositoryFactory;
-use Neucore\Mcp\Tools\PlayerTools;
-use Neucore\Repository\AllianceRepository;
+use Neucore\Mcp\Tools\CharacterTools;
 use Neucore\Repository\CharacterRepository;
-use Neucore\Repository\CorporationRepository;
-use Neucore\Repository\GroupRepository;
 use Neucore\Repository\PlayerRepository;
 use Neucore\Service\AppAuth;
-use Neucore\Service\PluginService;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-class PlayerToolsTest extends TestCase
+class CharacterToolsTest extends TestCase
 {
-    private PlayerTools $tools;
+    private CharacterTools $tools;
 
     private RepositoryFactory&MockObject $repositoryFactory;
-
-    private PluginService&MockObject $pluginService;
-
-    private App&MockObject $app;
 
     protected function setUp(): void
     {
         $this->repositoryFactory = $this->createMock(RepositoryFactory::class);
-        $this->pluginService = $this->createMock(PluginService::class);
-        $this->app = $this->createMock(App::class);
+        $app = $this->createMock(App::class);
         $appAuth = $this->createMock(AppAuth::class);
         $appAuth->method('isPlayerAllowed')->willReturn(true);
         $appAuth->method('isCorporationAllowed')->willReturn(true);
         $appAuth->method('filterAllowedPlayers')->willReturnArgument(0);
         $appAuth->method('filterAllowedCharacters')->willReturnArgument(0);
-        $appAuth->method('getCurrentApp')->willReturn($this->app);
+        $appAuth->method('getCurrentApp')->willReturn($app);
 
         $this->tools = $this->createTools($appAuth);
     }
@@ -278,180 +265,6 @@ class PlayerToolsTest extends TestCase
     }
 
     #[Test]
-    public function testGetCorporation_success(): void
-    {
-        $corporation = $this->createMock(Corporation::class);
-        $corporation->method('jsonSerialize')->willReturn([
-            'id' => 101,
-            'name' => 'Test Corporation',
-            'ticker' => 'TEST',
-            'alliance' => null,
-        ]);
-
-        $this->repositoryFactory
-            ->method('getCorporationRepository')
-            ->willReturn($this->createCorporationRepository($corporation));
-
-        $result = $this->tools->getCorporation(101);
-
-        self::assertSame('Test Corporation', $result['name']);
-    }
-
-    #[Test]
-    public function testGetCorporation_notFound(): void
-    {
-        $this->repositoryFactory
-            ->method('getCorporationRepository')
-            ->willReturn($this->createCorporationRepository(null));
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Corporation not found');
-
-        $this->tools->getCorporation(99999);
-    }
-
-    #[Test]
-    public function testGetAlliance_success(): void
-    {
-        $alliance = $this->createMock(Alliance::class);
-        $alliance->method('jsonSerialize')->willReturn([
-            'id' => 201,
-            'name' => 'Test Alliance',
-            'ticker' => 'TA',
-        ]);
-
-        $this->repositoryFactory
-            ->method('getAllianceRepository')
-            ->willReturn($this->createAllianceRepository($alliance));
-
-        $result = $this->tools->getAlliance(201);
-
-        self::assertSame('Test Alliance', $result['name']);
-    }
-
-    #[Test]
-    public function testGetAlliance_notFound(): void
-    {
-        $this->repositoryFactory
-            ->method('getAllianceRepository')
-            ->willReturn($this->createAllianceRepository(null));
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Alliance not found');
-
-        $this->tools->getAlliance(99999);
-    }
-
-    #[Test]
-    public function testGetGroups_success(): void
-    {
-        $player = $this->createMock(Player::class);
-        $group1 = $this->createMock(Group::class);
-        $group2 = $this->createMock(Group::class);
-        $group1->method('getId')->willReturn(1);
-        $group2->method('getId')->willReturn(2);
-        $group1->method('jsonSerialize')->with(true)->willReturn(['id' => 1, 'name' => 'Group 1']);
-        $group2->method('jsonSerialize')->with(true)->willReturn(['id' => 2, 'name' => 'Group 2']);
-        $player->method('getGroups')->willReturn([$group1, $group2]);
-        $this->app->method('getGroups')->willReturn([$group1, $group2]);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $result = $this->tools->getGroups(1);
-
-        self::assertCount(2, $result);
-        self::assertSame('Group 1', $result[0]['name']);
-        self::assertSame('Group 2', $result[1]['name']);
-    }
-
-    #[Test]
-    public function testGetGroups_emptyGroups(): void
-    {
-        $player = $this->createMock(Player::class);
-        $player->method('getGroups')->willReturn([]);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $result = $this->tools->getGroups(1);
-
-        self::assertEmpty($result);
-    }
-
-    #[Test]
-    public function testGetGroups_playerNotFound(): void
-    {
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository(null));
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Player not found');
-
-        $this->tools->getGroups(99999);
-    }
-
-    #[Test]
-    public function testGetGroupMembers_success(): void
-    {
-        $player1 = $this->createMock(Player::class);
-        $player2 = $this->createMock(Player::class);
-        $player1->method('getId')->willReturn(1);
-        $player1->method('getName')->willReturn('Player One');
-        $player2->method('getId')->willReturn(2);
-        $player2->method('getName')->willReturn('Player Two');
-
-        $group = $this->createMock(Group::class);
-        $group->method('getId')->willReturn(1);
-        $group->method('getPlayers')->willReturn([$player1, $player2]);
-        $this->app->method('getGroups')->willReturn([$group]);
-
-        $this->repositoryFactory
-            ->method('getGroupRepository')
-            ->willReturn($this->createGroupRepository($group));
-
-        $result = $this->tools->getGroupMembers(1);
-
-        self::assertSame([
-            ['id' => 1, 'name' => 'Player One'],
-            ['id' => 2, 'name' => 'Player Two'],
-        ], $result);
-    }
-
-    #[Test]
-    public function testGetGroupMembers_empty(): void
-    {
-        $group = $this->createMock(Group::class);
-        $group->method('getId')->willReturn(1);
-        $group->method('getPlayers')->willReturn([]);
-        $this->app->method('getGroups')->willReturn([$group]);
-
-        $this->repositoryFactory
-            ->method('getGroupRepository')
-            ->willReturn($this->createGroupRepository($group));
-
-        $result = $this->tools->getGroupMembers(1);
-
-        self::assertEmpty($result);
-    }
-
-    #[Test]
-    public function testGetGroupMembers_notFound(): void
-    {
-        $this->repositoryFactory
-            ->method('getGroupRepository')
-            ->willReturn($this->createGroupRepository(null));
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Group not found');
-
-        $this->tools->getGroupMembers(99999);
-    }
-
-    #[Test]
     public function testGetPlayer_forbidden(): void
     {
         $player = $this->createMock(Player::class);
@@ -488,44 +301,6 @@ class PlayerToolsTest extends TestCase
         self::expectExceptionMessage('Forbidden');
 
         $tools->getCharacter(12345);
-    }
-
-    #[Test]
-    public function testGetGroups_forbidden(): void
-    {
-        $player = $this->createMock(Player::class);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $appAuth = $this->createMock(AppAuth::class);
-        $appAuth->method('isPlayerAllowed')->willReturn(false);
-        $tools = $this->createTools($appAuth);
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Forbidden');
-
-        $tools->getGroups(1);
-    }
-
-    #[Test]
-    public function testGetServiceAccounts_forbidden(): void
-    {
-        $player = $this->createMock(Player::class);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $appAuth = $this->createMock(AppAuth::class);
-        $appAuth->method('isPlayerAllowed')->willReturn(false);
-        $tools = $this->createTools($appAuth);
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Forbidden');
-
-        $tools->getServiceAccounts(1);
     }
 
     #[Test]
@@ -594,87 +369,10 @@ class PlayerToolsTest extends TestCase
         self::assertSame('Test Character', $result[0]['name']);
     }
 
-    #[Test]
-    public function testGetGroupMembers_filtersDisallowed(): void
+    private function createTools(AppAuth $appAuth): CharacterTools
     {
-        $player1 = $this->createMock(Player::class);
-        $player2 = $this->createMock(Player::class);
-        $player1->method('getId')->willReturn(1);
-        $player1->method('getName')->willReturn('Player One');
-        $player2->method('getId')->willReturn(2);
-        $player2->method('getName')->willReturn('Player Two');
-
-        $group = $this->createMock(Group::class);
-        $group->method('getId')->willReturn(1);
-        $group->method('getPlayers')->willReturn([$player1, $player2]);
-        $this->app->method('getGroups')->willReturn([$group]);
-
-        $this->repositoryFactory
-            ->method('getGroupRepository')
-            ->willReturn($this->createGroupRepository($group));
-
-        $appAuth = $this->createMock(AppAuth::class);
-        $appAuth->method('filterAllowedPlayers')->willReturn([$player1]);
-        $appAuth->method('getCurrentApp')->willReturn($this->app);
-        $tools = $this->createTools($appAuth);
-
-        $result = $tools->getGroupMembers(1);
-
-        self::assertSame([
-            ['id' => 1, 'name' => 'Player One'],
-        ], $result);
-    }
-
-    #[Test]
-    public function testGetGroups_onlyAppGroups(): void
-    {
-        $player = $this->createMock(Player::class);
-        $group1 = $this->createMock(Group::class);
-        $group2 = $this->createMock(Group::class);
-        $group3 = $this->createMock(Group::class);
-        $group1->method('getId')->willReturn(1);
-        $group2->method('getId')->willReturn(2);
-        $group3->method('getId')->willReturn(3);
-        $group1->method('jsonSerialize')->with(true)->willReturn(['id' => 1, 'name' => 'Group 1']);
-        $group3->method('jsonSerialize')->with(true)->willReturn(['id' => 3, 'name' => 'Group 3']);
-        $player->method('getGroups')->willReturn([$group1, $group2, $group3]);
-        $this->app->method('getGroups')->willReturn([$group1, $group3]);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $result = $this->tools->getGroups(1);
-
-        self::assertSame([
-            ['id' => 1, 'name' => 'Group 1'],
-            ['id' => 3, 'name' => 'Group 3'],
-        ], $result);
-    }
-
-    #[Test]
-    public function testGetGroupMembers_notAssignedToApp(): void
-    {
-        $group = $this->createMock(Group::class);
-        $group->method('getId')->willReturn(5);
-
-        $this->repositoryFactory
-            ->method('getGroupRepository')
-            ->willReturn($this->createGroupRepository($group));
-
-        $this->app->method('getGroups')->willReturn([]);
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Group not found');
-
-        $this->tools->getGroupMembers(5);
-    }
-
-    private function createTools(AppAuth $appAuth): PlayerTools
-    {
-        return new PlayerTools(
+        return new CharacterTools(
             $this->repositoryFactory,
-            $this->pluginService,
             $appAuth,
         );
     }
@@ -698,83 +396,5 @@ class PlayerToolsTest extends TestCase
         $player = $this->createMock(Player::class);
         $player->method('getId')->willReturn($id);
         return $player;
-    }
-
-    private function createCorporationRepository(?Corporation $corporation): CorporationRepository
-    {
-        $repository = $this->createMock(CorporationRepository::class);
-        $repository->method('find')->willReturn($corporation);
-        return $repository;
-    }
-
-    private function createAllianceRepository(?Alliance $alliance): AllianceRepository
-    {
-        $repository = $this->createMock(AllianceRepository::class);
-        $repository->method('find')->willReturn($alliance);
-        return $repository;
-    }
-
-    #[Test]
-    public function testGetServiceAccounts_success(): void
-    {
-        $player = $this->createMock(Player::class);
-
-        $account1 = new ServiceAccount(1, 'S1', 101, 'u1', 'Active', 'Account 1');
-        $account2 = new ServiceAccount(2, 'S2', 102, 'u2', 'Pending', 'Account 2');
-
-        $this->pluginService
-            ->method('getActiveServiceAccounts')
-            ->willReturn([$account1, $account2]);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $result = $this->tools->getServiceAccounts(1);
-
-        self::assertEquals([
-            ['serviceId' => 1, 'serviceName' => 'S1', 'characterId' => 101,
-                'username' => 'u1', 'status' => 'Active', 'name' => 'Account 1'],
-            ['serviceId' => 2, 'serviceName' => 'S2', 'characterId' => 102,
-                'username' => 'u2', 'status' => 'Pending', 'name' => 'Account 2'],
-        ], $result);
-    }
-
-    #[Test]
-    public function testGetServiceAccounts_empty(): void
-    {
-        $player = $this->createMock(Player::class);
-
-        $this->pluginService
-            ->method('getActiveServiceAccounts')
-            ->willReturn([]);
-
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository($player));
-
-        $result = $this->tools->getServiceAccounts(1);
-
-        self::assertEmpty($result);
-    }
-
-    #[Test]
-    public function testGetServiceAccounts_playerNotFound(): void
-    {
-        $this->repositoryFactory
-            ->method('getPlayerRepository')
-            ->willReturn($this->createPlayerRepository(null));
-
-        self::expectException(ToolCallException::class);
-        self::expectExceptionMessage('Player not found');
-
-        $this->tools->getServiceAccounts(99999);
-    }
-
-    private function createGroupRepository(?Group $group): GroupRepository
-    {
-        $repository = $this->createMock(GroupRepository::class);
-        $repository->method('find')->willReturn($group);
-        return $repository;
     }
 }
