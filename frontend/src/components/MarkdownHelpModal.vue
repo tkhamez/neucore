@@ -23,13 +23,11 @@ const externalLink = '[Neucore](https://github.com/tkhamez/neucore)'
                     <a class="external" href="https://markdown-it.github.io/" target="_blank"
                        rel="noopener noreferrer">Markdown</a>, with "typographer" enabled and these plugins:
                     <a class="external" href="https://github.com/arve0/markdown-it-attrs" target="_blank"
-                       rel="noopener noreferrer">attrs</a>
-                    (use, for example, with Bootstrap classes "text-primary", "bg-warning"
-                    <a class="external" href="https://getbootstrap.com/docs/" target="_blank"
-                       rel="noopener noreferrer">etc.</a>),
+                       rel="noopener noreferrer">attrs</a> (allowed attributes: title, target, rel, width, height,
+                    colspan, rowspan, start, dir, lang, class, id),
                     <a class="external"
                        href="https://github.com/markdown-it/markdown-it-emoji/blob/master/lib/data/light.mjs"
-                       target="_blank" rel="noopener noreferrer">emoji</a> light,
+                       target="_blank" rel="noopener noreferrer">emoji</a> (light),
                     <a class="external" href="https://github.com/markdown-it/markdown-it-mark"
                        target="_blank" rel="noopener noreferrer">mark</a>,
                     <a class="external" href="https://github.com/markdown-it/markdown-it-sub"

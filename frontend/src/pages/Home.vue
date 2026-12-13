@@ -273,6 +273,7 @@ import {apis, callApi} from '../classes/NeucoreApi';
 import Data from "../classes/Data";
 import Character from "../classes/Character";
 import Helper from "../classes/Helper";
+import MarkdownConfiguration from "../classes/MarkdownConfiguration";
 import TitleLogo from './Home--title-logo.vue';
 import EsiTokens from "../components/EsiTokens.vue";
 
@@ -326,7 +327,7 @@ export default {
             .use(mdIns)
             .use(mdAbbr)
             .use(mdMark)
-            .use(mdAttrs)
+            .use(mdAttrs, MarkdownConfiguration.attributesOptions)
         ;
         this.md.renderer.rules.emoji = (token, idx) => {
             return `<span class="emoji">${token[idx].content}</span>`;

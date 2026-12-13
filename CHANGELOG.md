@@ -18,6 +18,8 @@ dd mm yyyy
 
 **Breaking Changes**
 
+- *Security*: Markdown attributes are now restricted to: title, target, rel, width, height, 
+  colspan, rowspan, start, dir, lang, class, id.
 - MCP: Tool responses no longer use the `{success, statusCode, body, headers}` envelope.
   Tools now return the data directly, and failures are reported as MCP tool errors with a
   message (previously: a `success: false` result with an error message).

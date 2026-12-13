@@ -151,6 +151,7 @@ import mdMark from 'markdown-it-mark';
 import mdAttrs from 'markdown-it-attrs';
 import {apis, callApi} from "../classes/NeucoreApi";
 import Helper from "../classes/Helper";
+import MarkdownConfiguration from "../classes/MarkdownConfiguration.js";
 import Util from "../classes/Util";
 
 export default {
@@ -187,7 +188,7 @@ export default {
             .use(mdIns)
             .use(mdAbbr)
             .use(mdMark)
-            .use(mdAttrs)
+            .use(mdAttrs, MarkdownConfiguration.attributesOptions)
         ;
         this.md.renderer.rules.emoji = (token, idx) => {
             return `<span class="emoji">${token[idx].content}</span>`;
