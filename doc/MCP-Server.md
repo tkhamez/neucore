@@ -12,7 +12,7 @@
 The MCP server provides tools that allow AI assistants to query player and corporation member
 tracking data and perform authenticated EVE API (ESI) requests for each character.
 
-The server supports only the modern protocol version 2026-07-28.
+This server supports only the modern stateless protocol (version 2026-07-28, SEP-2575).
 
 ## Tools Overview
 

@@ -1,22 +1,6 @@
-# app
-/.scannerwork
-/.vagrant
+/.*
+!/.github
+!/.gitignore
+
 /dist
-
-# OS, IDEs
-.DS_Store
-/.settings
-/.buildpath
-/.jshintrc
-/.project
-/nbproject
-/.vscode
-/.idea
-
-# Docker
-/.db/*
 /compose.yaml
-
-# AI
-/.opencode/
-/.goosehints
