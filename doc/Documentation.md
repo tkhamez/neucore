@@ -9,6 +9,7 @@
   * [Data Restriction](#data-restriction)
   * [Rate Limits](#rate-limits)
   * [ESI Proxy](#esi-proxy)
+    + [ESI Limits](#esi-limits)
   * [Access Token](#access-token)
 - [Service Registration Plugins](#service-registration-plugins)
 - [Player Accounts](#player-accounts)

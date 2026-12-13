@@ -5,14 +5,18 @@
 - [EVE API Setup](#eve-api-setup)
 - [Application Setup](#application-setup)
   * [Run Docker Image](#run-docker-image)
+    + [Production environment](#production-environment)
+    + [Further Configuration](#further-configuration)
   * [Manual Installation](#manual-installation)
+    + [Server Requirements](#server-requirements)
+    + [Install/Update](#installupdate)
   * [Docker Development Environment](#docker-development-environment)
 - [Post Installation](#post-installation)
   * [Cronjob](#cronjob)
   * [Customization](#customization)
   * [Security](#security)
 - [Build Distribution](#build-distribution)
-- [Generate TOC](#generate-toc)
+- [Create Docker Image](#create-docker-image)
 
 <!-- tocstop -->
 
@@ -218,17 +222,6 @@ the plugin), for example:
   --env=NEUCORE_DISCORD_PLUGIN_DB_DSN="mysql:dbname=neucore_discord;host=192.168.1.2;user=neucore;password=neucore" \
 ```
 
-#### Create the Image
-
-You can also create the image yourself. Clone the repository and build a distribution (see below) or 
-[download](https://github.com/tkhamez/neucore/releases) and place it in the subdirectory `dist`
-(create it if it doesn't exist). Make sure there is only one `neucore-*.tar.gz` file. Then execute 
-the following:
-
-```shell
-docker buildx build -f setup/Dockerfile --no-cache -t neucore dist
-```
-
 ### Manual Installation
 
 #### Server Requirements
@@ -361,3 +354,14 @@ Notes:
 
 There is a script that builds the distribution package, `setup/dist-docker.sh`. It needs a 
 working development environment.
+
+## Create Docker Image
+
+You can create the image yourself. Clone the repository and build a distribution (see below) or
+[download](https://github.com/tkhamez/neucore/releases) and place it in the subdirectory `dist`
+(create it if it doesn't exist). Make sure there is only one `neucore-*.tar.gz` file. Then execute
+the following:
+
+```shell
+docker buildx build -f setup/Dockerfile --no-cache -t neucore dist
+```
