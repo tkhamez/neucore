@@ -84,7 +84,7 @@ When changing backend routes or OpenAPI annotations, regenerate in order:
 composer openapi
 bin/doc-api-gen.php
 # in the neucore_node container
-markdown-toc ../doc/API.md -i
+npm run toc ../doc/API.md -i
 ./openapi.sh
 cd .. && npm run build
 ```
@@ -114,14 +114,14 @@ Key documentation files:
 To generate the table of contents for various files, use the following commands in the `neucore_node` container:
 
 ```
-markdown-toc ../README.md -i
-markdown-toc ../doc/Install.md -i --maxdepth 3
-markdown-toc ../doc/Documentation.md -i --maxdepth 3
-markdown-toc ../doc/API.md -i
-markdown-toc ../doc/MCP-Server.md -i --maxdepth 3
-markdown-toc ../doc/Plugins.md -i
-markdown-toc ../backend/README.md -i
-markdown-toc ../frontend/README.md -i
+npm run toc ../README.md
+npm run toc ../doc/Install.md
+npm run toc ../doc/Documentation.md
+npm run toc ../doc/API.md
+npm run toc ../doc/MCP-Server.md
+npm run toc ../doc/Plugins.md
+npm run toc ../backend/README.md
+npm run toc ../frontend/README.md
 ```
 
 ## Getting Help

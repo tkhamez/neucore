@@ -95,7 +95,7 @@ When you change backend routes or OpenAPI annotations, regenerate **in this orde
 # 1. OpenAPI spec files and documentation
 docker compose exec neucore_php composer openapi
 docker compose exec neucore_php bin/doc-api-gen.php
-docker compose exec neucore_node markdown-toc ../doc/API.md -i
+docker compose exec neucore_node npm run toc ../doc/API.md
 # 2. JS API client
 docker compose exec neucore_node /app/frontend/openapi.sh
 # 3. Frontend production build
