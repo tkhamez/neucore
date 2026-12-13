@@ -62,13 +62,12 @@ export default defineConfig(({mode}) => {
                 },
             }),
             {
-                // Inject the plain (non-module) public scripts (setup.js, custom.js)
-                // right before the app module script. This keeps the historical HTML
-                // layout and avoids Vite trying to bundle them.
-                name: 'neucore:html-scripts',
+                name: 'neucore:html-head',
                 transformIndexHtml: {
                     order: 'post',
                     handler: html => {
+                        // Inject the plain (non-module) public scripts (setup.js, custom.js)
+                        // right before the app module script.
                         const scripts = ['setup.js', 'custom.js']
                             .map(file => `<script type="text/javascript" src="${base}${file}"></script>`)
                             .join('\n        ');
