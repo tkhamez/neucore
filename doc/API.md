@@ -40,6 +40,7 @@ can be a `Corporation` object, be null or not exist at all.
   * [app-esi-proxy](#app-esi-proxy)
   * [app-esi-token](#app-esi-token)
   * [app-mcp](#app-mcp)
+  * [app-service-accounts](#app-service-accounts)
 
 <!-- tocstop -->
 
@@ -524,3 +525,10 @@ Allows an app to use the MCP server.
 
 Application - MCP API
 - The Neucore MCP server. `POST /app/v1/mcp`
+
+#### app-service-accounts
+
+Allows an app to read the service accounts (e.g. Slack or Discord) of a player account.
+
+Application - Characters API
+- Returns the service accounts (e.g. Slack or Discord) of the player account to which the character ID belongs. `GET /app/v1/service-accounts/{characterId}`

@@ -45,6 +45,7 @@ class AppController extends BaseController
         Role::APP_ESI_PROXY,
         Role::APP_ESI_TOKEN,
         Role::APP_MCP,
+        Role::APP_SERVICE_ACCOUNTS,
     ];
 
     #[OA\Get(
@@ -533,7 +534,7 @@ class AppController extends BaseController
                 schema: new OA\Schema(
                     type: 'string',
                     enum: ['app-groups', 'app-chars', 'app-tracking', 'app-esi-login',
-                        'app-esi-proxy', 'app-esi-token', 'app-mcp'],
+                        'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-service-accounts'],
                 ),
             ),
         ],
@@ -579,7 +580,7 @@ class AppController extends BaseController
                 schema: new OA\Schema(
                     type: 'string',
                     enum: ['app-groups', 'app-chars', 'app-tracking', 'app-esi-login', 'app-esi-proxy',
-                        'app-esi-token', 'app-mcp'],
+                        'app-esi-token', 'app-mcp', 'app-service-accounts'],
                 ),
             ),
         ],

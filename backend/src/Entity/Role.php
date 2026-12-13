@@ -20,8 +20,8 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(
     type: 'string',
     enum: ['app', 'app-groups', 'app-chars', 'app-tracking', 'app-esi-login', 'app-esi-proxy',
-        'app-esi-token', 'app-mcp', 'user', 'user-admin', 'user-manager', 'user-chars', 'group-admin',
-        'group-manager', 'app-admin', 'app-manager', 'plugin-admin', 'statistics', 'esi',
+        'app-esi-token', 'app-mcp', 'app-service-accounts', 'user', 'user-admin', 'user-manager', 'user-chars',
+        'group-admin', 'group-manager', 'app-admin', 'app-manager', 'plugin-admin', 'statistics', 'esi',
         'settings', 'tracking', 'tracking-admin', 'watchlist', 'watchlist-manager', 'watchlist-admin'],
 )]
 class Role implements \JsonSerializable
@@ -34,6 +34,7 @@ class Role implements \JsonSerializable
     public const APP_ESI_PROXY = 'app-esi-proxy';
     public const APP_ESI_TOKEN = 'app-esi-token';
     public const APP_MCP = 'app-mcp';
+    public const APP_SERVICE_ACCOUNTS = 'app-service-accounts';
 
     public const ANONYMOUS = 'anonymous';
 

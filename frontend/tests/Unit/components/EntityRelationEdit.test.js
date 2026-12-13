@@ -145,6 +145,7 @@ describe("EntityRelationEdit.vue", () => {
                 {id: "app-esi-proxy", name: "app-esi-proxy"},
                 {id: "app-esi-token", name: "app-esi-token"},
                 {id: "app-mcp", name: "app-mcp"},
+                {id: "app-service-accounts", name: "app-service-accounts"},
             ]);
         });
 

@@ -605,16 +605,20 @@ class CharControllerTest extends WebTestCase
         $response1 = $this->runApp('GET', '/api/app/v1/service-accounts/123');
         $this->assertEquals(403, $response1->getStatusCode());
 
-        $headers = ['Authorization' => 'Bearer ' . base64_encode($this->app0Id . ':s0')]; // no role app-chars
-        $response2 = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers);
+        $headers0 = ['Authorization' => 'Bearer ' . base64_encode($this->app0Id . ':s0')]; // no app role
+        $response2 = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers0);
         $this->assertEquals(403, $response2->getStatusCode());
+
+        $headers1 = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')]; // only app-chars
+        $response3 = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers1);
+        $this->assertEquals(403, $response3->getStatusCode());
     }
 
     public function testServiceAccountsV1404()
     {
         $this->setUpDb();
+        $headers = $this->setUpServiceAccountsApp();
 
-        $headers = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')];
         $response = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers);
 
         $this->assertEquals(404, $response->getStatusCode());
@@ -624,9 +628,9 @@ class CharControllerTest extends WebTestCase
     public function testServiceAccountsV1200NoPlugins()
     {
         $this->setUpDb();
+        $headers = $this->setUpServiceAccountsApp();
         $this->helper->addCharacterMain('C1', 123, [Role::USER]);
 
-        $headers = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')];
         $response = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -636,6 +640,7 @@ class CharControllerTest extends WebTestCase
     public function testServiceAccountsV1200()
     {
         $this->setUpDb();
+        $headers = $this->setUpServiceAccountsApp();
         $player = $this->helper->addCharacterMain('C1', 1, [Role::USER])->getPlayer();
         $this->helper->addCharacterToPlayer('C2', 2, $player);
         $this->helper->addCharacterToPlayer('C3', 3, $player);
@@ -647,7 +652,6 @@ class CharControllerTest extends WebTestCase
         $this->helper->getObjectManager()->persist($plugin);
         $this->helper->getObjectManager()->flush();
 
-        $headers = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')];
         $response = $this->runApp(
             'GET',
             '/api/app/v1/service-accounts/2', // any character of the player works
@@ -893,6 +897,16 @@ class CharControllerTest extends WebTestCase
             ],
         ], $this->parseJsonBody($response1));
         $this->assertSame([], $this->parseJsonBody($response2));
+    }
+
+    /**
+     * @return array<string, string> Request headers for an app with role app-service-accounts.
+     */
+    private function setUpServiceAccountsApp(): array
+    {
+        $app = $this->helper->addApp('A2', 's2', [Role::APP, Role::APP_SERVICE_ACCOUNTS]);
+
+        return ['Authorization' => 'Bearer ' . base64_encode($app->getId() . ':s2')];
     }
 
     private function setUpDb(): void

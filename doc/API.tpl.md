@@ -180,3 +180,9 @@ Allows an app to use ESI access tokens.
 Allows an app to use the MCP server.
 
 {app-mcp}
+
+#### app-service-accounts
+
+Allows an app to read the service accounts (e.g. Slack or Discord) of a player account.
+
+{app-service-accounts}
