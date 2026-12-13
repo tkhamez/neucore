@@ -150,6 +150,9 @@ class EsiTools
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new ToolCallException('Failed to decode body.');
         }
+        if (!is_array($decoded)) {
+            $decoded = ['result' => $decoded];
+        }
 
         // Add value from X-Pages header to the result.
         // Note: The new cursor based pagination already includes the

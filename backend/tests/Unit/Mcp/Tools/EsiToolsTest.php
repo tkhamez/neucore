@@ -183,6 +183,57 @@ class EsiToolsTest extends TestCase
     }
 
     #[Test]
+    public function testEsiRequest_success_numericResponse(): void
+    {
+        $character = $this->createCharacterWithToken(valid: true);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getContents')->willReturn('1234567.89');
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')->willReturn([]);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->esiClient
+            ->expects(self::once())
+            ->method('request')
+            ->willReturn($response);
+
+        $result = $this->tools->esiRequest(12345, '/characters/12345/wallet');
+
+        self::assertSame(['result' => 1234567.89], $result);
+    }
+
+    #[Test]
+    public function testEsiRequest_success_nullResponse(): void
+    {
+        $character = $this->createCharacterWithToken(valid: true);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+        // Valid JSON "null" must be wrapped, not treated as a decode error.
+        $stream->method('getContents')->willReturn('null');
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')->willReturn([]);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->esiClient
+            ->expects(self::once())
+            ->method('request')
+            ->willReturn($response);
+
+        $result = $this->tools->esiRequest(12345, '/characters/12345/wallet');
+
+        self::assertSame(['result' => null], $result);
+    }
+
+    #[Test]
     public function testEsiRequest_invalidCharacterId(): void
     {
         self::expectException(ToolCallException::class);
