@@ -441,6 +441,54 @@ function configureDataTable(vm) {
     // Register the search filter only after the table was created: The DataTables constructor already
     // triggers an initial draw, and the filter must not run before vm.table was assigned.
     registerSearchFilter(vm);
+
+    addSearchClearButton(vm);
+}
+
+/**
+ * Add a clear button ("x") to the search field that DataTables generated: The native clear button
+ * of search inputs is only rendered by WebKit/Blink browsers (e.g. Chrome), Firefox shows none.
+ *
+ * The button is only visible while the search field contains text. On click, the field is emptied
+ * and the table search is reset via the API, because DataTables keeps its own search state - and
+ * the custom search filter (see registerSearchFilter()) reads it via search().
+ *
+ * Does nothing if the search field cannot be found, e.g. in unit tests where DataTables is mocked.
+ *
+ * @param vm The component instance
+ */
+function addSearchClearButton(vm) {
+    const container = vm.memberTable.closest('.dt-container');
+    const input = container ? container.querySelector('.dt-search input[type="search"]') : null;
+    if (!input) {
+        return;
+    }
+
+    const wrapper = document.createElement('span');
+    wrapper.className = 'search-wrap';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'search-clear';
+    button.title = 'Clear search';
+    button.setAttribute('aria-label', 'Clear search');
+    button.innerHTML = '<span class="fa fa-xmark" aria-hidden="true"></span>';
+
+    input.before(wrapper);
+    wrapper.append(input, button);
+
+    const updateVisibility = () => {
+        wrapper.classList.toggle('has-value', input.value !== '');
+    };
+    input.addEventListener('input', updateVisibility);
+    updateVisibility();
+
+    button.addEventListener('click', () => {
+        input.value = '';
+        updateVisibility();
+        vm.table.search('').draw();
+        input.focus();
+    });
 }
 
 /**
@@ -504,6 +552,45 @@ function removeSearchFilter(vm) {
         display: inline;
         width: 80px;
     }
+
+    // Clear button ("x") for the search field of the member table, see addSearchClearButton().
+    // The button is added to DOM that DataTables generated at runtime, hence :deep().
+    :deep(.search-wrap) {
+        display: inline-block;
+        position: relative;
+
+        input[type="search"] {
+            padding-right: 1.7em; // room for the clear button
+
+            // Hide the native clear button of search inputs: it is only rendered by WebKit/Blink
+            // and would show up next to the custom button in Chrome.
+            &::-webkit-search-cancel-button {
+                -webkit-appearance: none;
+            }
+        }
+
+        .search-clear {
+            display: none;
+            position: absolute;
+            top: 50%;
+            right: 0.45em;
+            transform: translateY(-50%);
+            padding: 0;
+            border: none;
+            background: none;
+            line-height: 1;
+            color: var(--bs-secondary-color);
+
+            &:hover {
+                color: var(--bs-body-color);
+            }
+        }
+
+        &.has-value .search-clear {
+            display: block;
+        }
+    }
+
     @supports (position: sticky) {
         .member-table thead tr {
             position: sticky;

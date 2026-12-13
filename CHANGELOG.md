@@ -37,6 +37,9 @@ dd mm yyyy
 
 - MCP server: optimised tool registration
 - App Admin "Add all groups to app": An error message will now be displayed when the rate limit has been reached.
+- Member Tracking: The search field of the member table now has a button to clear the search. It is
+  shown in all browsers; the native clear button of search fields is only rendered by Chromium-based
+  browsers.
 
 **Fixes**
 

@@ -5,17 +5,32 @@ import {calls, queueResponses, resetApiMock, respondApi} from "../../../mocks/ne
 
 vi.mock("neucore-js-client", async () => import("../../../mocks/neucoreJsClient.js"));
 
-const {dataTableMocks} = vi.hoisted(() => ({dataTableMocks: {instance: null}}));
+const {dataTableMocks} = vi.hoisted(() => ({dataTableMocks: {instance: null, searchInput: null}}));
 
 vi.mock("datatables.net", () => {
     class DataTable {
-        constructor() {
+        constructor(table) {
             this.clear = vi.fn();
             this.draw = vi.fn();
             this.destroy = vi.fn();
-            this.search = vi.fn(() => "");
+            this.search = vi.fn((...args) => (args.length > 0 ? this : ""));
             this.rows = {add: vi.fn()};
             dataTableMocks.instance = this;
+            // Simulate the container structure that DataTables generates, including the search
+            // field, because addSearchClearButton() looks it up in the real DOM.
+            dataTableMocks.searchInput = null;
+            if (table) {
+                const container = document.createElement("div");
+                container.className = "dt-container";
+                const search = document.createElement("div");
+                search.className = "dt-search";
+                const input = document.createElement("input");
+                input.type = "search";
+                search.append(input);
+                table.before(container);
+                container.append(search, table);
+                dataTableMocks.searchInput = input;
+            }
         }
     }
     DataTable.ext = {search: []};
@@ -147,6 +162,54 @@ describe("MemberData/Tracking.vue", () => {
 
             expect(calls.length).toBe(2);
             expect(messages).toEqual([{text: "Forbidden", type: "warning", timeout: 2000}]);
+        });
+    });
+
+    /**
+     * Tests for the clear button that addSearchClearButton() adds to the search field that
+     * DataTables generated (simulated by the DataTable mock above). Visibility is handled via the
+     * "has-value" class on the wrapper, so that is asserted instead of computed styles.
+     */
+    describe("addSearchClearButton()", () => {
+        it("shows the clear button only while the search field contains text", async () => {
+            respondApi(null, corporationsData, 200);
+            mountTracking();
+            await flushMicrotasks();
+
+            const input = dataTableMocks.searchInput;
+            expect(input).not.toBeNull();
+            const wrap = input.closest(".search-wrap");
+            expect(wrap).not.toBeNull();
+            expect(wrap.querySelector(".search-clear")).not.toBeNull();
+            expect(wrap.classList.contains("has-value")).toBe(false);
+
+            input.value = "abc";
+            input.dispatchEvent(new Event("input"));
+            expect(wrap.classList.contains("has-value")).toBe(true);
+
+            input.value = "";
+            input.dispatchEvent(new Event("input"));
+            expect(wrap.classList.contains("has-value")).toBe(false);
+        });
+
+        it("empties the search field and resets the table search on click", async () => {
+            respondApi(null, corporationsData, 200);
+            mountTracking();
+            await flushMicrotasks();
+
+            const input = dataTableMocks.searchInput;
+            const wrap = input.closest(".search-wrap");
+            input.value = "abc";
+            input.dispatchEvent(new Event("input"));
+            const drawsBefore = dataTableMocks.instance.draw.mock.calls.length;
+
+            wrap.querySelector(".search-clear").click();
+
+            expect(dataTableMocks.instance.search).toHaveBeenCalledWith("");
+            expect(dataTableMocks.instance.draw.mock.calls.length).toBe(drawsBefore + 1);
+            expect(input.value).toBe("");
+            expect(wrap.classList.contains("has-value")).toBe(false);
+            expect(document.activeElement).toBe(input);
         });
     });
 });
