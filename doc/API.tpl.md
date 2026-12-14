@@ -156,6 +156,12 @@ Allows an app to get corporation member tracking data.
 
 {app-tracking}
 
+#### app-service-accounts
+
+Allows an app to read the service accounts (e.g. Slack or Discord) of a player account.
+
+{app-service-accounts}
+
 #### app-esi-login
 
 Allows an app to receive information about tokens for EVE logins.

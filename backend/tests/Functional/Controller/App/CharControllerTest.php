@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Controller\App;
 
+require_once __DIR__ . '/../User/ServiceController/plugin1/src/TestService1.php';
+
 use Neucore\Controller\App\CharController;
+use Neucore\Data\PluginConfigurationDatabase;
 use Neucore\Entity\Corporation;
 use Neucore\Entity\Group;
 use Neucore\Entity\GroupApplication;
+use Neucore\Entity\Plugin;
 use Neucore\Entity\Player;
 use Neucore\Entity\RemovedCharacter;
 use Neucore\Entity\Role;
@@ -594,6 +598,85 @@ class CharControllerTest extends WebTestCase
         ], $this->parseJsonBody($response));
     }
 
+    public function testServiceAccountsV1403()
+    {
+        $this->setUpDb();
+
+        $response1 = $this->runApp('GET', '/api/app/v1/service-accounts/123');
+        $this->assertEquals(403, $response1->getStatusCode());
+
+        $headers0 = ['Authorization' => 'Bearer ' . base64_encode($this->app0Id . ':s0')]; // no app role
+        $response2 = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers0);
+        $this->assertEquals(403, $response2->getStatusCode());
+
+        $headers1 = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')]; // only app-chars
+        $response3 = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers1);
+        $this->assertEquals(403, $response3->getStatusCode());
+    }
+
+    public function testServiceAccountsV1404()
+    {
+        $this->setUpDb();
+        $headers = $this->setUpServiceAccountsApp();
+
+        $response = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers);
+
+        $this->assertEquals(404, $response->getStatusCode());
+        $this->assertEquals('Character not found.', $response->getReasonPhrase());
+    }
+
+    public function testServiceAccountsV1200NoPlugins()
+    {
+        $this->setUpDb();
+        $headers = $this->setUpServiceAccountsApp();
+        $this->helper->addCharacterMain('C1', 123, [Role::USER]);
+
+        $response = $this->runApp('GET', '/api/app/v1/service-accounts/123', null, $headers);
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertSame([], $this->parseJsonBody($response));
+    }
+
+    public function testServiceAccountsV1200()
+    {
+        $this->setUpDb();
+        $headers = $this->setUpServiceAccountsApp();
+        $player = $this->helper->addCharacterMain('C1', 1, [Role::USER])->getPlayer();
+        $this->helper->addCharacterToPlayer('C2', 2, $player);
+        $this->helper->addCharacterToPlayer('C3', 3, $player);
+
+        $configuration = new PluginConfigurationDatabase();
+        $configuration->directoryName = 'plugin1';
+        $configuration->active = true;
+        $plugin = (new Plugin())->setName('S1')->setConfigurationDatabase($configuration);
+        $this->helper->getObjectManager()->persist($plugin);
+        $this->helper->getObjectManager()->flush();
+
+        $response = $this->runApp(
+            'GET',
+            '/api/app/v1/service-accounts/2', // any character of the player works
+            null,
+            $headers,
+            [],
+            [['NEUCORE_PLUGINS_INSTALL_DIR', __DIR__ . '/../User/ServiceController']],
+        );
+
+        $this->assertEquals(200, $response->getStatusCode());
+        $body = $this->parseJsonBody($response);
+        $this->assertSame([1, 3], array_column($body, 'characterId'));
+        $this->assertSame(
+            [
+                'serviceId' => $plugin->getId(),
+                'serviceName' => 'S1',
+                'characterId' => 1,
+                'username' => 'u',
+                'status' => 'Active',
+                'name' => 'dn',
+            ],
+            $body[0],
+        );
+    }
+
     public function testRemovedCharactersV1403()
     {
         $response = $this->runApp('GET', '/api/app/v1/removed-characters/123');
@@ -814,6 +897,16 @@ class CharControllerTest extends WebTestCase
             ],
         ], $this->parseJsonBody($response1));
         $this->assertSame([], $this->parseJsonBody($response2));
+    }
+
+    /**
+     * @return array<string, string> Request headers for an app with role app-service-accounts.
+     */
+    private function setUpServiceAccountsApp(): array
+    {
+        $app = $this->helper->addApp('A2', 's2', [Role::APP, Role::APP_SERVICE_ACCOUNTS]);
+
+        return ['Authorization' => 'Bearer ' . base64_encode($app->getId() . ':s2')];
     }
 
     private function setUpDb(): void

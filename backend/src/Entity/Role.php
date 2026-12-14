@@ -19,8 +19,8 @@ use OpenApi\Attributes as OA;
 #[ORM\Table(name: "roles", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
 #[OA\Schema(
     type: 'string',
-    enum: ['app', 'app-groups', 'app-chars', 'app-tracking', 'app-esi-login', 'app-esi-proxy',
-        'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups', 'app-mcp-service',
+    enum: ['app', 'app-groups', 'app-chars', 'app-tracking', 'app-service-accounts', 'app-esi-login',
+        'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups', 'app-mcp-service',
         'app-mcp-tracking', 'app-mcp-esi-proxy', 'user', 'user-admin', 'user-manager', 'user-chars',
         'group-admin', 'group-manager', 'app-admin', 'app-manager', 'plugin-admin', 'statistics',
         'esi', 'settings', 'tracking', 'tracking-admin', 'watchlist', 'watchlist-manager',
@@ -32,6 +32,7 @@ class Role implements \JsonSerializable
     public const APP_GROUPS = 'app-groups';
     public const APP_CHARS = 'app-chars';
     public const APP_TRACKING = 'app-tracking';
+    public const APP_SERVICE_ACCOUNTS = 'app-service-accounts';
     public const APP_ESI_LOGIN = 'app-esi-login';
     public const APP_ESI_PROXY = 'app-esi-proxy';
     public const APP_ESI_TOKEN = 'app-esi-token';
