@@ -39,7 +39,7 @@ class DoctrineFixturesLoadTest extends ConsoleTestCase
         $roles = $repoFactory->getRoleRepository()->findBy([]);
         $vars = $repoFactory->getSystemVariableRepository()->findBy([], ['name' => 'asc']);
 
-        $this->assertSame(30, count($roles)); // 29 from seed + 1 (ESI) from setup above
+        $this->assertSame(31, count($roles)); // 30 from seed + 1 (ESI) from setup above
         $this->assertSame(34, count($vars)); // 34 from seed + 0 from setup
 
         // check that value was not changed
