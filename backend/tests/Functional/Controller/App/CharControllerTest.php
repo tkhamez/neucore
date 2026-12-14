@@ -900,11 +900,11 @@ class CharControllerTest extends WebTestCase
     }
 
     /**
-     * @return array<string, string> Request headers for an app with role app-service-accounts.
+     * @return array<string, string> Request headers for an app with role app-services.
      */
     private function setUpServiceAccountsApp(): array
     {
-        $app = $this->helper->addApp('A2', 's2', [Role::APP, Role::APP_SERVICE_ACCOUNTS]);
+        $app = $this->helper->addApp('A2', 's2', [Role::APP, Role::APP_SERVICES]);
 
         return ['Authorization' => 'Bearer ' . base64_encode($app->getId() . ':s2')];
     }

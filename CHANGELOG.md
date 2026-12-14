@@ -10,7 +10,7 @@ dd mm yyyy
 
 **New**
 
-- New app endpoint `GET /api/app/v1/service-accounts/{characterId}` (new role `app-service-accounts`): returns the service
+- New app endpoint `GET /api/app/v1/service-accounts/{characterId}` (new role `app-services`): returns the service
   accounts of active plugins (e.g. Slack or Discord) for the player account of a character. This is the
   REST counterpart of the MCP tool `get_service_accounts`.
   Existing installations get the new role when the fixtures are loaded (`doctrine-fixtures-load`);

@@ -41,7 +41,7 @@ class AppController extends BaseController
         Role::APP_GROUPS,
         Role::APP_CHARS,
         Role::APP_TRACKING,
-        Role::APP_SERVICE_ACCOUNTS,
+        Role::APP_SERVICES,
         Role::APP_ESI_LOGIN,
         Role::APP_ESI_PROXY,
         Role::APP_ESI_TOKEN,
@@ -538,7 +538,7 @@ class AppController extends BaseController
                 required: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    enum: ['app-groups', 'app-chars', 'app-tracking', 'app-service-accounts', 'app-esi-login',
+                    enum: ['app-groups', 'app-chars', 'app-tracking', 'app-services', 'app-esi-login',
                         'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups',
                         'app-mcp-service', 'app-mcp-tracking', 'app-mcp-esi-proxy'],
                 ),
@@ -585,7 +585,7 @@ class AppController extends BaseController
                 required: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    enum: ['app-groups', 'app-chars', 'app-tracking', 'app-service-accounts', 'app-esi-login',
+                    enum: ['app-groups', 'app-chars', 'app-tracking', 'app-services', 'app-esi-login',
                         'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups',
                         'app-mcp-service', 'app-mcp-tracking', 'app-mcp-esi-proxy'],
                 ),

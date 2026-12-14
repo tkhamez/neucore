@@ -36,7 +36,7 @@ can be a `Corporation` object, be null or not exist at all.
   * [app-groups](#app-groups)
   * [app-chars](#app-chars)
   * [app-tracking](#app-tracking)
-  * [app-service-accounts](#app-service-accounts)
+  * [app-services](#app-services)
   * [app-esi-login](#app-esi-login)
   * [app-esi-proxy](#app-esi-proxy)
   * [app-esi-token](#app-esi-token)
@@ -502,7 +502,7 @@ Allows an app to get corporation member tracking data.
 Application - Tracking API
 - Return corporation member tracking data. `GET /app/v1/corporation/{id}/member-tracking`
 
-#### app-service-accounts
+#### app-services
 
 Allows an app to read the service accounts (e.g. Slack or Discord) of a player account.
 

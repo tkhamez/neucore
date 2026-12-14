@@ -476,7 +476,7 @@ class CharController extends BaseController
     #[OA\Get(
         path: '/app/v1/service-accounts/{characterId}',
         operationId: 'serviceAccountsV1',
-        description: 'Needs role: app-service-accounts.<br>'
+        description: 'Needs role: app-services.<br>'
             . 'Only accounts from active service plugins are returned, which can be none.',
         summary: 'Returns the service accounts (e.g. Slack or Discord) of the player account '
             . 'to which the character ID belongs.',

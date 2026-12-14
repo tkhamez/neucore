@@ -156,11 +156,11 @@ Allows an app to get corporation member tracking data.
 
 {app-tracking}
 
-#### app-service-accounts
+#### app-services
 
 Allows an app to read the service accounts (e.g. Slack or Discord) of a player account.
 
-{app-service-accounts}
+{app-services}
 
 #### app-esi-login
 
