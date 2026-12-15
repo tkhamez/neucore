@@ -22,6 +22,22 @@ use Psr\Log\LoggerInterface;
 #[OA\Tag(name: 'App', description: 'Application management.')]
 class AppController extends BaseController
 {
+    private const AVAILABLE_ROLES = [
+        Role::APP_GROUPS,
+        Role::APP_CHARS,
+        Role::APP_TRACKING,
+        Role::APP_SERVICES,
+        Role::APP_ESI_LOGIN,
+        Role::APP_ESI_PROXY,
+        Role::APP_ESI_TOKEN,
+        Role::APP_MCP,
+        Role::APP_MCP_CHARS,
+        Role::APP_MCP_GROUPS,
+        Role::APP_MCP_SERVICES,
+        Role::APP_MCP_TRACKING,
+        Role::APP_MCP_ESI_PROXY,
+    ];
+
     private App $application;
 
     private Player $player;
@@ -33,25 +49,6 @@ class AppController extends BaseController
     private Corporation $corp;
 
     private EveLogin $eveLogin;
-
-    /**
-     * @var string[]
-     */
-    private array $availableRoles = [
-        Role::APP_GROUPS,
-        Role::APP_CHARS,
-        Role::APP_TRACKING,
-        Role::APP_SERVICES,
-        Role::APP_ESI_LOGIN,
-        Role::APP_ESI_PROXY,
-        Role::APP_ESI_TOKEN,
-        Role::APP_MCP,
-        Role::APP_MCP_CHARS,
-        Role::APP_MCP_GROUPS,
-        Role::APP_MCP_SERVICE,
-        Role::APP_MCP_TRACKING,
-        Role::APP_MCP_ESI_PROXY,
-    ];
 
     #[OA\Get(
         path: '/user/app/all',
@@ -538,9 +535,7 @@ class AppController extends BaseController
                 required: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    enum: ['app-groups', 'app-chars', 'app-tracking', 'app-services', 'app-esi-login',
-                        'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups',
-                        'app-mcp-service', 'app-mcp-tracking', 'app-mcp-esi-proxy'],
+                    enum: self::AVAILABLE_ROLES,
                 ),
             ),
         ],
@@ -585,9 +580,7 @@ class AppController extends BaseController
                 required: true,
                 schema: new OA\Schema(
                     type: 'string',
-                    enum: ['app-groups', 'app-chars', 'app-tracking', 'app-services', 'app-esi-login',
-                        'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups',
-                        'app-mcp-service', 'app-mcp-tracking', 'app-mcp-esi-proxy'],
+                    enum: self::AVAILABLE_ROLES,
                 ),
             ),
         ],
@@ -940,7 +933,11 @@ class AppController extends BaseController
     private function findAppAndRole(string $id, string $name): bool
     {
         $roleEntity = $this->repositoryFactory->getRoleRepository()->findOneBy(['name' => $name]);
-        if (!$this->findApp($id) || !$roleEntity || !in_array($roleEntity->getName(), $this->availableRoles)) {
+        if (
+            !$this->findApp($id)
+            || !$roleEntity
+            || !in_array($roleEntity->getName(), self::AVAILABLE_ROLES)
+        ) {
             return false;
         }
         $this->role = $roleEntity;

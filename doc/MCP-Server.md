@@ -29,7 +29,7 @@ those are listed in the table below.
 | `get_alliance`           |                   | Get an alliance by ID                                                 |
 | `get_groups`             | app-mcp-groups    | Get groups a player belongs to                                        |
 | `get_group_members`      | app-mcp-groups    | Get all players that belong to a group                                |
-| `get_service_accounts`   | app-mcp-service   | Get all service accounts from active plugins for a player             |
+| `get_service_accounts`   | app-mcp-services  | Get all service accounts from active plugins for a player             |
 | `get_member_tracking`    | app-mcp-tracking  | Get corporation member tracking data, with filters (1)                |
 | `esi_request`            | app-mcp-esi-proxy | Make authenticated ESI API requests using a character's ESI token.    |
 | `get_rate_limits`        |                   | Get remaining Neucore API rate limit quota and reset countdown        |

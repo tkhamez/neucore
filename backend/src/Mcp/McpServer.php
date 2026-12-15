@@ -58,7 +58,7 @@ class McpServer
         CharacterTools::class => Role::APP_MCP_CHARS,
         EsiTools::class => Role::APP_MCP_ESI_PROXY,
         GroupTools::class => Role::APP_MCP_GROUPS,
-        ServiceTools::class => Role::APP_MCP_SERVICE,
+        ServiceTools::class => Role::APP_MCP_SERVICES,
         TrackingTools::class => Role::APP_MCP_TRACKING,
     ];
 

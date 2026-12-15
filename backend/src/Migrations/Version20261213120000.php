@@ -22,7 +22,7 @@ final class Version20261213120000 extends AbstractMigration
     private const NEW_ROLES = [
         27 => Role::APP_MCP_CHARS,
         28 => Role::APP_MCP_GROUPS,
-        29 => Role::APP_MCP_SERVICE,
+        29 => Role::APP_MCP_SERVICES,
         30 => Role::APP_MCP_TRACKING,
         31 => Role::APP_MCP_ESI_PROXY,
     ];

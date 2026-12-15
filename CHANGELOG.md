@@ -20,7 +20,7 @@ dd mm yyyy
 - MCP: All tools now carry capability annotations. `esi_request` is marked as not read-only,
   potentially destructive and open-world (it interacts with the external ESI API); all other
   tools are marked as read-only and idempotent within the Neucore world.
-- MCP: New app roles for the MCP server tools: `app-mcp-chars`, `app-mcp-groups`, `app-mcp-service`,
+- MCP: New app roles for the MCP server tools: `app-mcp-chars`, `app-mcp-groups`, `app-mcp-services`,
   `app-mcp-tracking` and `app-mcp-esi-proxy`. The MCP server now only lists (and allows to call)
   the tools that the app's roles permit (see [MCP-Server.md](doc/MCP-Server.md)). Tools without an 
   additional role only require `app-mcp`. A database migration assigns all new MCP roles to existing 

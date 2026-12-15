@@ -42,7 +42,7 @@ class RoleFixtureLoader
             26 => Role::APP_MCP,
             27 => Role::APP_MCP_CHARS,
             28 => Role::APP_MCP_GROUPS,
-            29 => Role::APP_MCP_SERVICE,
+            29 => Role::APP_MCP_SERVICES,
             30 => Role::APP_MCP_TRACKING,
             31 => Role::APP_MCP_ESI_PROXY,
             32 => Role::APP_SERVICES,

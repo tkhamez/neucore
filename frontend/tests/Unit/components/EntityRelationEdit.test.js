@@ -148,7 +148,7 @@ describe("EntityRelationEdit.vue", () => {
                 {id: "app-mcp", name: "app-mcp"},
                 {id: "app-mcp-chars", name: "app-mcp-chars"},
                 {id: "app-mcp-groups", name: "app-mcp-groups"},
-                {id: "app-mcp-service", name: "app-mcp-service"},
+                {id: "app-mcp-services", name: "app-mcp-services"},
                 {id: "app-mcp-tracking", name: "app-mcp-tracking"},
                 {id: "app-mcp-esi-proxy", name: "app-mcp-esi-proxy"},
             ]);

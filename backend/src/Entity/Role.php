@@ -19,12 +19,40 @@ use OpenApi\Attributes as OA;
 #[ORM\Table(name: "roles", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
 #[OA\Schema(
     type: 'string',
-    enum: ['app', 'app-groups', 'app-chars', 'app-tracking', 'app-services', 'app-esi-login',
-        'app-esi-proxy', 'app-esi-token', 'app-mcp', 'app-mcp-chars', 'app-mcp-groups', 'app-mcp-service',
-        'app-mcp-tracking', 'app-mcp-esi-proxy', 'user', 'user-admin', 'user-manager', 'user-chars',
-        'group-admin', 'group-manager', 'app-admin', 'app-manager', 'plugin-admin', 'statistics',
-        'esi', 'settings', 'tracking', 'tracking-admin', 'watchlist', 'watchlist-manager',
-        'watchlist-admin'],
+    enum: [
+        Role::APP,
+        Role::APP_GROUPS,
+        Role::APP_CHARS,
+        Role::APP_TRACKING,
+        Role::APP_SERVICES,
+        Role::APP_ESI_LOGIN,
+        Role::APP_ESI_PROXY,
+        Role::APP_ESI_TOKEN,
+        Role::APP_MCP,
+        Role::APP_MCP_CHARS,
+        Role::APP_MCP_GROUPS,
+        Role::APP_MCP_SERVICES,
+        Role::APP_MCP_TRACKING,
+        Role::APP_MCP_ESI_PROXY,
+        Role::USER,
+        Role::USER_ADMIN,
+        Role::USER_MANAGER,
+        Role::USER_CHARS,
+        Role::USER_ADMIN,
+        Role::GROUP_ADMIN,
+        Role::GROUP_MANAGER,
+        Role::APP_ADMIN,
+        Role::APP_MANAGER,
+        Role::PLUGIN_ADMIN,
+        Role::STATISTICS,
+        Role::ESI,
+        Role::SETTINGS,
+        Role::TRACKING,
+        Role::TRACKING_ADMIN,
+        Role::WATCHLIST,
+        Role::WATCHLIST_MANAGER,
+        Role::WATCHLIST_ADMIN,
+    ],
 )]
 class Role implements \JsonSerializable
 {
@@ -39,7 +67,7 @@ class Role implements \JsonSerializable
     public const APP_MCP = 'app-mcp';
     public const APP_MCP_CHARS = 'app-mcp-chars';
     public const APP_MCP_GROUPS = 'app-mcp-groups';
-    public const APP_MCP_SERVICE = 'app-mcp-service';
+    public const APP_MCP_SERVICES = 'app-mcp-services';
     public const APP_MCP_TRACKING = 'app-mcp-tracking';
     public const APP_MCP_ESI_PROXY = 'app-mcp-esi-proxy';
 

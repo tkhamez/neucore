@@ -24,7 +24,7 @@ class McpController
         path: '/app/v1/mcp',
         operationId: 'mcpV1',
         description: 'Needs role: app-mcp.<br>Some tools need an additional role: app-mcp-chars, '
-            . 'app-mcp-groups, app-mcp-service, app-mcp-tracking or app-mcp-esi-proxy. '
+            . 'app-mcp-groups, app-mcp-services, app-mcp-tracking or app-mcp-esi-proxy. '
             . 'See doc/MCP-Server.md for the mapping.',
         summary: 'The Neucore MCP server.',
         security: [['BearerAuth' => []]],

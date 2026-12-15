@@ -264,7 +264,7 @@ class McpServerTest extends TestCase
         return [
             Role::APP_MCP_CHARS,
             Role::APP_MCP_GROUPS,
-            Role::APP_MCP_SERVICE,
+            Role::APP_MCP_SERVICES,
             Role::APP_MCP_TRACKING,
             Role::APP_MCP_ESI_PROXY,
         ];

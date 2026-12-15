@@ -43,7 +43,7 @@ can be a `Corporation` object, be null or not exist at all.
   * [app-mcp](#app-mcp)
   * [app-mcp-chars](#app-mcp-chars)
   * [app-mcp-groups](#app-mcp-groups)
-  * [app-mcp-service](#app-mcp-service)
+  * [app-mcp-services](#app-mcp-services)
   * [app-mcp-tracking](#app-mcp-tracking)
   * [app-mcp-esi-proxy](#app-mcp-esi-proxy)
 
@@ -548,7 +548,7 @@ player or a character). See [MCP-Server.md](MCP-Server.md).
 Allows an app to use the group tools of the MCP server (get the groups of a player, get the
 members of a group). See [MCP-Server.md](MCP-Server.md).
 
-#### app-mcp-service
+#### app-mcp-services
 
 Allows an app to use the service tool of the MCP server (get the service accounts of a player).
 See [MCP-Server.md](MCP-Server.md).
