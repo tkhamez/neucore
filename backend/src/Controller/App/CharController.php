@@ -478,8 +478,7 @@ class CharController extends BaseController
         operationId: 'serviceAccountsV1',
         description: 'Needs role: app-services.<br>'
             . 'Only accounts from active service plugins are returned, which can be none.',
-        summary: 'Returns the service accounts (e.g. Slack or Discord) of the player account '
-            . 'to which the character ID belongs.',
+        summary: 'Returns the service accounts of the player account to which the character ID belongs.',
         security: [['BearerAuth' => []]],
         tags: ['Application - Characters'],
         parameters: [

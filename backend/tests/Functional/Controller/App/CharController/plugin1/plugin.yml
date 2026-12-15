@@ -1,0 +1,3 @@
+phpClass: Tests\Functional\Controller\App\CharController\TestService1
+psr4Prefix: Tests\Functional\Controller\App\CharController
+psr4Path: src
