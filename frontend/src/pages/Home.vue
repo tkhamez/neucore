@@ -366,7 +366,7 @@ export default {
         },
 
         update(characterId) {
-            (new Character(this)).updateCharacter(characterId, () => {
+            void (new Character(this)).updateCharacter(characterId, () => {
                 this.emitter.emit('playerChange');
             });
         },
@@ -381,7 +381,7 @@ export default {
         },
 
         deleteChar() {
-            (new Character(this)).deleteCharacter(this.charToDelete.id, null, () => {
+            void (new Character(this)).deleteCharacter(this.charToDelete.id, null, () => {
                 this.emitter.emit('playerChange');
             });
             if (this.deleteCharModal) {

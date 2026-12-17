@@ -307,7 +307,7 @@ export default {
         if (this.typeId || this.typeName) {
             this.getTableContent();
             this.getWithGroups();
-            fetchDirector(this);
+            void fetchDirector(this);
         }
     },
 
@@ -316,7 +316,7 @@ export default {
             this.newObject = "";
             if (this.typeId) {
                 this.getTableContent();
-                fetchDirector(this);
+                void fetchDirector(this);
             }
         },
 
@@ -324,7 +324,7 @@ export default {
             this.newObject = "";
             if (this.typeName) {
                 this.getTableContent();
-                fetchDirector(this);
+                void fetchDirector(this);
             }
         },
 

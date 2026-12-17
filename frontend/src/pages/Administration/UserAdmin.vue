@@ -649,11 +649,11 @@ export default {
         },
 
         addRole(roleName) {
-            this.changePlayerAttribute('userPlayerAddRole', roleName);
+            void this.changePlayerAttribute('userPlayerAddRole', roleName);
         },
 
         removeRole(roleName) {
-            this.changePlayerAttribute('userPlayerRemoveRole', roleName);
+            void this.changePlayerAttribute('userPlayerRemoveRole', roleName);
         },
 
         async changePlayerAttribute(method, param) {
@@ -703,7 +703,7 @@ export default {
             if (!this.playerEdit) {
                 return;
             }
-            new Player(this).updateServices(this.playerEdit, () => {
+            void new Player(this).updateServices(this.playerEdit, () => {
                 getPlayer(this)
             });
         },
@@ -728,10 +728,10 @@ export default {
 
         deleteCharacter() {
             const character = (new Character(this));
-            character.deleteCharacter(this.charToDelete.id, this.deleteReason, () => {
+            void character.deleteCharacter(this.charToDelete.id, this.deleteReason, () => {
                 getPlayer(this);
                 if (this.playerEdit.id === this.player.id) {
-                    character.updateCharacter(this.authChar.id, () => {
+                    void character.updateCharacter(this.authChar.id, () => {
                         this.emitter.emit('playerChange');
                     });
                 }

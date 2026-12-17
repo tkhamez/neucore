@@ -194,7 +194,7 @@ export default {
 
             const appId = this.route[1] ? parseInt(this.route[1], 10) : null;
             if (appId && this.isManagerOf(appId)) {
-                this.getApp(appId);
+                void this.getApp(appId);
             }
         },
 

@@ -63,7 +63,7 @@ export default {
 
     watch: {
         searchSelected() {
-            addAlliCorp(this);
+            void addAlliCorp(this);
         }
     },
 

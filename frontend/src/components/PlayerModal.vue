@@ -237,7 +237,7 @@ export default {
         showCharacters(playerId) {
             const modalElement = document.getElementById('playerModal');
             Modal.getOrCreateInstance(modalElement).show();
-            this.fetchCharacters(playerId);
+            void this.fetchCharacters(playerId);
         },
 
         async fetchCharacters(playerId) {
@@ -280,7 +280,7 @@ export default {
                 // aborts the remaining superagent "end" listeners, so the loading counter (spinner) in
                 // App.vue would never be reset.
                 if (this.selectedPlayer && this.selectedPlayer.id === playerId) {
-                    this.fetchCharacters(this.selectedPlayer.id);
+                    void this.fetchCharacters(this.selectedPlayer.id);
                 }
             });
         },
@@ -290,9 +290,9 @@ export default {
                 return;
             }
             const playerId = this.selectedPlayer.id;
-            new Player(this).updateServices(this.selectedPlayer, () => {
+            void new Player(this).updateServices(this.selectedPlayer, () => {
                 if (this.selectedPlayer && this.selectedPlayer.id === playerId) {
-                    this.fetchCharacters(this.selectedPlayer.id);
+                    void this.fetchCharacters(this.selectedPlayer.id);
                 }
             });
         },
