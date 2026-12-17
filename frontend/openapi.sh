@@ -29,6 +29,7 @@ cat > "${DIR}"/neucore-js-client/package.json <<'EOF'
     "name": "neucore-js-client",
     "version": "0.0.0",
     "description": "Neucore frontend API client (generated, TypeScript, fetch-based)",
+    "license": "MIT",
     "type": "module",
     "main": "index.ts",
     "types": "index.ts",
