@@ -13,6 +13,7 @@ dd mm yyyy
 - New app endpoint `GET /api/app/v1/service-accounts/{characterId}` (new role `app-services`): 
   returns the service accounts of active plugins for the player account of a character.
 - API: Added `playerId` to the `ServiceAccount` schema.
+- New: Plugins have now access to service plugin accounts from players (updated `tkhamez/neucore-plugin` to 6.4.0).
 - New MCP tool `get_rate_limits`: reports the remaining Neucore API rate limit quota and the
   reset countdown for the app-level limit, the IP-level limit and the effective (strictest) limit.
 - MCP: All tools now carry capability annotations. `esi_request` is marked as not read-only,

@@ -7,6 +7,7 @@ namespace Tests\Unit\Plugin\Core;
 use Neucore\Plugin\Core\AccountInterface;
 use Neucore\Plugin\Core\DataInterface;
 use Neucore\Plugin\Core\EsiClientInterface;
+use Neucore\Plugin\Core\ServiceAccountProviderInterface;
 use Neucore\Service\PluginLoader;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
@@ -59,5 +60,11 @@ class FactoryTest extends TestCase
     {
         $factory = Helper::getPluginFactory();
         $this->assertInstanceOf(DataInterface::class, $factory->getData());
+    }
+
+    public function testGetServiceAccountProvider()
+    {
+        $factory = Helper::getPluginFactory();
+        $this->assertInstanceOf(ServiceAccountProviderInterface::class, $factory->getServiceAccountProvider());
     }
 }

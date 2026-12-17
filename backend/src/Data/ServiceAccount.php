@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Neucore\Data;
 
+use Neucore\Plugin\Data\CoreServiceAccount;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(required: ['serviceId', 'serviceName', 'characterId', 'playerId', 'username', 'status', 'name'])]
@@ -62,5 +63,18 @@ class ServiceAccount implements \JsonSerializable
             'status' => $this->status,
             'name' => $this->name,
         ];
+    }
+
+    public function toCoreServiceAccount(): CoreServiceAccount
+    {
+        return new CoreServiceAccount(
+            $this->serviceId,
+            $this->serviceName,
+            $this->playerId,
+            $this->characterId,
+            $this->username,
+            $this->status,
+            $this->name,
+        );
     }
 }

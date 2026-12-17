@@ -18,6 +18,8 @@ class Factory implements FactoryInterface
 {
     private PluginLoader $pluginLoader;
 
+    private ServiceAccountProvider $serviceAccountProvider;
+
     public function __construct(
         private readonly EsiClient $esiClient,
         private readonly Account $account,
@@ -33,6 +35,7 @@ class Factory implements FactoryInterface
             $this->createSymfonyYamlParser(),
             $this,
         );
+        $this->serviceAccountProvider = new ServiceAccountProvider($repositoryFactory, $this->pluginLoader);
     }
 
     /**
@@ -83,6 +86,11 @@ class Factory implements FactoryInterface
     public function getAccount(): AccountInterface
     {
         return $this->account;
+    }
+
+    public function getServiceAccountProvider(): ServiceAccountProviderInterface
+    {
+        return $this->serviceAccountProvider;
     }
 
     public function getData(): DataInterface

@@ -1,0 +1,7 @@
+name: Test
+phpClass: Tests\Unit\Plugin\Core\ServiceAccountProvider\plugin\src\TestService
+psr4Prefix: Tests\Unit\Plugin\Core\ServiceAccountProvider\plugin\src
+psr4Path: src
+
+actions:
+  - update-account
