@@ -11,6 +11,7 @@ dd mm yyyy
 **Improvements**
 
 - Replaced some icons with buttons for better accessibility.
+- The "Update Characters" and "Update Services" buttons now have different icons.
 
 **Development**
 

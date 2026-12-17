@@ -169,13 +169,13 @@
                     {{ playerEdit.name }} #{{ playerEdit.id }}
                     <span class="update-account">
                         <button v-cloak v-if="playerEdit && playerEdit.characters.length > 0"
-                                type="button" class="nc-icon-btn fas fa-sync"
+                                type="button" class="nc-icon-btn fas fa-cloud-arrow-down"
                                 aria-label="Update characters and groups"
                                 @click="updatePlayer"
                                 title="Update characters and groups"></button>
                         &nbsp;
                         <button v-cloak v-if="playerEdit && playerEdit.characters.length > 0"
-                                type="button" class="nc-icon-btn fas fa-sync"
+                                type="button" class="nc-icon-btn fas fa-users-gear"
                                 aria-label="Update service accounts"
                                 @click="updateServices"
                                 title="Update service accounts"></button>

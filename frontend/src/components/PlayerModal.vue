@@ -167,12 +167,12 @@ Modal window with all characters of one player.
                 <span v-if="h.hasAnyRole(['user-admin', 'user-manager', 'group-admin', 'app-admin', 'user-chars',
                                           'tracking', 'watchlist'])">
                     <button v-cloak type="button" class="btn btn-info mb-1" v-on:click="updatePlayer">
-                        <span role="img" class="fas fa-sync" title="Update characters"></span>
+                        <span role="img" class="fas fa-cloud-arrow-down" title="Update characters"></span>
                         Update characters and groups
                     </button>
                     &nbsp;
                     <button v-cloak type="button" class="btn btn-info mb-1" v-on:click="updateServices">
-                        <span role="img" class="fas fa-sync" title="Update services"></span>
+                        <span role="img" class="fas fa-users-gear" title="Update services"></span>
                         Update service accounts
                     </button>
                 </span>
