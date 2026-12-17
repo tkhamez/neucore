@@ -7,28 +7,43 @@
     </div>
     <div class="row">
         <div class="col-lg-12">
-            Until <input v-model="untilPlayerLogins" type="text" class="until">,
-            Periods <input v-model="periodsPlayerLogins" type="text" class="periods"> months,
+            <label for="untilPlayerLogins">Until</label>
+            <input id="untilPlayerLogins" v-model="untilPlayerLogins" type="text" class="until">,
+            <label for="periodsPlayerLogins">Periods</label>
+            <input id="periodsPlayerLogins" v-model="periodsPlayerLogins" type="text" class="periods">
+            months,
             <a href="#" @click.prevent="csvPlayerLogins">Download CSV</a>
             <div id="statisticsPlayerLogins"></div>
 
-            Until <input v-model="untilTotalMonthlyApp" type="text" class="until">,
-            Periods <input v-model="periodsTotalMonthlyApp" type="text" class="periods"> months,
+            <label for="untilTotalMonthlyApp">Until</label>
+            <input id="untilTotalMonthlyApp" v-model="untilTotalMonthlyApp" type="text" class="until">,
+            <label for="periodsTotalMonthlyApp">Periods</label>
+            <input id="periodsTotalMonthlyApp" v-model="periodsTotalMonthlyApp" type="text" class="periods">
+            months,
             <a href="#" @click.prevent="csvTotalMonthlyApp">Download CSV</a>
             <div id="statisticsTotalMonthlyApp"></div>
 
-            Until <input v-model="untilMonthlyAppRequests" type="text" class="until">,
-            Periods <input v-model="periodsMonthlyAppRequests" type="text" class="periods"> months,
+            <label for="untilMonthlyAppRequests">Until</label>
+            <input id="untilMonthlyAppRequests" v-model="untilMonthlyAppRequests" type="text" class="until">,
+            <label for="periodsMonthlyAppRequests">Periods</label>
+            <input id="periodsMonthlyAppRequests" v-model="periodsMonthlyAppRequests" type="text" class="periods">
+            months,
             <a href="#" @click.prevent="csvMonthlyAppRequests">Download CSV</a>
             <div id="statisticsMonthlyAppRequests"></div>
 
-            Until <input v-model="untilTotalDailyApp" type="text" class="until">,
-            Periods <input v-model="periodsTotalDailyApp" type="text" class="periods"> weeks,
+            <label for="untilTotalDailyApp">Until</label>
+            <input id="untilTotalDailyApp" v-model="untilTotalDailyApp" type="text" class="until">,
+            <label for="periodsTotalDailyApp">Periods</label>
+            <input id="periodsTotalDailyApp" v-model="periodsTotalDailyApp" type="text" class="periods">
+            weeks,
             <a href="#" @click.prevent="csvTotalDailyApp">Download CSV</a>
             <div id="statisticsTotalDailyApp"></div>
 
-            Until <input v-model="untilHourlyAppRequests" type="text" class="until">,
-            Periods <input v-model="periodsHourlyAppRequests" type="text" class="periods"> days,
+            <label for="untilHourlyAppRequests">Until</label>
+            <input id="untilHourlyAppRequests" v-model="untilHourlyAppRequests" type="text" class="until">,
+            <label for="periodsHourlyAppRequests">Periods</label>
+            <input id="periodsHourlyAppRequests" v-model="periodsHourlyAppRequests" type="text" class="periods">
+            days,
             <a href="#" @click.prevent="csvHourlyAppRequests">Download CSV</a>
             <div id="statisticsHourlyAppRequests"></div>
         </div>
@@ -466,6 +481,10 @@ function csvDownload(data, name) {
     #statisticsMonthlyAppRequests,
     #statisticsTotalDailyApp {
         margin-bottom: 30px;
+    }
+
+    label {
+        margin-right: 3px;
     }
 
     input.periods {

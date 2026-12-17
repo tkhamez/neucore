@@ -8,7 +8,8 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <textarea class="form-control" rows="10" v-model="text"></textarea>
+                    <label for="copyTextTextarea" class="visually-hidden">Text</label>
+                    <textarea id="copyTextTextarea" class="form-control" rows="10" v-model="text"></textarea>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

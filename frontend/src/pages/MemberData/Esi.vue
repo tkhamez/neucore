@@ -37,11 +37,13 @@
                              label="name" track-by="name" id="esiRoute"
                              placeholder="Select route"></multiselect>
                 <br>
-                <select class="form-select" v-model="httpMethod">
+                <label for="httpMethod">HTTP Method</label><br>
+                <select id="httpMethod" class="form-select" v-model="httpMethod">
                     <option>GET</option>
                     <option>POST</option>
                 </select>
-                <input class="form-control" v-model="esiRoute">
+                <label for="esiRouteInput">Route</label><br>
+                <input id="esiRouteInput" class="form-control" v-model="esiRoute">
                 <div class="form-text lh-sm">
                     Placeholder: {character_id}, {corporation_id} and {alliance_id} are automatically
                     replaced with the corresponding IDs of the selected character, other placeholders
