@@ -17,9 +17,8 @@
             <div class="nc-menu card border-secondary mb-3">
                 <h4 class="card-header">
                     Watchlists
-                    <span class="far fa-plus-square add-watchlist" title="Add watchlist"
-                          @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                          v-on:click="showCreateWatchlistModal()"></span>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-watchlist" title="Add watchlist"
+                            @click="showCreateWatchlistModal()"></button>
                 </h4>
                 <div class="list-group">
                     <span v-for="watchlist in watchlists" :key="watchlist.id" class="nc-list-item-wrap"
@@ -29,16 +28,12 @@
                            :href="`#WatchlistAdmin/${watchlist.id}/${contentType}`">{{ watchlist.name }}
                         </a>
                         <span class="entity-actions">
-                            <span role="img" aria-label="Edit" title="Edit"
-                                  class="fa-regular fa-pen-to-square me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'warning')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'warning')"
-                                  v-on:click="showEditWatchlistModal(watchlist)"></span>
-                            <span role="img" aria-label="Delete" title="Delete"
-                                  class="far fa-trash-alt me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'danger')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'danger')"
-                                  v-on:click="showDeleteWatchlistModal(watchlist)"></span>
+                            <button type="button" aria-label="Edit" title="Edit"
+                                    class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
+                                    @click="showEditWatchlistModal(watchlist)"></button>
+                            <button type="button" aria-label="Delete" title="Delete"
+                                    class="nc-icon-btn danger far fa-trash-alt me-1"
+                                    @click="showDeleteWatchlistModal(watchlist)"></button>
                         </span>
                     </span>
                 </div>
@@ -104,7 +99,6 @@ import {apis, callApi} from "../../classes/NeucoreApi";
 import Admin from '../../components/EntityRelationEdit.vue';
 import Edit from '../../components/EntityEdit.vue';
 import Helper from "../../classes/Helper";
-import Util from "../../classes/Util";
 
 export default {
     components: {
@@ -119,7 +113,6 @@ export default {
     data() {
         return {
             h: new Helper(this),
-            U: Util,
             watchlists: [],
             currentWatchlist: null,
             contentType: '',
@@ -240,6 +233,5 @@ function getWatchlists(vm) {
 <style scoped>
     .add-watchlist {
         float: right;
-        cursor: pointer;
     }
 </style>

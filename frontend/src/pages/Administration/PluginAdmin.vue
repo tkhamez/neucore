@@ -19,9 +19,8 @@
             <div class="nc-menu card border-secondary mb-3">
                 <h4 class="card-header">
                     Plugins
-                    <span class="far fa-plus-square add-plugin" title="Add group"
-                          @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                          v-on:click="showCreateModal()"></span>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-plugin" title="Add group"
+                            @click="showCreateModal()"></button>
                 </h4>
                 <div class="list-group">
                     <span v-for="plugin in plugins" :key="plugin.id" class="nc-list-item-wrap"
@@ -32,16 +31,12 @@
                             {{ plugin.name }}
                         </a>
                         <span class="entity-actions">
-                            <span role="img" aria-label="Edit" title="Edit"
-                                  class="fa-regular fa-pen-to-square me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'warning')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'warning')"
-                                  v-on:click="showEditModal(plugin)"></span>
-                            <span role="img" aria-label="Delete" title="Delete"
-                                  class="far fa-trash-alt me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'danger')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'danger')"
-                                  v-on:click="showDeleteModal(plugin)"></span>
+                            <button type="button" aria-label="Edit" title="Edit"
+                                    class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
+                                    @click="showEditModal(plugin)"></button>
+                            <button type="button" aria-label="Delete" title="Delete"
+                                    class="nc-icon-btn danger far fa-trash-alt me-1"
+                                    @click="showDeleteModal(plugin)"></button>
                         </span>
                     </span>
                 </div>
@@ -206,10 +201,10 @@ import {toRef} from "vue";
 import Multiselect from '@suadelabs/vue3-multiselect';
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
-import Util from "../../classes/Util";
 import Edit from '../../components/EntityEdit.vue';
 import MarkdownHelpModal from '../../components/MarkdownHelpModal.vue';
 import Data from "../../classes/Data";
+import Util from "../../classes/Util";
 
 export default {
     components: {
@@ -227,7 +222,6 @@ export default {
     data() {
         return {
             h: new Helper(this),
-            U: Util,
             settings: toRef(this.store.state, 'settings'),
             plugins: [],
             allGroups: null,
@@ -476,6 +470,5 @@ function findSelectedGroups(vm, selectedIds) {
 <style scoped>
     .add-plugin {
         float: right;
-        cursor: pointer;
     }
 </style>

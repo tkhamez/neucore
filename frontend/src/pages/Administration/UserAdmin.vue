@@ -99,9 +99,8 @@
             <div class="card border-secondary mb-3" >
                 <h4 class="card-header">
                     Characters
-                    <span class="far fa-plus-square add-character" title="Add character"
-                          @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                          v-on:click="openAddCharacter()"></span>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-character" title="Add character"
+                            @click="openAddCharacter()"></button>
                 </h4>
                 <div class="card-body">
                     <character-search v-on:result="onSearchResult($event)" :admin="true"></character-search>
@@ -169,13 +168,17 @@
                     Player Account:
                     {{ playerEdit.name }} #{{ playerEdit.id }}
                     <span class="update-account">
-                        <span v-cloak v-if="playerEdit && playerEdit.characters.length > 0"
-                              v-on:click="updatePlayer" role="img" class="fas fa-sync"
-                              title="Update characters and groups"></span>
+                        <button v-cloak v-if="playerEdit && playerEdit.characters.length > 0"
+                                type="button" class="nc-icon-btn fas fa-sync"
+                                aria-label="Update characters and groups"
+                                @click="updatePlayer"
+                                title="Update characters and groups"></button>
                         &nbsp;
-                        <span v-cloak v-if="playerEdit && playerEdit.characters.length > 0"
-                              v-on:click="updateServices" role="img" class="fas fa-sync"
-                              title="Update service accounts"></span>
+                        <button v-cloak v-if="playerEdit && playerEdit.characters.length > 0"
+                                type="button" class="nc-icon-btn fas fa-sync"
+                                aria-label="Update service accounts"
+                                @click="updateServices"
+                                title="Update service accounts"></button>
                     </span>
                 </h3>
 
@@ -232,9 +235,10 @@
 
                     <h4>
                         Characters
-                        <span role="img" class="copy-characters fa-regular fa-copy"
-                              title="Copy character list to clipboard."
-                              v-on:click="copyCharacterList"></span>
+                        <button type="button" class="nc-icon-btn copy-characters fa-regular fa-copy"
+                                aria-label="Copy character list to clipboard."
+                                title="Copy character list to clipboard."
+                                @click="copyCharacterList"></button>
                     </h4>
                     <div class="table-responsive">
                         <table class="table table-hover nc-table-sm" aria-describedby="Characters">
@@ -804,7 +808,6 @@ function getEveLogins(vm) {
     .add-character,
     .copy-characters {
         float: right;
-        cursor: pointer;
     }
 
     .character-id:invalid {

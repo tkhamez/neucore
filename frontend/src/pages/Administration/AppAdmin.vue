@@ -17,9 +17,8 @@
             <div class="nc-menu card border-secondary mb-3" >
                 <h4 class="card-header">
                     Apps
-                    <span class="far fa-plus-square add-app" title="Add application"
-                          @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                       v-on:click="showCreateAppModal()"></span>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-app" title="Add application"
+                            @click="showCreateAppModal()"></button>
                 </h4>
                 <div class="list-group">
                     <span v-for="app in apps" :key="app.id" class="nc-list-item-wrap" :class="{ active: appId === app.id }">
@@ -29,16 +28,12 @@
                             {{ app.name }}
                         </a>
                         <span class="entity-actions">
-                            <span role="img" aria-label="Edit" title="Edit"
-                                  class="fa-regular fa-pen-to-square me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'warning')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'warning')"
-                                  v-on:click="showRenameAppModal(app)"></span>
-                            <span role="img" aria-label="Delete" title="Delete"
-                                  class="far fa-trash-alt me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'danger')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'danger')"
-                                  v-on:click="showDeleteAppModal(app)"></span>
+                            <button type="button" aria-label="Edit" title="Edit"
+                                    class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
+                                    @click="showRenameAppModal(app)"></button>
+                            <button type="button" aria-label="Delete" title="Delete"
+                                    class="nc-icon-btn danger far fa-trash-alt me-1"
+                                    @click="showDeleteAppModal(app)"></button>
                         </span>
                     </span>
                 </div>
@@ -93,7 +88,6 @@
 <script>
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
-import Util from "../../classes/Util";
 import Edit  from '../../components/EntityEdit.vue';
 import Admin from '../../components/EntityRelationEdit.vue';
 
@@ -110,7 +104,6 @@ export default {
     data() {
         return {
             h: new Helper(this),
-            U: Util,
             apps: [],
             appId: null, // current app
             appName: '',
@@ -223,6 +216,5 @@ function setAppName(vm) {
 <style scoped>
     .add-app {
         float: right;
-        cursor: pointer;
     }
 </style>

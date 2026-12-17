@@ -20,9 +20,8 @@
             <div class="nc-menu card border-secondary mb-3">
                 <h4 class="card-header">
                     Groups
-                    <span class="far fa-plus-square add-group" title="Add group"
-                          @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                       v-on:click="showCreateGroupModal()"></span>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-group" title="Add group"
+                            @click="showCreateGroupModal()"></button>
                 </h4>
                 <div class="list-group">
                     <span v-for="group in groups" :key="group.id" class="nc-list-item-wrap" :class="{ active: groupId === group.id }">
@@ -37,16 +36,12 @@
                             </span>
                         </a>
                         <span class="entity-actions">
-                            <span role="img" aria-label="Edit" title="Edit"
-                                  class="fa-regular fa-pen-to-square me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'warning')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'warning')"
-                                  v-on:click="showEditGroupModal(group)"></span>
-                            <span role="img" aria-label="Delete" title="Delete"
-                                  class="far fa-trash-alt me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'danger')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'danger')"
-                                  v-on:click="showDeleteGroupModal(group)"></span>
+                            <button type="button" aria-label="Edit" title="Edit"
+                                    class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
+                                    @click="showEditGroupModal(group)"></button>
+                            <button type="button" aria-label="Delete" title="Delete"
+                                    class="nc-icon-btn danger far fa-trash-alt me-1"
+                                    @click="showDeleteGroupModal(group)"></button>
                         </span>
                     </span>
                 </div>
@@ -73,8 +68,10 @@
                        :class="{ 'active': contentType === 'alliances' }"
                        :href="`#GroupAdmin/${groupId}/alliances`">
                         Alliances
-                        <span class="far fa-plus-square add-alli-corp"
+                        <span class="far fa-plus-square add-alli-corp" role="button" tabindex="0"
                               @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
+                              @keydown.enter.prevent="showAddAlliCorpModal('Alliance')"
+                              @keydown.space.prevent="showAddAlliCorpModal('Alliance')"
                               v-on:click="showAddAlliCorpModal('Alliance')"
                               title="Add alliance"></span>
                     </a>
@@ -84,8 +81,10 @@
                        :class="{ 'active': contentType === 'corporations' }"
                        :href="`#GroupAdmin/${groupId}/corporations`">
                         Corporations
-                        <span class="far fa-plus-square add-alli-corp"
+                        <span class="far fa-plus-square add-alli-corp" role="button" tabindex="0"
                               @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
+                              @keydown.enter.prevent="showAddAlliCorpModal('Corporation')"
+                              @keydown.space.prevent="showAddAlliCorpModal('Corporation')"
                               v-on:click="showAddAlliCorpModal('Corporation')"
                               title="Add corporation"></span>
                     </a>
@@ -334,7 +333,6 @@ function fetchMembers(vm) {
 <style scoped>
     .add-group {
         float: right;
-        cursor: pointer;
     }
     .add-alli-corp {
         position: relative;

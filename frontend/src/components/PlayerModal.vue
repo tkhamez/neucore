@@ -19,9 +19,10 @@ Modal window with all characters of one player.
                         <div class="col-lg-7">
                             <h6>
                                 Characters
-                                <span role="img" class="copy-characters fa-regular fa-copy"
-                                      title="Copy character list to clipboard."
-                                      v-on:click="copyCharacterList"></span>
+                                <button type="button" class="nc-icon-btn copy-characters fa-regular fa-copy"
+                                        aria-label="Copy character list to clipboard."
+                                        title="Copy character list to clipboard."
+                                        @click="copyCharacterList"></button>
                             </h6>
                             <ul class="list-group">
                                 <li v-for="character in selectedPlayer.characters" :key="character.id"
@@ -317,7 +318,6 @@ export default {
 
     .copy-characters {
         float: right;
-        cursor: pointer;
         position: relative;
         top: 3px;
         right: 6px;

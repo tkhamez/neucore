@@ -8,6 +8,10 @@
 
 dd mm yyyy
 
+**Improvements**
+
+- Replaced some icons with buttons for better accessibility.
+
 **Development**
 
 - Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.

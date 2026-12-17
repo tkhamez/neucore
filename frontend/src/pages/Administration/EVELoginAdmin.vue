@@ -16,9 +16,8 @@
             <div class="nc-menu card border-secondary mb-3">
                 <h4 class="card-header">
                     EVE Logins
-                    <span class="far fa-plus-square add-login" title="Add group"
-                          @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                          v-on:click="showCreateModal()"></span>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-login" title="Add group"
+                            @click="showCreateModal()"></button>
                 </h4>
                 <div class="list-group">
                     <span v-for="login in logins" :key="login.id" class="nc-list-item-wrap"
@@ -30,11 +29,9 @@
                         </a>
                         <span v-cloak v-if="login.name.indexOf(Data.loginPrefixProtected) === -1"
                               class="entity-actions">
-                            <span role="img" aria-label="Delete" title="Delete"
-                                  class="far fa-trash-alt me-1"
-                                  @mouseover="(ele) => U.addHighlight(ele, 'danger')"
-                                  @mouseleave="(ele) => U.removeHighlight(ele, 'danger')"
-                                  v-on:click="showDeleteModal(login)"></span>
+                            <button type="button" aria-label="Delete" title="Delete"
+                                    class="nc-icon-btn danger far fa-trash-alt me-1"
+                                    @click="showDeleteModal(login)"></button>
                         </span>
                     </span>
                 </div>
@@ -193,7 +190,6 @@ import {apis, callApi} from "../../classes/NeucoreApi";
 import Multiselect from '@suadelabs/vue3-multiselect';
 import Data from '../../classes/Data';
 import Helper from "../../classes/Helper";
-import Util from "../../classes/Util";
 import Edit from '../../components/EntityEdit.vue';
 
 export default {
@@ -210,7 +206,6 @@ export default {
         return {
             Data: Data,
             h: new Helper(this),
-            U: Util,
             logins: [],
             tokens: [],
             activeLogin: null,
@@ -354,6 +349,5 @@ function fetchTokens(vm) {
 <style lang="scss" scoped>
     .add-login {
         float: right;
-        cursor: pointer;
     }
 </style>

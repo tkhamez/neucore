@@ -205,6 +205,36 @@ body.neucore {
 }
 
 /**
+ * Icon buttons that look like plain icons (real buttons for accessibility).
+ * The hover/focus color can be changed per button with .warning or .danger,
+ * the default is info.
+ */
+.nc-icon-btn {
+    --nc-icon-btn-hover: var(--bs-info);
+
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--nc-icon-btn-hover);
+    }
+
+    &.warning {
+        --nc-icon-btn-hover: var(--bs-warning);
+    }
+
+    &.danger {
+        --nc-icon-btn-hover: var(--bs-danger);
+    }
+}
+
+/**
  * The edit icons for the group, app etc. admin navigation.
  */
 .nc-list-item-wrap {
@@ -221,8 +251,7 @@ body.neucore {
         top: 0.5rem;
         right: 0;
         z-index: 2;
-        span {
-            cursor: pointer;
+        .nc-icon-btn {
             padding: 4px 4px 5px 4px;
         }
     }
