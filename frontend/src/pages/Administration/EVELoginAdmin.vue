@@ -307,7 +307,6 @@ function fetchLogins(vm) {
             if (getLogin(vm)) {
                 fetchTokens(vm);
             }
-            fetchTokens(vm);
         })
         .catch(() => {
         });
