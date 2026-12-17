@@ -6,17 +6,42 @@ namespace Neucore\Plugin\Core;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Request;
+use Neucore\Factory\RepositoryFactory;
+use Neucore\Service\Config;
+use Neucore\Service\PluginLoader;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Yaml\Parser;
 
 class Factory implements FactoryInterface
 {
+    private PluginLoader $pluginLoader;
+
     public function __construct(
-        private EsiClient $esiClient,
-        private Account $account,
-        private Data $data,
-    ) {}
+        private readonly EsiClient $esiClient,
+        private readonly Account $account,
+        private readonly Data $data,
+        RepositoryFactory $repositoryFactory,
+        Config $config,
+        LoggerInterface $log,
+    ) {
+        $this->pluginLoader = new PluginLoader(
+            $log,
+            $repositoryFactory,
+            $config,
+            $this->createSymfonyYamlParser(),
+            $this,
+        );
+    }
+
+    /**
+     * Used by the container to provide the PluginLoader to other services.
+     */
+    public function getPluginLoader(): PluginLoader
+    {
+        return $this->pluginLoader;
+    }
 
     public function createHttpClient(string $userAgent = ''): ClientInterface
     {

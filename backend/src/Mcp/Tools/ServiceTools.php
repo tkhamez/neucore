@@ -10,13 +10,13 @@ use Mcp\Schema\ToolAnnotations;
 use Neucore\Data\ServiceAccount;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AppAuth;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 
 class ServiceTools
 {
     public function __construct(
         private readonly RepositoryFactory $repositoryFactory,
-        private readonly PluginService $pluginService,
+        private readonly PluginLoader $pluginLoader,
         private readonly AppAuth $appAuth,
     ) {}
 
@@ -40,7 +40,7 @@ class ServiceTools
             throw new ToolCallException('Forbidden');
         }
 
-        $accounts = $this->pluginService->getActiveServiceAccounts($player, true);
+        $accounts = $this->pluginLoader->getActiveServiceAccounts($player, true);
 
         return array_map(fn(ServiceAccount $account) => $account->jsonSerialize(), $accounts);
     }

@@ -1,0 +1,23 @@
+name: Test
+phpClass: Tests\Unit\Service\PluginLoader\plugin\src\TestService5
+psr4Prefix: Tests\Unit\Service\PluginLoader\plugin\src
+psr4Path: src
+oneAccount: true
+properties:
+  - username
+showPassword: true
+actions:
+  - update-account
+redirectRequestNames:
+  - redirect
+URLs:
+  -
+    url: /plugin/{plugin_id}/action
+    title: Example
+    target: _self
+textTop: text top
+textAccount: text account
+textRegister: text register
+textPending: text pending
+configurationData: config data
+invalid: data

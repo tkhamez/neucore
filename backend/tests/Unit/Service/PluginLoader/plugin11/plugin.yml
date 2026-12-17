@@ -1,0 +1,7 @@
+name: Test
+phpClass: Tests\Unit\Service\PluginLoader\plugin11\src\TestService11
+psr4Prefix: Tests\Unit\Service\PluginLoader\plugin11\src
+psr4Path: src
+
+actions:
+  - update-account

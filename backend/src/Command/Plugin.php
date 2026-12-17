@@ -10,7 +10,7 @@ use Neucore\Log\Context;
 use Neucore\Plugin\Core\Output;
 use Neucore\Plugin\Exception;
 use Neucore\Plugin\GeneralInterface;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -22,9 +22,9 @@ class Plugin extends Command
     use Argv;
 
     public function __construct(
-        private RepositoryFactory $repositoryFactory,
-        private PluginService $pluginService,
-        private LoggerInterface $logger,
+        private readonly RepositoryFactory $repositoryFactory,
+        private readonly PluginLoader $pluginLoader,
+        private readonly LoggerInterface $logger,
     ) {
         parent::__construct();
     }
@@ -67,7 +67,7 @@ class Plugin extends Command
             return 0;
         }
 
-        $implementation = $this->pluginService->getPluginImplementation($plugin);
+        $implementation = $this->pluginLoader->getPluginImplementation($plugin);
         if (!$implementation instanceof GeneralInterface) {
             $output->writeln("Plugin $pluginId implementation not found or does not implement GeneralInterface.");
             return 0;

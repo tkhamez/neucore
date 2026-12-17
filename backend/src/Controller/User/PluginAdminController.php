@@ -14,6 +14,7 @@ use Neucore\Log\Context;
 use Neucore\Plugin\Exception;
 use Neucore\Service\Config;
 use Neucore\Service\ObjectManager;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
@@ -23,16 +24,14 @@ use Psr\Log\LoggerInterface;
 #[OA\Tag(name: 'PluginAdmin', description: 'Plugin administration.')]
 class PluginAdminController extends BaseController
 {
-    private PluginService $pluginService;
-
     public function __construct(
         ResponseInterface $response,
-        ObjectManager     $objectManager,
+        ObjectManager $objectManager,
         RepositoryFactory $repositoryFactory,
-        PluginService     $pluginService,
+        private readonly PluginService $pluginService,
+        private readonly PluginLoader $pluginLoader,
     ) {
         parent::__construct($response, $objectManager, $repositoryFactory);
-        $this->pluginService = $pluginService;
     }
 
     #[OA\Get(
@@ -71,7 +70,7 @@ class PluginAdminController extends BaseController
         }
 
         // Load implementation to fill the "types" property of the "configurationFile" property of the plugin.
-        $this->pluginService->getPluginImplementation($plugin);
+        $this->pluginLoader->getPluginImplementation($plugin);
 
         return $this->withJson($plugin->jsonSerialize(false, true, false));
     }
@@ -117,7 +116,7 @@ class PluginAdminController extends BaseController
             new OA\Response(response: '500', description: 'When a YAML file could not be parsed.'),
         ],
     )]
-    public function configurations(Config $config, PluginService $pluginService): ResponseInterface
+    public function configurations(Config $config, PluginLoader $pluginLoader): ResponseInterface
     {
         $basePath = is_string($config['plugins_install_dir']) ? $config['plugins_install_dir'] : '';
 
@@ -139,13 +138,13 @@ class PluginAdminController extends BaseController
                 continue;
             }
 
-            $pluginConfig = $pluginService->getConfigurationFromConfigFile($directoryName);
+            $pluginConfig = $pluginLoader->getConfigurationFromConfigFile($directoryName);
             if (!$pluginConfig) {
                 return $this->response->withStatus(500);
             }
 
             // Load implementation to fill the "types" property of the "configurationFile" property of the plugin.
-            $pluginService->loadPluginImplementation($pluginConfig);
+            $pluginLoader->loadPluginImplementation($pluginConfig);
 
             $configurations[] = $pluginConfig;
         }
@@ -342,7 +341,7 @@ class PluginAdminController extends BaseController
     public function saveConfiguration(
         string                 $id,
         ServerRequestInterface $request,
-        PluginService          $pluginService,
+        PluginLoader           $pluginLoader,
         LoggerInterface        $logger,
     ): ResponseInterface {
         $plugin = $this->repositoryFactory->getPluginRepository()->find((int) $id);
@@ -370,7 +369,7 @@ class PluginAdminController extends BaseController
         $response = $this->flushAndReturn(204);
 
         if ($response->getStatusCode() !== 500) {
-            $implementation = $pluginService->getPluginImplementation($plugin);
+            $implementation = $pluginLoader->getPluginImplementation($plugin);
             try {
                 $implementation?->onConfigurationChange();
             } catch (Exception $e) {

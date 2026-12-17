@@ -1,11 +1,8 @@
 <?php
 
-/** @noinspection PhpIllegalPsrClassPathInspection */
-/** @noinspection PhpUnused */
-
 declare(strict_types=1);
 
-namespace Tests\Unit\Service\PluginService\plugin\src;
+namespace Tests\Unit\Service\PluginService\plugin1\src;
 
 use Neucore\Plugin\Core\FactoryInterface;
 use Neucore\Plugin\Data\CoreAccount;
@@ -47,16 +44,9 @@ class TestService1 implements ServiceInterface
             self::$getAccountException = true;
             throw new Exception();
         }
-        if ($characters[0]->id === 101) {
-            return [
-                new ServiceAccountData(101),
-                new ServiceAccountData(102),
-            ];
-        }
         return [
-            new ServiceAccountData($characters[0]->id, 'u', 'p', 'e'),
-            [],
-            new ServiceAccountData(123456),
+            new ServiceAccountData(101),
+            new ServiceAccountData(102),
         ];
     }
 

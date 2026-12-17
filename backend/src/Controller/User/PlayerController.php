@@ -16,7 +16,7 @@ use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\Account;
 use Neucore\Service\AccountGroup;
 use Neucore\Service\ObjectManager;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\UserAuth;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
@@ -783,7 +783,7 @@ class PlayerController extends BaseController
             new OA\Response(response: '404', description: 'Player not found.'),
         ],
     )]
-    public function showById(string $id, PluginService $pluginService): ResponseInterface
+    public function showById(string $id, PluginLoader $pluginLoader): ResponseInterface
     {
         $player = $this->repositoryFactory->getPlayerRepository()->find((int) $id);
 
@@ -794,7 +794,7 @@ class PlayerController extends BaseController
         $json = $player->jsonSerialize(false, true, true); // with character name changes and ESI tokens
         $json['removedCharacters'] = $player->getRemovedCharacters();
         $json['incomingCharacters'] = $player->getIncomingCharacters();
-        $json['serviceAccounts'] = $pluginService->getActiveServiceAccounts($player, false);
+        $json['serviceAccounts'] = $pluginLoader->getActiveServiceAccounts($player, false);
 
         return $this->withJson($json);
     }
@@ -831,7 +831,7 @@ class PlayerController extends BaseController
     public function characters(
         string $id,
         UserAuth $userAuth,
-        PluginService $pluginService,
+        PluginLoader $pluginLoader,
     ): ResponseInterface {
         $player = $this->repositoryFactory->getPlayerRepository()->find((int) $id);
 
@@ -853,7 +853,7 @@ class PlayerController extends BaseController
             'groups' => $player->getGroups(),
             'removedCharacters' => $player->getRemovedCharacters(),
             'incomingCharacters' => $player->getIncomingCharacters(),
-            'serviceAccounts' => $pluginService->getActiveServiceAccounts($player, true),
+            'serviceAccounts' => $pluginLoader->getActiveServiceAccounts($player, true),
         ]);
     }
 

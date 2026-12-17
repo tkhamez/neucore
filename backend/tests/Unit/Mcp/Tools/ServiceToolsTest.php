@@ -12,7 +12,7 @@ use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\Tools\ServiceTools;
 use Neucore\Repository\PlayerRepository;
 use Neucore\Service\AppAuth;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -23,12 +23,12 @@ class ServiceToolsTest extends TestCase
 
     private RepositoryFactory&MockObject $repositoryFactory;
 
-    private PluginService&MockObject $pluginService;
+    private PluginLoader&MockObject $pluginService;
 
     protected function setUp(): void
     {
         $this->repositoryFactory = $this->createMock(RepositoryFactory::class);
-        $this->pluginService = $this->createMock(PluginService::class);
+        $this->pluginService = $this->createMock(PluginLoader::class);
         $app = $this->createMock(App::class);
         $appAuth = $this->createMock(AppAuth::class);
         $appAuth->method('isPlayerAllowed')->willReturn(true);

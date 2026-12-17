@@ -13,6 +13,7 @@ use Neucore\Plugin\Data\ServiceAccountData;
 use Neucore\Plugin\ServiceInterface;
 use Neucore\Service\AccountGroup;
 use Neucore\Service\ObjectManager;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use Neucore\Service\UserAuth;
 use OpenApi\Attributes as OA;
@@ -40,30 +41,19 @@ use Psr\Log\LoggerInterface;
 )]
 class ServiceController extends BaseController
 {
-    private LoggerInterface $log;
-
-    private PluginService $pluginService;
-
-    private UserAuth $userAuth;
-
-    private AccountGroup $accountGroup;
-
     private int $responseErrorCode = 200;
 
     public function __construct(
         ResponseInterface $response,
         ObjectManager     $objectManager,
         RepositoryFactory $repositoryFactory,
-        LoggerInterface   $log,
-        PluginService     $pluginService,
-        UserAuth          $userAuth,
-        AccountGroup      $accountGroup,
+        private readonly LoggerInterface $log,
+        private readonly PluginService $pluginService,
+        private readonly PluginLoader $pluginLoader,
+        private readonly UserAuth $userAuth,
+        private readonly AccountGroup $accountGroup,
     ) {
         parent::__construct($response, $objectManager, $repositoryFactory);
-        $this->log = $log;
-        $this->pluginService = $pluginService;
-        $this->userAuth = $userAuth;
-        $this->accountGroup = $accountGroup;
     }
 
     #[OA\Get(
@@ -140,7 +130,7 @@ class ServiceController extends BaseController
         }
 
         try {
-            $accountData = $this->pluginService->getAccounts(
+            $accountData = $this->pluginLoader->getAccounts(
                 $serviceImplementation,
                 $this->getUser($userAuth)->getPlayer()->getCharacters(),
             );
@@ -227,7 +217,7 @@ class ServiceController extends BaseController
             $characters = [$main];
         }
         try {
-            $accounts = $this->pluginService->getAccounts($serviceImplementation, $characters, false);
+            $accounts = $this->pluginLoader->getAccounts($serviceImplementation, $characters, false);
         } catch (Exception) {
             return $this->response->withStatus(500);
         }
@@ -456,7 +446,7 @@ class ServiceController extends BaseController
     private function getServiceImplementation(Plugin $service): ?ServiceInterface
     {
         // get service object
-        $serviceImplementation = $this->pluginService->getPluginImplementation($service);
+        $serviceImplementation = $this->pluginLoader->getPluginImplementation($service);
         if (!$serviceImplementation instanceof ServiceInterface) {
             $this->log->error(
                 "ServiceController: The configured service class does not exist or does not implement "
@@ -496,7 +486,7 @@ class ServiceController extends BaseController
         Character $validCharacter,
     ): ?ServiceAccountData {
         try {
-            $account = $this->pluginService->getAccounts(
+            $account = $this->pluginLoader->getAccounts(
                 $serviceImplementation,
                 [$validCharacter],
                 false,

@@ -10,7 +10,7 @@ use Neucore\Entity\Player;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AppAuth;
 use Neucore\Service\ObjectManager;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -34,7 +34,6 @@ class CharController extends BaseController
         ObjectManager $objectManager,
         RepositoryFactory $repositoryFactory,
         private readonly AppAuth $appAuth,
-        private readonly PluginService $pluginService,
     ) {
         parent::__construct($response, $objectManager, $repositoryFactory);
     }
@@ -504,7 +503,7 @@ class CharController extends BaseController
             new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
         ],
     )]
-    public function serviceAccountsV1(string $characterId): ResponseInterface
+    public function serviceAccountsV1(string $characterId, PluginLoader $pluginLoader): ResponseInterface
     {
         $character = $this->repositoryFactory->getCharacterRepository()->find((int) $characterId);
         if ($character === null) {
@@ -516,7 +515,7 @@ class CharController extends BaseController
             return $this->response->withStatus(403);
         }
 
-        return $this->withJson($this->pluginService->getActiveServiceAccounts($player, true));
+        return $this->withJson($pluginLoader->getActiveServiceAccounts($player, true));
     }
 
     #[OA\Get(

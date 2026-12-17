@@ -15,7 +15,7 @@ use Neucore\Service\AccountGroup;
 use Neucore\Service\Config;
 use Neucore\Service\EveMail;
 use Neucore\Service\EveMailToken;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\UserAuth;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
@@ -55,7 +55,7 @@ class SettingsController extends BaseController
     public function systemList(
         UserAuth $userAuth,
         Config $config,
-        PluginService $pluginService,
+        PluginLoader $pluginLoader,
         LoggerInterface $logger,
         AccountGroup $accountGroup,
     ): ResponseInterface {
@@ -71,7 +71,7 @@ class SettingsController extends BaseController
         // Read plugin navigation items
         $services = [];
         $navigationItems = [];
-        foreach ($pluginService->getActivePluginsWithImplementation() as $plugin) {
+        foreach ($pluginLoader->getActivePluginsWithImplementation() as $plugin) {
             if ($plugin->getServiceImplementation() && $userAuth->hasRequiredGroups($plugin)) {
                 $services[] = $plugin;
             }

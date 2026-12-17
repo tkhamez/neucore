@@ -13,6 +13,7 @@ use Neucore\Plugin\ServiceInterface;
 use Neucore\Repository\CharacterRepository;
 use Neucore\Repository\PlayerRepository;
 use Neucore\Service\AccountGroup;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
@@ -25,15 +26,9 @@ class UpdateServiceAccounts extends Command
 {
     use LogOutput;
 
-    private EntityManagerInterface $entityManager;
-
     private CharacterRepository $characterRepository;
 
     private PlayerRepository $playerRepository;
-
-    private PluginService $pluginService;
-
-    private AccountGroup $accountGroup;
 
     private ?int $accountsUpdated = null;
 
@@ -42,20 +37,17 @@ class UpdateServiceAccounts extends Command
     private ?int $charactersOrPlayersNotFound = null;
 
     public function __construct(
-        LoggerInterface        $logger,
-        EntityManagerInterface $entityManager,
-        RepositoryFactory      $repositoryFactory,
-        PluginService          $pluginService,
-        AccountGroup           $accountGroup,
+        LoggerInterface $logger,
+        private readonly EntityManagerInterface $entityManager,
+        RepositoryFactory $repositoryFactory,
+        private readonly PluginLoader $pluginLoader,
+        private readonly AccountGroup $accountGroup,
     ) {
         parent::__construct();
         $this->logOutput($logger);
 
-        $this->entityManager = $entityManager;
         $this->characterRepository = $repositoryFactory->getCharacterRepository();
         $this->playerRepository = $repositoryFactory->getPlayerRepository();
-        $this->pluginService = $pluginService;
-        $this->accountGroup = $accountGroup;
     }
 
     protected function configure(): void
@@ -82,8 +74,8 @@ class UpdateServiceAccounts extends Command
         $this->writeLine('Started "update-service-accounts"', false);
 
         $limit = $serviceId ? [$serviceId] : [];
-        foreach ($this->pluginService->getActivePlugins($limit) as $plugin) {
-            $implementation = $this->pluginService->getPluginImplementation($plugin);
+        foreach ($this->pluginLoader->getActivePlugins($limit) as $plugin) {
+            $implementation = $this->pluginLoader->getPluginImplementation($plugin);
             if ($implementation instanceof ServiceInterface) {
                 $this->writeLine('  Updating ' . $plugin->getName() . ' ...', false);
                 $this->updateService($plugin->getName(), $implementation, $sleep);

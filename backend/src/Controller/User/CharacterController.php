@@ -14,7 +14,7 @@ use Neucore\Plugin\Exception as PluginException;
 use Neucore\Service\Account;
 use Neucore\Service\EsiData;
 use Neucore\Service\ObjectManager;
-use Neucore\Service\PluginService;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\UserAuth;
 use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
@@ -104,7 +104,7 @@ class CharacterController extends BaseController
     )]
     public function findCharacter(
         ServerRequestInterface $request,
-        PluginService          $pluginService,
+        PluginLoader $pluginLoader,
     ): ResponseInterface {
         $name = trim($this->getQueryParam($request, 'name', ''));
         if (mb_strlen($name) < 3) {
@@ -115,7 +115,7 @@ class CharacterController extends BaseController
         $result = $this->repositoryFactory->getPlayerRepository()->findCharacters($name, $currentOnly);
 
         if ($this->getQueryParam($request, 'plugin') === 'true') {
-            $result = $this->searchPlugins($name, $result, $pluginService);
+            $result = $this->searchPlugins($name, $result, $pluginLoader);
         }
 
         return $this->withJson($result);
@@ -333,9 +333,9 @@ class CharacterController extends BaseController
      * @param SearchResult[] $result
      * @return SearchResult[]
      */
-    private function searchPlugins(string $name, array $result, PluginService $pluginService): array
+    private function searchPlugins(string $name, array $result, PluginLoader $pluginLoader): array
     {
-        foreach ($pluginService->getActivePluginsWithImplementation() as $plugin) {
+        foreach ($pluginLoader->getActivePluginsWithImplementation() as $plugin) {
             if (!$plugin->getServiceImplementation()) {
                 continue;
             }

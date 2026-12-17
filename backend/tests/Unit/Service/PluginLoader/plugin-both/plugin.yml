@@ -1,0 +1,3 @@
+phpClass: Tests\Unit\Service\PluginLoader\plugin\src\TestBoth
+psr4Prefix: Tests\Unit\Service\PluginLoader\plugin\src
+psr4Path: src

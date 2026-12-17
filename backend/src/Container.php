@@ -26,7 +26,9 @@ use Neucore\Factory\HttpClientFactoryInterface;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Log\FluentdFormatter;
 use Neucore\Log\GelfMessageFormatter;
+use Neucore\Plugin\Core\Factory;
 use Neucore\Service\Config;
+use Neucore\Service\PluginLoader;
 use Neucore\Storage\Implementation\ApcuStorage;
 use Neucore\Storage\Implementation\DatabaseStorage;
 use Neucore\Storage\Implementation\MemcachedStorage;
@@ -100,6 +102,12 @@ class Container
             },
             Connection::class => function (ContainerInterface $c) {
                 return $c->get(EntityManagerInterface::class)->getConnection();
+            },
+
+            // Plugins: The Factory creates the PluginLoader and passes itself to it.
+            PluginLoader::class => function (ContainerInterface $c) {
+                $factory = $c->get(Factory::class); /** @var Factory $factory */
+                return $factory->getPluginLoader();
             },
 
             // EVE OAuth

@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Service\PluginService\plugin\src;
+namespace Tests\Unit\Service\PluginLoader\plugin\src;
 
 use Neucore\Plugin\Core\FactoryInterface;
 use Neucore\Plugin\Core\OutputInterface;

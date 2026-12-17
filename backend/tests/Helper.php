@@ -54,6 +54,7 @@ use Neucore\Service\EsiData;
 use Neucore\Service\EveMail;
 use Neucore\Service\EveMailToken;
 use Neucore\Service\OAuthToken;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use Neucore\Service\SessionData;
 use Neucore\Service\UserAuth;
@@ -157,6 +158,7 @@ class Helper
         ?Client $client = null,
         ?Logger $logger = null,
         ?EsiHeaderStorage $storage = null,
+        ?Config $config = null,
     ): Factory {
         if (!$client) {
             $client = new Client();
@@ -182,6 +184,9 @@ class Helper
                 new AccountGroup($repositoryFactory, self::getOm()),
             ),
             new Data($repositoryFactory),
+            $repositoryFactory,
+            $config ?? new Config([]),
+            $logger,
         );
     }
 
@@ -286,13 +291,18 @@ class Helper
         $accountGroup = new AccountGroup($repoFactory, $this->getObjectManager());
         $autoGroups = new AutoGroupAssignment($repoFactory, $accountGroup);
         $token = new OAuthToken(self::getAuthenticationProvider($client), $objectManager, $logger);
+        $pluginLoader = new PluginLoader(
+            $logger,
+            $repoFactory,
+            $config,
+            new Parser(),
+            $this->getPluginFactory($client, $logger, null, $config),
+        );
         $pluginService = new PluginService(
             $logger,
             $repoFactory,
             $accountGroup,
-            $config,
-            new Parser(),
-            $this->getPluginFactory($client, $logger),
+            $pluginLoader,
         );
         return new Account($logger, $objectManager, $repoFactory, $esiData, $autoGroups, $token, $pluginService);
     }

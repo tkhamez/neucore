@@ -1,0 +1,4 @@
+name: General plugin, not a service
+phpClass: Tests\Unit\Service\PluginLoader\plugin\src\TestPlugin
+psr4Prefix: Tests\Unit\Service\PluginLoader\plugin\src
+psr4Path: src

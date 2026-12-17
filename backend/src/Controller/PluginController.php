@@ -8,6 +8,7 @@ use Neucore\Log\Context;
 use Neucore\Plugin\Exception;
 use Neucore\Plugin\ServiceInterface;
 use Neucore\Service\AccountGroup;
+use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use Neucore\Service\UserAuth;
 use Psr\Http\Message\ResponseInterface;
@@ -26,6 +27,7 @@ class PluginController extends BaseController
         string                 $name,
         ServerRequestInterface $request,
         PluginService          $pluginService,
+        PluginLoader           $pluginLoader,
         UserAuth               $userAuth,
         LoggerInterface        $logger,
         AccountGroup           $accountGroup,
@@ -46,7 +48,7 @@ class PluginController extends BaseController
             return $this->response->withStatus(403);
         }
 
-        $implementation = $pluginService->getPluginImplementation($plugin);
+        $implementation = $pluginLoader->getPluginImplementation($plugin);
         if (!$implementation) {
             $this->response->getBody()->write($this->getBodyWithHomeLink('Plugin implementation not found.'));
             return $this->response->withStatus(404);

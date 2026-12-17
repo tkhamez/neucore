@@ -7,6 +7,7 @@ namespace Tests\Unit\Plugin\Core;
 use Neucore\Plugin\Core\AccountInterface;
 use Neucore\Plugin\Core\DataInterface;
 use Neucore\Plugin\Core\EsiClientInterface;
+use Neucore\Service\PluginLoader;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -15,6 +16,12 @@ use Tests\Helper;
 
 class FactoryTest extends TestCase
 {
+    public function testGetPluginLoader()
+    {
+        $factory = Helper::getPluginFactory();
+        $this->assertInstanceOf(PluginLoader::class, $factory->getPluginLoader());
+    }
+
     public function testCreateHttpClient()
     {
         $factory = Helper::getPluginFactory();

@@ -1,33 +1,32 @@
 <?php
 
+/** @noinspection PhpUnused */
 /** @noinspection PhpIllegalPsrClassPathInspection */
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Service\PluginService\plugin\src;
+namespace Tests\Unit\Service\PluginLoader\plugin\src;
 
 use Neucore\Plugin\Core\FactoryInterface;
+use Neucore\Plugin\Core\OutputInterface;
 use Neucore\Plugin\Data\CoreAccount;
 use Neucore\Plugin\Data\CoreCharacter;
 use Neucore\Plugin\Data\PluginConfiguration;
 use Neucore\Plugin\Data\ServiceAccountData;
 use Neucore\Plugin\Exception;
+use Neucore\Plugin\GeneralInterface;
 use Neucore\Plugin\ServiceInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 
-class TestService implements ServiceInterface
+class TestBoth implements GeneralInterface, ServiceInterface
 {
-    private PluginConfiguration $pluginConfiguration;
-
     public function __construct(
         LoggerInterface $logger,
         PluginConfiguration $pluginConfiguration,
         FactoryInterface $factory,
-    ) {
-        $this->pluginConfiguration = $pluginConfiguration;
-    }
+    ) {}
 
     public function onConfigurationChange(): void {}
 
@@ -40,10 +39,12 @@ class TestService implements ServiceInterface
         throw new Exception();
     }
 
-    public function getPluginConfiguration(): PluginConfiguration
+    public function getNavigationItems(): array
     {
-        return $this->pluginConfiguration;
+        return [];
     }
+
+    public function command(array $arguments, array $options, OutputInterface $output): void {}
 
     public function getAccounts(array $characters): array
     {
