@@ -22,7 +22,7 @@
                           v-on:click="showCreateWatchlistModal()"></span>
                 </h4>
                 <div class="list-group">
-                    <span v-for="watchlist in watchlists" class="nc-list-item-wrap"
+                    <span v-for="watchlist in watchlists" :key="watchlist.id" class="nc-list-item-wrap"
                           :class="{ active: currentWatchlist && currentWatchlist.id === watchlist.id }">
                         <a class="list-group-item list-group-item-action"
                            :class="{ active: currentWatchlist && currentWatchlist.id === watchlist.id }"

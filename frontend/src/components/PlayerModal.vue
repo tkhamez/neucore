@@ -24,7 +24,7 @@ Modal window with all characters of one player.
                                       v-on:click="copyCharacterList"></span>
                             </h6>
                             <ul class="list-group">
-                                <li v-for="character in selectedPlayer.characters"
+                                <li v-for="character in selectedPlayer.characters" :key="character.id"
                                     class="list-group-item p-1 pb-2 pt-2">
                                     <div class="row">
                                         <div class="col-1">
@@ -106,13 +106,16 @@ Modal window with all characters of one player.
                             </p>
 
                             <ul>
-                                <li v-for="group in selectedPlayer.groups" class="small">{{ group.name }}</li>
+                                <li v-for="group in selectedPlayer.groups" :key="group.id" class="small">
+                                    {{ group.name }}
+                                </li>
                             </ul>
 
                             <br>
                             <h6>Service Accounts</h6>
                             <ul class="list-group">
                                 <li v-for="serviceAccount in selectedPlayer.serviceAccounts"
+                                    :key="`${serviceAccount.serviceName}-${serviceAccount.characterId}`"
                                     class="small list-group-item">
                                     Service: {{ serviceAccount.serviceName }}<br>
                                     Character: {{ characterName(serviceAccount.characterId) }}<br>
@@ -125,7 +128,7 @@ Modal window with all characters of one player.
                             <br>
                             <h6>Moved Characters</h6>
                             <ul class="list-group">
-                                <li v-for="movedChar in characterMovements" class="list-group-item small">
+                                <li v-for="(movedChar, index) in characterMovements" :key="index" class="list-group-item small">
                                     <a class="external" :href="`https://evewho.com/character/${movedChar.characterId}`"
                                        title="Eve Who" target="_blank" rel="noopener noreferrer">
                                         {{ movedChar.characterName }}</a><br>

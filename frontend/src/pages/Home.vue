@@ -60,7 +60,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="eveLogin in filteredEveLogins()">
+                            <tr v-for="eveLogin in filteredEveLogins()" :key="eveLogin.name">
                                 <td>{{ eveLogin.name }}</td>
                                 <td>
                                     <a :href="`${loginHost}/login/${eveLogin.name}`"
@@ -70,7 +70,7 @@
                                 </td>
                                 <td>{{ eveLogin.description }}</td>
                                 <td>
-                                    <span v-for="scope in eveLogin.esiScopes.split(' ')">
+                                    <span v-for="scope in eveLogin.esiScopes.split(' ')" :key="scope">
                                         {{ scope }}<br>
                                     </span>
                                 </td>
@@ -171,7 +171,7 @@
             <div class="col-lg-8">
                 <h2>Characters</h2>
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xxl-4 g-4">
-                    <div v-for="char in player.characters" class="col border-secondary">
+                    <div v-for="char in player.characters" :key="char.id" class="col border-secondary">
                         <div class="card h-100">
                             <div class="card-header">
                                 <img :src="h.characterPortrait(char.id, 32)" alt="portrait">
@@ -239,7 +239,7 @@
                         <span v-if="player.status === 'managed'" class="text-muted"> (manually managed)</span>
                     </div>
                     <ul class="list-group list-group-flush" :class="{ 'groups-disabled': deactivated.withDelay }">
-                        <li v-for="group in player.groups" class="list-group-item">
+                        <li v-for="group in player.groups" :key="group.id" class="list-group-item">
                             {{ group.name }}
                         </li>
                     </ul>
@@ -247,7 +247,7 @@
                 <div v-if="player.roles.length > 1" class="card border-secondary mb-3" >
                     <h3 class="card-header">Roles</h3>
                     <ul class="list-group list-group-flush">
-                        <li v-for="role in playerRoles" class="list-group-item">
+                        <li v-for="role in playerRoles" :key="role" class="list-group-item">
                             {{ role }}
                         </li>
                     </ul>

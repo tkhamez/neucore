@@ -24,7 +24,7 @@
                           v-on:click="showCreateModal()"></span>
                 </h4>
                 <div class="list-group">
-                    <span v-for="plugin in plugins" class="nc-list-item-wrap"
+                    <span v-for="plugin in plugins" :key="plugin.id" class="nc-list-item-wrap"
                           :class="{ active: activePlugin && activePlugin.id === plugin.id }">
                         <a class="list-group-item list-group-item-action"
                            :class="{ active: activePlugin && activePlugin.id === plugin.id }"
@@ -63,7 +63,7 @@
                         <select class="form-select" v-model="activePlugin.configurationDatabase.directoryName"
                                 v-on:change="updateConfiguration()">
                             <option value=""></option>
-                            <option v-for="option in configurations" v-bind:value="option.directoryName">
+                            <option v-for="option in configurations" :key="option.directoryName" v-bind:value="option.directoryName">
                                 [{{ option.types.join(',') }}]
                                 {{ option.name }} ({{ option.directoryName }})
                             </option>
@@ -111,7 +111,7 @@
                                 Placeholders for URL: {plugin_id}, {username}, {password}, {email}
                             </small>
                             <br>
-                            <div class="row mb-2" v-for="(url, idx) in URLs">
+                            <div class="row mb-2" v-for="(url, idx) in URLs" :key="idx">
                                 <label class="text-muted col-sm-2 col-form-label" :for="`configUrl${idx}`">URL</label>
                                 <div class="col-sm-10">
                                     <!--suppress HtmlFormInputWithoutLabel -->

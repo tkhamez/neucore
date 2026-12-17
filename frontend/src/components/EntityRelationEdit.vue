@@ -18,7 +18,7 @@ Select and table to add and remove objects from other objects.
                     <div class="modal-body">
                         <p>Other groups that use this alliance/corporation:</p>
                         <ul class="list-group">
-                            <li v-for="group in showGroupsEntity.groups" class="list-group-item">
+                            <li v-for="group in showGroupsEntity.groups" :key="group.id" class="list-group-item">
                                 {{ group.name }}
                             </li>
                         </ul>
@@ -89,7 +89,7 @@ Select and table to add and remove objects from other objects.
             <p v-cloak v-if="type === 'Corporation' && contentType === 'groups'">
                 Members of these groups can view the tracking data of the selected corporation.<br>
                 Director(s) with valid ESI token:
-                <span v-for="director in directors">
+                <span v-for="(director, index) in directors" :key="index">
                     <a href="#" v-on:click.prevent="h.showCharacters(director.playerId)">
                         {{ director.name }}</a>&nbsp;
                 </span>
@@ -154,7 +154,7 @@ Select and table to add and remove objects from other objects.
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="row in tableContent">
+                    <tr v-for="row in tableContent" :key="row.id">
                         <td v-if="
                                 contentType === 'managers' || contentType === 'groups' ||
                                 contentType === 'requiredGroups' || contentType === 'forbiddenGroups' ||

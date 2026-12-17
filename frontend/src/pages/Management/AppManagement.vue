@@ -12,6 +12,7 @@
                     <div v-cloak v-if="player" class="list-group">
                         <a
                             v-for="playerApp in player.managerApps"
+                            :key="playerApp.id"
                             class="list-group-item list-group-item-action"
                             :class="{ active: app && app.id === playerApp.id }"
                             :href="`#AppManagement/${playerApp.id}`">
@@ -65,7 +66,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="group in app.groups">
+                                    <tr v-for="group in app.groups" :key="group.id">
                                         <td>{{ group.id }}</td>
                                         <td>{{ group.name }}</td>
                                         <td>{{ group.visibility }}</td>
@@ -86,7 +87,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="corp in app.corporations">
+                                    <tr v-for="corp in app.corporations" :key="corp.id">
                                         <td>{{ corp.id }}</td>
                                         <td>{{ corp.ticker }}</td>
                                         <td>
@@ -116,7 +117,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="group in app.accessGroups">
+                                    <tr v-for="group in app.accessGroups" :key="group.id">
                                         <td>{{ group.id }}</td>
                                         <td>{{ group.name }}</td>
                                         <td>{{ group.visibility }}</td>
@@ -133,7 +134,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="role in appRoles">
+                                <tr v-for="role in appRoles" :key="role">
                                     <td>{{ role }}</td>
                                 </tr>
                             </tbody>

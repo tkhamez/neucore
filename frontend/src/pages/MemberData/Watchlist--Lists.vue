@@ -38,7 +38,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="player in listContent.Player">
+                    <tr v-for="player in listContent.Player" :key="player.id">
                         <td>{{ player.id }}</td>
                         <td>
                             <a href="#" v-on:click.prevent="h.showCharacters(player.id)">
@@ -59,7 +59,7 @@
             <p class="small text-muted">{{ listContent.Player.length }} player account(s)</p>
         </div>
         <div v-cloak v-if="tab === 'allow'" class="col-lg-6">
-            <div v-for="(listName, index) in ['Alliance', 'Corporation', 'Corporation']">
+            <div v-for="(listName, index) in ['Alliance', 'Corporation', 'Corporation']" :key="index">
                 <h5 class="mt-4">
                     {{listName}}s
                     <span v-if="index === 1">(manually added)</span>
@@ -75,7 +75,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="entity in getListContentFor(listName, index)">
+                        <tr v-for="entity in getListContentFor(listName, index)" :key="entity.id">
                             <td>{{ entity.ticker }}</td>
                             <td>
                                 <a v-if="listName === 'Alliance'" class="external"

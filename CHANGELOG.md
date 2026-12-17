@@ -4,6 +4,14 @@
 - [2.0.0](#200)
 - [1.0.0](#100)
 
+# next
+
+dd mm yyyy
+
+**Development**
+
+- Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.
+
 ## 3.5.0
 
 17 Dec 2026

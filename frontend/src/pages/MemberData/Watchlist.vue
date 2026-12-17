@@ -6,7 +6,7 @@
             <label class="watchlist-selection ms-3 mb-0">
                 <select class="form-select" v-model="selectedId">
                     <option></option>
-                    <option v-for="watchlist in watchlists" v-bind:value="watchlist.id">{{ watchlist.name }}</option>
+                    <option v-for="watchlist in watchlists" :key="watchlist.id" v-bind:value="watchlist.id">{{ watchlist.name }}</option>
                 </select>
             </label>
         </div>

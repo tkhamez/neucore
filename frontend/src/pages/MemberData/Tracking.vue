@@ -10,7 +10,7 @@
                     </label>
                     <select class="form-select" v-model="corporation" id="corporation-select">
                         <option value=""></option>
-                        <option v-for="option in corporations" v-bind:value="option">
+                        <option v-for="option in corporations" :key="option.id" v-bind:value="option">
                             {{ option.name }} [{{ option.ticker }}]
                         </option>
                     </select>
@@ -93,7 +93,7 @@
                         <span class="caret"></span>
                     </button>
                     <div class="dropdown-menu" v-on:click.stop="">
-                        <div class="dropdown-item small" v-for="(column, idx) in columns"
+                        <div class="dropdown-item small" v-for="(column, idx) in columns" :key="idx"
                              @click="toggleSearchableColumn(idx, $event)">
                             <label>
                                 <input class="form-check-input" type="checkbox" v-model="column.searchable">

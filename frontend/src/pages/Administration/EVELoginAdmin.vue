@@ -21,7 +21,7 @@
                           v-on:click="showCreateModal()"></span>
                 </h4>
                 <div class="list-group">
-                    <span v-for="login in logins" class="nc-list-item-wrap"
+                    <span v-for="login in logins" :key="login.id" class="nc-list-item-wrap"
                           :class="{ active: activeLogin && activeLogin.id === login.id }">
                         <a class="list-group-item list-group-item-action"
                            :class="{ active: activeLogin && activeLogin.id === login.id }"
@@ -124,7 +124,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="token in tokens">
+                        <tr v-for="token in tokens" :key="token.character ? token.character.id : `player-${token.playerId}`">
                             <td>{{ token.character ? token.character.id : '' }}</td>
                             <td>{{ token.character ? token.character.name : '' }}</td>
                             <td>

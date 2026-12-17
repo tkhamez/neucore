@@ -38,7 +38,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-if="player && groups && applications" v-for="group in getGroupsWithStatus()">
+                        <tr v-if="player && groups && applications" v-for="group in getGroupsWithStatus()" :key="group.id">
                             <td>{{ group.name }}</td>
                             <td style="white-space: pre-wrap;">{{ group.description }}</td>
                             <td>{{ group.statusText }}</td>

@@ -25,7 +25,7 @@
                        v-on:click="showCreateGroupModal()"></span>
                 </h4>
                 <div class="list-group">
-                    <span v-for="group in groups" class="nc-list-item-wrap" :class="{ active: groupId === group.id }">
+                    <span v-for="group in groups" :key="group.id" class="nc-list-item-wrap" :class="{ active: groupId === group.id }">
                         <a class="list-group-item list-group-item-action"
                            :class="{ active: groupId === group.id }"
                            :href="`#GroupAdmin/${group.id}/${contentType}`">
@@ -125,7 +125,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="member in members">
+                        <tr v-for="member in members" :key="member.id">
                             <td>{{ member.id }}</td>
                             <td>{{ member.name }}</td>
                             <td>{{ member.corporationName }}</td>

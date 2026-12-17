@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <div v-if="player && service" v-for="account in getAccounts()" class="card border-secondary mb-3">
+    <div v-if="player && service" v-for="account in getAccounts()" :key="account.characterId" class="card border-secondary mb-3">
         <div class="card-header">
             {{ characterName(account.characterId) }}
             <span v-if="account.characterId === getMainCharacterId()"> - Main</span>
@@ -90,6 +90,7 @@
                             <td v-if="hasProperty('status')">{{ account.status }}</td>
                             <td v-if="service.configurationDatabase.URLs.length > 0">
                                 <a v-for="url in service.configurationDatabase.URLs"
+                                   :key="url.url"
                                    :href="urlReplace(url.url, account)"
                                    class="btn btn-sm btn-primary me-1 mb-1"
                                    :target="url.target" rel="noopener noreferrer">

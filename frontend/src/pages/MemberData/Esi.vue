@@ -20,7 +20,7 @@
                 <br>
                 <label for="eveLogin">ESI Token (EVE Login Name)</label>
                 <select id="eveLogin" class="form-select" v-model="selectedLoginName">
-                    <option v-for="eveLogin in eveLogins" v-bind:value="eveLogin.name">{{ eveLogin.name }}</option>
+                    <option v-for="eveLogin in eveLogins" :key="eveLogin.name" v-bind:value="eveLogin.name">{{ eveLogin.name }}</option>
                 </select>
 
                 <br>
@@ -80,7 +80,7 @@
                     Status: <code>{{ status }}</code><br>
                     <br>
                     Headers:<br>
-                    <code v-for="header in headers">{{ `${header[0]}: ${header[1]}` }}<br></code>
+                    <code v-for="header in headers" :key="header[0]">{{ `${header[0]}: ${header[1]}` }}<br></code>
                     <br>
                     Body:<br>
                     <pre>{{ body }}</pre>

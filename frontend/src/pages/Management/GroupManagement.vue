@@ -13,6 +13,7 @@
                 <div v-cloak v-if="player" class="list-group">
                     <a
                         v-for="group in player.managerGroups"
+                        :key="group.id"
                         class="list-group-item list-group-item-action"
                         :class="{ active: groupId === group.id }"
                         :href="`#GroupManagement/${group.id}/${contentType}`">
@@ -92,7 +93,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="member in groupMembers">
+                            <tr v-for="member in groupMembers" :key="member.id">
                                 <td>{{ member.id }}</td>
                                 <td>
                                     <a class="external" :href="`https://evewho.com/character/${member.characterId}`"
@@ -117,7 +118,7 @@
             </div> <!-- card members -->
 
             <div v-if="contentType === 'applications'" class="card border-secondary mb-3"
-                 v-for="status in ['pending', 'denied', 'accepted']">
+                 v-for="status in ['pending', 'denied', 'accepted']" :key="status">
                 <div class="card-body">
                     <h5>{{ status }} ({{ groupApplicationsByStatus(status).length }})</h5>
                 </div>
@@ -133,7 +134,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="application in groupApplicationsByStatus(status)">
+                            <tr v-for="application in groupApplicationsByStatus(status)" :key="application.id">
                                 <td>{{ `${application.player.name} #${application.player.id}` }}</td>
                                 <td>{{ U.formatDate(application.created) }}</td>
                                 <td>

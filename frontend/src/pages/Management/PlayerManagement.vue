@@ -15,7 +15,7 @@
                                           :currentOnly="true"></character-search>
                     </div>
                     <div class="list-group">
-                        <a v-for="char in searchResult"
+                        <a v-for="char in searchResult" :key="char.characterId"
                            class="list-group-item list-group-item-action"
                            :class="{ active: playerId === char.playerId }"
                            :href="`#PlayerManagement/${char.playerId}`">
@@ -29,7 +29,7 @@
                         <span class="hdl-small">status = manually managed</span>
                     </h4>
                     <div class="list-group">
-                        <span v-for="managedPlayer in players">
+                        <span v-for="managedPlayer in players" :key="managedPlayer.id">
                             <a class="list-group-item list-group-item-action"
                                :class="{ active: playerId === managedPlayer.id }"
                                :href="`#PlayerManagement/${managedPlayer.id}`">

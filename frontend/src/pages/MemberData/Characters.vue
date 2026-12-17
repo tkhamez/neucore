@@ -34,7 +34,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="group in listResult">
+                    <tr v-for="(group, index) in listResult" :key="index">
                         <td class="text-nowrap">
                             <span v-if="group.player_id">
                                 <a href="#" v-on:click.prevent="h.showCharacters(group.player_id)">
@@ -44,7 +44,7 @@
                             <span v-else>[no player account]</span>
                         </td>
                         <td>
-                            <span v-for="(character, index) in group.characters">
+                            <span v-for="(character, index) in group.characters" :key="index">
                                 <span v-if="index > 0 || !group.player_id">
                                     {{ character.name }},
                                 </span>

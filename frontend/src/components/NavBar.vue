@@ -59,19 +59,19 @@
                 <li v-if="h.hasRole('user') && settings.navigationShowGroups === '1'" class="nav-item">
                     <a class="nav-link" :class="{ active: page === 'Groups' }" href="#Groups">Groups</a>
                 </li>
-                <li v-for="menu in getDropdownMenus()" class="nav-item dropdown">
+                <li v-for="menu in getDropdownMenus()" :key="menu.id" class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle"
                        :class="{ active: isActiveDropdown(menu.id) }"
                        href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         {{ menu.name }}
                     </a>
                     <div class="dropdown-menu">
-                        <a v-for="item in getNavigationItems(menu.id)"
+                        <a v-for="item in getNavigationItems(menu.id)" :key="item.href"
                            class="dropdown-item" :class="{ active: isActiveItem(item) }"
                            :href="item.href" :target="item.target">{{ item.name }}</a>
                     </div>
                 </li>
-                <li v-for="item in getNavigationItems(navigationParent.root.id)" class="nav-item">
+                <li v-for="item in getNavigationItems(navigationParent.root.id)" :key="item.href" class="nav-item">
                     <a class="nav-link" :href="item.href" :target="item.target">{{ item.name }}</a>
                 </li>
             </ul>

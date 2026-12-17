@@ -110,7 +110,7 @@
                     </span>
                 </div>
                 <div class="list-group">
-                    <button v-for="char in searchResult"
+                    <button v-for="char in searchResult" :key="char.characterId"
                         class="list-group-item list-group-item-action"
                         :class="{ active: belongsToActivePlayer(char.playerId) }"
                         @click="loadPlayer(char.playerId)">
@@ -131,11 +131,11 @@
                     <select class="form-select" id="roleList"
                             v-model="activeRole" @change="getPlayerByRole(activeRole)">
                         <option value="">select a role</option>
-                        <option v-for="role in availableRoles">{{ role }}</option>
+                        <option v-for="role in availableRoles" :key="role">{{ role }}</option>
                     </select>
                 </div>
                 <div class="list-group">
-                     <a v-for="pr in playersRole" class="list-group-item list-group-item-action"
+                     <a v-for="pr in playersRole" :key="pr.id" class="list-group-item list-group-item-action"
                         :class="{ active: playerEdit && playerEdit.id === pr.id }"
                         :href="`#UserAdmin/${pr.id}`">
                         {{ pr.name }} #{{ pr.id }}
@@ -153,7 +153,7 @@
                     </select>
                 </div>
                 <div class="list-group border-top-0">
-                    <a v-for="emptyAcc in playersChars"
+                    <a v-for="emptyAcc in playersChars" :key="emptyAcc.id"
                        class="list-group-item list-group-item-action"
                        :class="{ active: playerEdit && playerEdit.id === emptyAcc.id }"
                        :href="`#UserAdmin/${emptyAcc.id}`">
@@ -185,7 +185,7 @@
                         <label class="input-group-text" for="userAdminSelectRole">Add role</label>
                         <select class="form-select" v-model="newRole" id="userAdminSelectRole">
                             <option value="">Select role ...</option>
-                            <option v-for="role in assignableRoles" v-bind:value="role">
+                            <option v-for="role in assignableRoles" :key="role" v-bind:value="role">
                                 {{ role }}
                             </option>
                         </select>
@@ -199,7 +199,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="role in playerEditRoles">
+                            <tr v-for="role in playerEditRoles" :key="role">
                                 <td>{{ role }}</td>
                                 <td>
                                     <button v-if="autoRoles.indexOf(role) === -1"
@@ -251,7 +251,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="character in playerEdit.characters">
+                                <tr v-for="character in playerEdit.characters" :key="character.id">
                                     <td>
                                         <a class="external" :href="'https://evewho.com/character/' + character.id"
                                            title="Eve Who" target="_blank" rel="noopener noreferrer">
@@ -312,7 +312,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="movedCharacter in characterMovements">
+                                    <tr v-for="(movedCharacter, index) in characterMovements" :key="index">
                                         <td>
                                             <a class="external" target="_blank" rel="noopener noreferrer"
                                                :href="`https://evewho.com/character/${movedCharacter.characterId}`"
@@ -362,7 +362,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="group in playerEdit.groups">
+                                <tr v-for="group in playerEdit.groups" :key="group.id">
                                     <td>{{ group.id }}</td>
                                     <td>
                                         <a v-if="h.hasRole('group-admin')"
@@ -387,7 +387,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="managerGroup in playerEdit.managerGroups">
+                                <tr v-for="managerGroup in playerEdit.managerGroups" :key="managerGroup.id">
                                     <td>{{ managerGroup.id }}</td>
                                     <td>
                                         <a v-if="h.hasRole('group-admin')"
@@ -410,7 +410,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="managerApp in playerEdit.managerApps">
+                            <tr v-for="managerApp in playerEdit.managerApps" :key="managerApp.id">
                                 <td>{{ managerApp.id }}</td>
                                 <td>
                                     <a v-if="h.hasRole('app-admin')"
@@ -435,7 +435,8 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="serviceAccount in playerEdit.serviceAccounts">
+                                <tr v-for="serviceAccount in playerEdit.serviceAccounts"
+                                    :key="`${serviceAccount.serviceId}-${serviceAccount.characterId}`">
                                     <td>[{{ serviceAccount.serviceId }}] {{ serviceAccount.serviceName }}</td>
                                     <td>
                                         [{{ serviceAccount.characterId }}]

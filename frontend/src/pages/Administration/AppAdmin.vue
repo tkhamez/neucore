@@ -22,7 +22,7 @@
                        v-on:click="showCreateAppModal()"></span>
                 </h4>
                 <div class="list-group">
-                    <span v-for="app in apps" class="nc-list-item-wrap" :class="{ active: appId === app.id }">
+                    <span v-for="app in apps" :key="app.id" class="nc-list-item-wrap" :class="{ active: appId === app.id }">
                         <a class="list-group-item list-group-item-action"
                            :class="{ active: appId === app.id }"
                            :href="`#AppAdmin/${app.id}/${contentType}`">

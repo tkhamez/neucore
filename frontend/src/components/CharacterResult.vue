@@ -14,7 +14,7 @@ Result table for the character search
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="char in searchResult">
+                    <tr v-for="char in searchResult" :key="char.characterId">
                         <td>
                             <img :src="h.characterPortrait(char.characterId, 32)" alt="portrait">
                             {{ char.characterName }}

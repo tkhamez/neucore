@@ -12,7 +12,7 @@
                 <div class="nc-menu card border-secondary mb-3">
                     <h4 class="card-header">Corporations</h4>
                     <div class="list-group">
-                        <a v-for="corporation in corporations" class="list-group-item list-group-item-action"
+                        <a v-for="corporation in corporations" :key="corporation.id" class="list-group-item list-group-item-action"
                            :class="{ active: corporationId === corporation.id }"
                            :href="`#TrackingAdmin/${corporation.id}`">
                             [{{ corporation.ticker }}] {{ corporation.name }}

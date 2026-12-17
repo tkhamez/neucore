@@ -32,7 +32,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="esiToken in character.esiTokens">
+                        <tr v-for="esiToken in character.esiTokens" :key="esiToken.eveLoginId">
                             <td>
                                 <a v-if="page === 'UserAdmin' && h.hasRole('settings')" href="#"
                                    v-on:click.prevent="showEveLogin(esiToken.eveLoginId)">
