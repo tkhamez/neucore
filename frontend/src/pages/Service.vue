@@ -383,7 +383,7 @@ export default {
 }
 
 function getServiceId(vm) {
-    return vm.route[1] ? parseInt(vm.route[1], 10) : 0;
+    return vm.route[1] ? Number.parseInt(vm.route[1], 10) : 0;
 }
 
 function getData(vm) {

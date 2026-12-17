@@ -219,7 +219,7 @@ export default {
 }
 
 function setWatchlistAndContentType(vm) {
-    const watchlistId = vm.route[1] ? parseInt(vm.route[1], 10) : null;
+    const watchlistId = vm.route[1] ? Number.parseInt(vm.route[1], 10) : null;
     if (watchlistId) {
         vm.currentWatchlist = vm.watchlists.filter(watchlist => watchlist.id === watchlistId)[0];
         vm.contentType = vm.route[2] ? vm.route[2] : 'groups';

@@ -290,7 +290,7 @@ const changeDescriptionDebounced = debounce((vm, value) => {
 }, 250);
 
 function setGroupIdAndContentType(vm) {
-    vm.groupId = vm.route[1] ? parseInt(vm.route[1], 10) : null;
+    vm.groupId = vm.route[1] ? Number.parseInt(vm.route[1], 10) : null;
     if (vm.groupId) {
         setActiveGroupData(vm);
         vm.contentType = vm.route[2] ? vm.route[2] : 'managers';

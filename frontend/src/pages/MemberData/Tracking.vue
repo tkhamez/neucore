@@ -262,7 +262,7 @@ function getMembers(vm) {
 
 function setOptionsFromPath(vm) {
     if (vm.route[1]) {
-        const corporationId = parseInt(vm.route[1], 10);
+        const corporationId = Number.parseInt(vm.route[1], 10);
         for (const corporation of vm.corporations) {
             if (corporation.id === corporationId) {
                 vm.corporation = corporation;

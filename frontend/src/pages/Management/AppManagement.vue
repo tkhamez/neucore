@@ -192,7 +192,7 @@ export default {
             this.secret = null;
             this.app = null;
 
-            const appId = this.route[1] ? parseInt(this.route[1], 10) : null;
+            const appId = this.route[1] ? Number.parseInt(this.route[1], 10) : null;
             if (appId && this.isManagerOf(appId)) {
                 void this.getApp(appId);
             }

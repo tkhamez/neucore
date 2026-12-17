@@ -322,7 +322,7 @@ function getLogin(vm) {
     vm.contentType = vm.route[2] ? vm.route[2] : 'login';
 
     for (const login of vm.logins) {
-        if (login.id === parseInt(vm.route[1], 10)) {
+        if (login.id === Number.parseInt(vm.route[1], 10)) {
             vm.activeLogin = login;
             vm.loginUrl = `${Data.envVars.backendHost}/login/${vm.activeLogin.name}`
             vm.disabled = login.name.indexOf(Data.loginPrefixProtected) === 0;

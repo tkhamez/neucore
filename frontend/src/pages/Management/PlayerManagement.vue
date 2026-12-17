@@ -166,7 +166,7 @@ export default {
         },
 
         setPlayerId() {
-            this.playerId = this.route[1] ? parseInt(this.route[1], 10) : null;
+            this.playerId = this.route[1] ? Number.parseInt(this.route[1], 10) : null;
             if (this.playerId === null) {
                 this.playerData = null;
             }

@@ -115,7 +115,7 @@ function setTab(vm) {
     const tabs = ['warnings', 'kick', 'allow', 'settings'];
     let found = false;
     if (vm.route[1]) {
-        const idFromPath = parseInt(vm.route[1], 10);
+        const idFromPath = Number.parseInt(vm.route[1], 10);
         for (const list of vm.watchlists) {
             if (list.id === idFromPath) {
                 found = true;

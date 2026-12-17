@@ -232,7 +232,7 @@ export default {
             for (const menuItem of this.navigationItems[menu]) {
                 let check = this.page;
                 if (menu === 'services') {
-                    check += '/' + parseInt(this.route[1], 10);
+                    check += '/' + Number.parseInt(this.route[1], 10);
                 }
                 if (menuItem.path === check) {
                     return true;
@@ -243,7 +243,7 @@ export default {
 
         isActiveItem(item) {
             if (this.page === 'Service') {
-                return `${this.page}/` + parseInt(this.route[1], 10) === item.active;
+                return `${this.page}/` + Number.parseInt(this.route[1], 10) === item.active;
             }
             return this.page === item.active;
         },

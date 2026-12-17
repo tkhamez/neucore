@@ -194,7 +194,7 @@ export default {
 }
 
 function setAppIdAndContentType(vm) {
-    vm.appId = vm.route[1] ? parseInt(vm.route[1], 10) : null;
+    vm.appId = vm.route[1] ? Number.parseInt(vm.route[1], 10) : null;
     if (vm.appId) {
         setAppName(vm);
         vm.contentType = vm.route[2] ? vm.route[2] : 'managers';

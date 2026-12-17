@@ -77,7 +77,7 @@ export default {
         },
 
         setCorporationId() {
-            this.corporationId = this.route[1] ? parseInt(this.route[1], 10) : null;
+            this.corporationId = this.route[1] ? Number.parseInt(this.route[1], 10) : null;
         },
     },
 }

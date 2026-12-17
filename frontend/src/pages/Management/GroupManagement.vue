@@ -230,7 +230,7 @@ export default {
             this.groupManagers = [];
             this.contentType = '';
 
-            this.groupId = this.route[1] ? parseInt(this.route[1], 10) : null;
+            this.groupId = this.route[1] ? Number.parseInt(this.route[1], 10) : null;
             if (this.groupId === null) {
                 return;
             }

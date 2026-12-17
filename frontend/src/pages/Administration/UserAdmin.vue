@@ -575,7 +575,7 @@ export default {
 
     methods: {
         setPlayerId() {
-            this.playerId = this.route[1] ? parseInt(this.route[1], 10) : null;
+            this.playerId = this.route[1] ? Number.parseInt(this.route[1], 10) : null;
         },
 
         belongsToActivePlayer(playerId) {
