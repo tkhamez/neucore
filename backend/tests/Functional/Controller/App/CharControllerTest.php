@@ -667,6 +667,7 @@ class CharControllerTest extends WebTestCase
         $this->assertSame([[
             'serviceId' => $plugin->getId(),
             'serviceName' => 'S1',
+            'playerId' => $player->getId(),
             'characterId' => 1,
             'username' => 'u',
             'status' => ServiceAccountData::STATUS_ACTIVE,

@@ -969,6 +969,7 @@ class PlayerControllerTest extends WebTestCase
                 [
                     'serviceId' => $service->getId(),
                     'serviceName' => $service->getName(),
+                    'playerId' => $this->player3Id,
                     'characterId' => 12,
                     'username' => 'user_name',
                     'status' => ServiceAccountData::STATUS_ACTIVE,

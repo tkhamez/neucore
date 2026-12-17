@@ -364,6 +364,7 @@ class PluginService
                 $result[] = new ServiceAccount(
                     $plugin->getId(),
                     $plugin->getName(),
+                    $player->getId(),
                     $account->getCharacterId(),
                     $account->getUsername(),
                     $account->getStatus(),

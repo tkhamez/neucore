@@ -6,7 +6,7 @@ namespace Neucore\Data;
 
 use OpenApi\Attributes as OA;
 
-#[OA\Schema(required: ['serviceId', 'serviceName', 'characterId', 'username', 'status', 'name'])]
+#[OA\Schema(required: ['serviceId', 'serviceName', 'characterId', 'playerId', 'username', 'status', 'name'])]
 class ServiceAccount implements \JsonSerializable
 {
     #[OA\Property(property: 'serviceId', type: 'integer')]
@@ -14,6 +14,9 @@ class ServiceAccount implements \JsonSerializable
 
     #[OA\Property(property: 'serviceName', type: 'string')]
     private string $serviceName;
+
+    #[OA\Property(property: 'playerId', type: 'integer')]
+    private int $playerId;
 
     #[OA\Property(property: 'characterId', type: 'integer', format: 'int64')]
     private int $characterId;
@@ -30,6 +33,7 @@ class ServiceAccount implements \JsonSerializable
     public function __construct(
         int $serviceId,
         string $serviceName,
+        int $playerId,
         int $characterId,
         ?string $username,
         ?string $status,
@@ -37,6 +41,7 @@ class ServiceAccount implements \JsonSerializable
     ) {
         $this->serviceId = $serviceId;
         $this->serviceName = $serviceName;
+        $this->playerId = $playerId;
         $this->characterId = $characterId;
         $this->username = $username;
         $this->status = $status;
@@ -51,6 +56,7 @@ class ServiceAccount implements \JsonSerializable
         return [
             'serviceId' => $this->serviceId,
             'serviceName' => $this->serviceName,
+            'playerId' => $this->playerId,
             'characterId' => $this->characterId,
             'username' => $this->username,
             'status' => $this->status,

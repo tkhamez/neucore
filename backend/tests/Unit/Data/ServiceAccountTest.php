@@ -12,12 +12,13 @@ class ServiceAccountTest extends TestCase
 {
     public function testJsonSerialize()
     {
-        $obj = new ServiceAccount(1, 'name', 100, 'username', ServiceAccountData::STATUS_PENDING, 'name');
+        $obj = new ServiceAccount(1, 'name', 2, 100, 'username', ServiceAccountData::STATUS_PENDING, 'name');
 
         $this->assertSame(
             [
                 'serviceId' => 1,
                 'serviceName' => 'name',
+                'playerId' => 2,
                 'characterId' => 100,
                 'username' => 'username',
                 'status' => ServiceAccountData::STATUS_PENDING,

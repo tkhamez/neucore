@@ -507,7 +507,7 @@ Application - Tracking API
 Allows an app to read the service accounts (e.g. Slack or Discord) of a player account.
 
 Application - Characters API
-- Returns the service accounts (e.g. Slack or Discord) of the player account to which the character ID belongs. `GET /app/v1/service-accounts/{characterId}`
+- Returns the service accounts of the player account to which the character ID belongs. `GET /app/v1/service-accounts/{characterId}`
 
 #### app-esi-login
 

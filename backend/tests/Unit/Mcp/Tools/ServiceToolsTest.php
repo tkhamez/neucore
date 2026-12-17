@@ -64,8 +64,8 @@ class ServiceToolsTest extends TestCase
     {
         $player = $this->createMock(Player::class);
 
-        $account1 = new ServiceAccount(1, 'S1', 101, 'u1', 'Active', 'Account 1');
-        $account2 = new ServiceAccount(2, 'S2', 102, 'u2', 'Pending', 'Account 2');
+        $account1 = new ServiceAccount(1, 'S1', 4, 101, 'u1', 'Active', 'Account 1');
+        $account2 = new ServiceAccount(2, 'S2', 4, 102, 'u2', 'Pending', 'Account 2');
 
         $this->pluginService
             ->method('getActiveServiceAccounts')
@@ -75,12 +75,12 @@ class ServiceToolsTest extends TestCase
             ->method('getPlayerRepository')
             ->willReturn($this->createPlayerRepository($player));
 
-        $result = $this->tools->getServiceAccounts(1);
+        $result = $this->tools->getServiceAccounts(4);
 
         self::assertEquals([
-            ['serviceId' => 1, 'serviceName' => 'S1', 'characterId' => 101,
+            ['serviceId' => 1, 'serviceName' => 'S1', 'playerId' => 4, 'characterId' => 101,
                 'username' => 'u1', 'status' => 'Active', 'name' => 'Account 1'],
-            ['serviceId' => 2, 'serviceName' => 'S2', 'characterId' => 102,
+            ['serviceId' => 2, 'serviceName' => 'S2', 'playerId' => 4, 'characterId' => 102,
                 'username' => 'u2', 'status' => 'Pending', 'name' => 'Account 2'],
         ], $result);
     }
