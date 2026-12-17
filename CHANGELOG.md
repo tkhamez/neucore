@@ -62,6 +62,7 @@ dd mm yyyy
 - Replaced auto-generated JavaScript API client with auto-generated TypeScript client.
 - `markdown-toc` is no longer installed globally in the Docker Node.js image and was added to dev-dependencies
 - MCP: `PlayerTools` has been divided into `CharacterTools`, `GroupTools`, `AffiliationTools`, and `ServiceTools`.
+- Updated dependencies
 
 ## 3.4.0 
 
