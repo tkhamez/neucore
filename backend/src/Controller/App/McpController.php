@@ -96,8 +96,8 @@ class McpController
 
         $transport = new StatelessHttpTransport(
             $this->mcpServerFactory->createServer($roles),
-            // Only use the default CorsMiddleware,
-            // not the DnsRebindingProtectionMiddleware
+            // Only use the default CorsMiddleware, not the DnsRebindingProtectionMiddleware
+            // because there is a Neucore\Middleware\Psr15\DnsRebindingProtection.
             // See also StatelessHttpTransport::defaultMiddleware()
             middleware: [new CorsMiddleware()],
         );

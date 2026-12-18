@@ -42,6 +42,8 @@ The following steps are the same for all plugins. See the respective plugin docu
 - In Neucore, go to _Administration → Plugins_ and add a new plugin.
 - Configure the plugin, at the very least choose the plugin from the dropdown list. Remember to save your changes.
 
+Note: A plugin with a frontend can access the user's browser session.
+
 
 ## Documentation for plugin creators
 
