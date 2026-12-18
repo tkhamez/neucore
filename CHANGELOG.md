@@ -8,6 +8,11 @@
 
 dd mm yyyy
 
+**Breaking Changes**
+
+- MCP: `find_players` and `find_characters` are now paginated (cursor-based).
+  The tools no longer return a flat list of results; instead, each call returns `items` and `nextCursor`.
+
 **Improvements**
 
 - Replaced some icons with buttons for better accessibility.

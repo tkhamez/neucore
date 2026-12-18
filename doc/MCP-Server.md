@@ -21,8 +21,8 @@ those are listed in the table below.
 
 | Tool                     | Role              | Purpose                                                               |
 |--------------------------|-------------------|-----------------------------------------------------------------------|
-| `find_players`           | app-mcp-chars     | Search players by name (min. 3 characters)                            |
-| `find_characters`        | app-mcp-chars     | Search characters by name (min. 3 characters)                         |
+| `find_players`           | app-mcp-chars     | Search players by name (min. 3 characters, paginated) (1)             |
+| `find_characters`        | app-mcp-chars     | Search characters by name (min. 3 characters, paginated) (1)          |
 | `get_player`             | app-mcp-chars     | Get a player with their characters, corporation, alliance, and groups |
 | `get_character`          | app-mcp-chars     | Get a single character with their corporation and alliance            |
 | `get_corporation`        |                   | Get a corporation with its alliance                                   |
@@ -30,11 +30,15 @@ those are listed in the table below.
 | `get_groups`             | app-mcp-groups    | Get groups a player belongs to                                        |
 | `get_group_members`      | app-mcp-groups    | Get all players that belong to a group                                |
 | `get_service_accounts`   | app-mcp-services  | Get all service accounts from active plugins for a player             |
-| `get_member_tracking`    | app-mcp-tracking  | Get corporation member tracking data, with filters (1)                |
+| `get_member_tracking`    | app-mcp-tracking  | Get corporation member tracking data, with filters (2)                |
 | `esi_request`            | app-mcp-esi-proxy | Make authenticated ESI API requests using a character's ESI token.    |
 | `get_rate_limits`        |                   | Get remaining Neucore API rate limit quota and reset countdown        |
 
-(1) Filters for `get_member_tracking`: active days, inactive days, token status, token status changed date,
+(1) `find_players` and `find_characters` are paginated. Each call returns `items` (up to `limit` entries,
+default 20, maximum 100) and `nextCursor`. To fetch the next page, pass the `nextCursor` value as the
+`cursor` parameter. `nextCursor` is `null` when there are no more results.
+
+(2) Filters for `get_member_tracking`: active days, inactive days, token status, token status changed date,
 missing character mail count, belongs to a player account.
 
 ## Resources Overview

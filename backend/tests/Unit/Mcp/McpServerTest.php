@@ -257,6 +257,36 @@ class McpServerTest extends TestCase
     }
 
     /**
+     * The limit parameter of the paginated tools declares its valid range in the input schema,
+     * so clients can validate arguments before the call and out-of-range values are rejected
+     * with a clear error instead of being silently clamped.
+     *
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testCreateServer_paginatedToolsDeclareLimitBounds(): void
+    {
+        $registry = $this->getRegistry([Role::APP_MCP_CHARS]);
+
+        $limitSchemas = [];
+        foreach ($registry->getTools()->references as $tool) {
+            if (in_array($tool->name, ['find_players', 'find_characters'], true)) {
+                $limitSchemas[$tool->name] = $tool->inputSchema['properties']['limit'] ?? null;
+            }
+        }
+
+        self::assertSame(['find_players', 'find_characters'], array_keys($limitSchemas));
+
+        foreach ($limitSchemas as $limitSchema) {
+            self::assertIsArray($limitSchema);
+            self::assertSame('integer', $limitSchema['type']);
+            self::assertSame(1, $limitSchema['minimum']);
+            self::assertSame(100, $limitSchema['maximum']);
+            self::assertSame(20, $limitSchema['default']);
+        }
+    }
+
+    /**
      * @return string[]
      */
     private function getMcpRoles(): array
