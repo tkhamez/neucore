@@ -139,6 +139,33 @@ class CharacterToolsTest extends TestCase
     }
 
     #[Test]
+    public function testFindPlayers_escapesLikeWildcards(): void
+    {
+        $repository = $this->createMock(PlayerRepository::class);
+        $query = $this->createMock(Query::class);
+        $qb = $this->createMock(QueryBuilder::class);
+
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with("p.name LIKE :name ESCAPE '\'")
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('name', '%a\\%b\\_c\\\\d%')
+            ->willReturnSelf();
+        $qb->method('getQuery')->willReturn($query);
+        $query->method('getResult')->willReturn([]);
+
+        $repository->method('createQueryBuilder')->with('p')->willReturn($qb);
+
+        $this->repositoryFactory
+            ->method('getPlayerRepository')
+            ->willReturn($repository);
+
+        $this->tools->findPlayers('a%b_c\d');
+    }
+
+    #[Test]
     public function testFindCharacters_success(): void
     {
         $character1 = $this->createMock(Character::class);
@@ -227,6 +254,33 @@ class CharacterToolsTest extends TestCase
         self::expectExceptionMessage('Name must be at least 3 characters long');
 
         $this->tools->findCharacters('Ab');
+    }
+
+    #[Test]
+    public function testFindCharacters_escapesLikeWildcards(): void
+    {
+        $repository = $this->createMock(CharacterRepository::class);
+        $query = $this->createMock(Query::class);
+        $qb = $this->createMock(QueryBuilder::class);
+
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with("c.name LIKE :name ESCAPE '\'")
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('name', '%a\\%b\\_c\\\\d%')
+            ->willReturnSelf();
+        $qb->method('getQuery')->willReturn($query);
+        $query->method('getResult')->willReturn([]);
+
+        $repository->method('createQueryBuilder')->with('c')->willReturn($qb);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($repository);
+
+        $this->tools->findCharacters('a%b_c\d');
     }
 
     #[Test]

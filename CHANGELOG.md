@@ -13,6 +13,11 @@ dd mm yyyy
 - Replaced some icons with buttons for better accessibility.
 - The "Update Characters" and "Update Services" buttons now have different icons.
 
+**Fixes**
+
+- MCP: `find_players` and `find_characters` now escape LIKE wildcards in the search term
+  (`%`, `_` and `\` are treated literally).
+
 **Development**
 
 - Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.

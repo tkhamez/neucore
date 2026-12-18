@@ -11,6 +11,7 @@ use Neucore\Entity\Character;
 use Neucore\Entity\Player;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AppAuth;
+use Neucore\Util\Database;
 
 class CharacterTools
 {
@@ -62,8 +63,8 @@ class CharacterTools
 
         $repository = $this->repositoryFactory->getPlayerRepository();
         $qb = $repository->createQueryBuilder('p');
-        $qb->andWhere('p.name LIKE :name')
-           ->setParameter('name', '%' . $name . '%');
+        $qb->andWhere("p.name LIKE :name ESCAPE '\'")
+           ->setParameter('name', '%' . Database::escapeForLike($name) . '%');
 
         $players = $qb->getQuery()->getResult();
         $players = $this->appAuth->filterAllowedPlayers($players);
@@ -89,8 +90,8 @@ class CharacterTools
 
         $repository = $this->repositoryFactory->getCharacterRepository();
         $qb = $repository->createQueryBuilder('c');
-        $qb->andWhere('c.name LIKE :name')
-           ->setParameter('name', '%' . $name . '%');
+        $qb->andWhere("c.name LIKE :name ESCAPE '\'")
+           ->setParameter('name', '%' . Database::escapeForLike($name) . '%');
 
         $characters = $qb->getQuery()->getResult();
         $characters = $this->appAuth->filterAllowedCharacters($characters);
