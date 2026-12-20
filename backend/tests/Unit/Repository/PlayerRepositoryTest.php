@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Repository;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
 use Neucore\Entity\Alliance;
 use Neucore\Entity\CharacterNameChange;
@@ -362,6 +363,53 @@ class PlayerRepositoryTest extends TestCase
             'playerId' => self::$player1->getId(),
             'playerName' => 'c1',
         ], $actual[2]->jsonSerialize());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testFindCharacters_Limit(): void
+    {
+        $connection = self::$em->getConnection();
+        $playerId = self::$player1->getId();
+        $maxItems = 2;
+
+        try {
+            foreach (range(900000000, 900000001) as $index => $characterId) {
+                $connection->insert('characters', [
+                    'id' => $characterId,
+                    'name' => sprintf('limit-test-%04d', $index),
+                    'main' => 0,
+                    'player_id' => $playerId,
+                ]);
+            }
+            $connection->insert('removed_characters', [
+                'player_id' => $playerId,
+                'character_id' => 900000002,
+                'character_name' => 'limit-test-removed',
+                'removed_date' => '2026-01-01 00:00:00',
+                'reason' => RemovedCharacter::REASON_DELETED_MANUALLY,
+            ]);
+            $connection->insert('removed_characters', [
+                'player_id' => $playerId,
+                'character_id' => 900000000,
+                'character_name' => 'limit-test-0000',
+                'removed_date' => '2026-01-01 00:00:00',
+                'reason' => RemovedCharacter::REASON_DELETED_MANUALLY,
+            ]);
+
+            $this->assertCount($maxItems, $this->repo->findCharacters('limit-test-', true, $maxItems));
+            $this->assertCount($maxItems, $this->repo->findCharacters('limit-test-', false, $maxItems));
+        } finally {
+            $connection->executeStatement(
+                'DELETE FROM removed_characters WHERE player_id = ? AND character_name LIKE ?',
+                [$playerId, 'limit-test-%'],
+            );
+            $connection->executeStatement(
+                'DELETE FROM characters WHERE player_id = ? AND name LIKE ?',
+                [$playerId, 'limit-test-%'],
+            );
+        }
     }
 
     public function testFindCharacters_byId()

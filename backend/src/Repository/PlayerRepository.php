@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Neucore\Repository;
 
+use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityRepository;
 use Neucore\Data\SearchResult;
 use Neucore\Entity\Player;
+use Neucore\Repository\Traits\Logger;
 use Neucore\Util\Database;
 
 /**
@@ -21,6 +23,8 @@ use Neucore\Util\Database;
  */
 class PlayerRepository extends EntityRepository
 {
+    use Logger;
+
     /**
      * @return Player[]
      */
@@ -270,103 +274,92 @@ class PlayerRepository extends EntityRepository
     }
 
     /**
+     * Result is limited to $maxItems items (default 800).
+     *
+     * @param bool $currentOnly Include removed and renamed characters
+     * @param int $maxItems Maximum number of items
      * @return SearchResult[]
      */
-    public function findCharacters(string $nameOrId, bool $currentOnly): array
+    public function findCharacters(string $nameOrId, bool $currentOnly, int $maxItems = 800): array
     {
+        if ($maxItems < 1) {
+            throw new \InvalidArgumentException('maxItems must be at least 1');
+        }
+
         $nameOrIdForLike = Database::escapeForLike($nameOrId);
+        $name = "%$nameOrIdForLike%";
+        $escape = '\\';
 
-        // current characters
-        $query1 = $this
-            ->createQueryBuilder('p')
-            ->select([
-                'c.id AS character_id',
-                'c.name AS character_name',
-                'p.id AS player_id',
-                'p.name AS player_name',
-            ])
-            ->leftJoin('p.characters', 'c')
-            ->where("c.name LIKE :name ESCAPE '\'")
-            ->orWhere('c.id = :id')
-            ->orderBy('c.name', 'ASC')
-            ->setParameter('name', "%$nameOrIdForLike%")
-            ->setParameter('id', $nameOrId);
+        $queries = [
+            <<<SQL
+            SELECT * FROM (
+                SELECT
+                    c.id AS character_id,
+                    c.name AS character_name,
+                    p.id AS player_id,
+                    p.name AS player_name
+                FROM players p
+                INNER JOIN characters c ON p.id = c.player_id
+                WHERE c.name LIKE ? ESCAPE ? OR c.id = ?
+                LIMIT $maxItems
+            ) AS current_characters
+            SQL,
+        ];
+        $params = [$name, $escape, $nameOrId];
 
         if (!$currentOnly) {
-            // removed characters
-            $query2 = $this
-                ->createQueryBuilder('p')
-                ->select([
-                    'rc.characterId AS character_id',
-                    'rc.characterName AS character_name',
-                    'p.id AS player_id',
-                    'p.name AS player_name',
-                ])
-                ->distinct()
-                ->leftJoin('p.removedCharacters', 'rc')
-                ->where("rc.characterName LIKE :name ESCAPE '\'")
-                ->orWhere('rc.characterId = :id')
-                ->orderBy('rc.characterName', 'ASC')
-                ->setParameter('name', "%$nameOrIdForLike%")
-                ->setParameter('id', $nameOrId);
+            $queries[] = <<<'SQL'
+                SELECT DISTINCT
+                    rc.character_id,
+                    rc.character_name,
+                    p.id AS player_id,
+                    p.name AS player_name
+                FROM players p
+                INNER JOIN removed_characters rc ON p.id = rc.player_id
+                WHERE rc.character_name LIKE ? ESCAPE ? OR rc.character_id = ?
+                SQL;
+            $params[] = $name;
+            $params[] = $escape;
+            $params[] = $nameOrId;
 
-            // character name changes
-            $query3 = $this
-                ->createQueryBuilder('p')
-                ->select([
-                    'c.id AS character_id',
-                    #'IDENTITY(ccn.character) AS character_id',
-                    'ccn.oldName AS character_name',
-                    'p.id AS player_id',
-                    'p.name AS player_name',
-                ])
-                ->leftJoin('p.characters', 'c')
-                ->leftJoin('c.characterNameChanges', 'ccn')
-                ->where("ccn.oldName LIKE :name ESCAPE '\'")
-                ->orderBy('ccn.oldName', 'ASC')
-                ->setParameter('name', "%$nameOrIdForLike%");
+            $queries[] = <<<'SQL'
+                SELECT
+                    c.id AS character_id, 
+                    ccn.old_name AS character_name,
+                    p.id AS player_id, 
+                    p.name AS player_name
+                FROM players p
+                INNER JOIN characters c ON p.id = c.player_id
+                INNER JOIN character_name_changes ccn ON ccn.character_id = c.id
+                WHERE ccn.old_name LIKE ? ESCAPE ?
+                SQL;
+            $params[] = $name;
+            $params[] = $escape;
         }
 
-        $result = $query1->getQuery()->getResult();
-        if (!$currentOnly) {
-            $result = array_merge($result, $query2->getQuery()->getResult(), $query3->getQuery()->getResult());
+        $sql = 'SELECT DISTINCT character_id, character_name, player_id, player_name FROM ('
+            . implode(' UNION ALL ', $queries)
+            . ') AS search_results
+            ORDER BY character_name, player_name LIMIT ' . $maxItems;
+
+        try {
+            $result = $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, $params);
+        } catch (Exception $e) {
+            $this->logger?->error($e->getMessage());
+            return [];
         }
 
-        // remove duplicates
-        $finalResult = [];
-        $idents = [];
+        $searchResult = [];
         foreach ($result as $item) {
-            $charId = (int) $item['character_id'];
-            $charName = (string) $item['character_name'];
-            $playerId = (int) $item['player_id'];
-            $compare = "$charId|$playerId|$charName";
-            if (!in_array($compare, $idents)) {
-                $idents[] = $compare;
-                $finalResult[] = new SearchResult($charId, $charName, $playerId, (string) $item['player_name']);
-            }
+            $searchResult[] = new SearchResult(
+                (int) $item['character_id'],
+                (string) $item['character_name'],
+                (int) $item['player_id'],
+                (string) $item['player_name'],
+            );
         }
 
-        // sort
-        if (!$currentOnly) {
-            uasort($finalResult, function (SearchResult $a, SearchResult $b) {
-                $nameA = mb_strtolower($a->characterName);
-                $nameB = mb_strtolower($b->characterName);
-                $playerNameA = mb_strtolower($a->playerName);
-                $playerNameB = mb_strtolower($b->playerName);
-                if ($nameA < $nameB) {
-                    return -1;
-                } elseif ($nameA > $nameB) {
-                    return 1;
-                } elseif ($playerNameA < $playerNameB) {
-                    return -1;
-                } elseif ($playerNameA > $playerNameB) {
-                    return 1;
-                }
-                return 0;
-            });
-        }
-
-        return array_values($finalResult);
+        return $searchResult;
     }
 
     /**
