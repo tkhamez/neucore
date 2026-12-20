@@ -1551,8 +1551,8 @@ class WatchlistController extends BaseController
             } elseif ($entity instanceof Corporation && $type === Watchlist::ALLOWLIST_CORPORATION) {
                 $watchlist->addAllowlistCorporation($entity);
             } elseif (
-                /* @phpstan-ignore instanceof.alwaysTrue */ $entity instanceof Alliance
-                && /* @phpstan-ignore identical.alwaysTrue */ $type === Watchlist::ALLOWLIST_ALLIANCE
+                $entity instanceof Alliance
+                && $type === Watchlist::ALLOWLIST_ALLIANCE
             ) {
                 $watchlist->addAllowlistAlliance($entity);
             }
@@ -1574,8 +1574,8 @@ class WatchlistController extends BaseController
             } elseif ($entity instanceof Corporation && $type === Watchlist::ALLOWLIST_CORPORATION) {
                 $watchlist->removeAllowlistCorporation($entity);
             } elseif (
-                /* @phpstan-ignore instanceof.alwaysTrue */ $entity instanceof Alliance
-                && /* @phpstan-ignore identical.alwaysTrue */ $type === Watchlist::ALLOWLIST_ALLIANCE
+                $entity instanceof Alliance
+                && $type === Watchlist::ALLOWLIST_ALLIANCE
             ) {
                 $watchlist->removeAllowlistAlliance($entity);
             }
