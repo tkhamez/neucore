@@ -167,6 +167,18 @@ class PlayerRepositoryTest extends TestCase
         $this->assertSame('c6', $actual[3]->getName());
     }
 
+    public function testFindWithCharactersLimitOffset()
+    {
+        $actual = $this->repo->findWithCharacters(2, 1);
+
+        $this->assertSame(2, count($actual));
+        $this->assertSame('c2', $actual[0]->getName());
+        $this->assertSame('c4', $actual[1]->getName());
+
+        $actual = $this->repo->findWithCharacters(2, 4);
+        $this->assertSame([], $actual);
+    }
+
     public function testFindWithoutCharacters()
     {
         $actual = $this->repo->findWithoutCharacters();
@@ -174,6 +186,14 @@ class PlayerRepositoryTest extends TestCase
         $this->assertSame(2, count($actual));
         $this->assertSame('p3', $actual[0]->getName());
         $this->assertSame('p5', $actual[1]->getName());
+    }
+
+    public function testFindWithoutCharactersLimitOffset()
+    {
+        $actual = $this->repo->findWithoutCharacters(1, 1);
+
+        $this->assertSame(1, count($actual));
+        $this->assertSame('p5', $actual[0]->getName());
     }
 
     public function testFindWithCharactersAndStatus()

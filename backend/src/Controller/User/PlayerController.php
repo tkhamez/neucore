@@ -487,18 +487,40 @@ class PlayerController extends BaseController
         summary: 'List all players with characters.',
         security: [['Session' => []]],
         tags: ['Player'],
+        parameters: [
+            new OA\Parameter(
+                name: 'limit',
+                description: 'Maximum number of players to return. Defaults to 800, maximum 800.',
+                in: 'query',
+                schema: new OA\Schema(type: 'integer', default: 800, maximum: 800, minimum: 1),
+            ),
+            new OA\Parameter(
+                name: 'offset',
+                description: 'Number of players to skip. Defaults to 0.',
+                in: 'query',
+                schema: new OA\Schema(type: 'integer', default: 0, minimum: 0),
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: '200',
                 description: 'List of players ordered by name. Only id and name properties are returned.',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Player')),
+                content: new OA\JsonContent(
+                    type: 'array',
+                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    maxItems: 800,
+                ),
             ),
             new OA\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
-    public function withCharacters(): ResponseInterface
+    public function withCharacters(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->playerList($this->repositoryFactory->getPlayerRepository()->findWithCharacters());
+        [$limit, $offset] = $this->getListPagination($request);
+
+        return $this->playerList(
+            $this->repositoryFactory->getPlayerRepository()->findWithCharacters($limit, $offset)
+        );
     }
 
     #[OA\Get(
@@ -508,18 +530,40 @@ class PlayerController extends BaseController
         summary: 'List all players without characters.',
         security: [['Session' => []]],
         tags: ['Player'],
+        parameters: [
+            new OA\Parameter(
+                name: 'limit',
+                description: 'Maximum number of players to return. Defaults to 800, maximum 800.',
+                in: 'query',
+                schema: new OA\Schema(type: 'integer', default: 800, maximum: 800, minimum: 1),
+            ),
+            new OA\Parameter(
+                name: 'offset',
+                description: 'Number of players to skip. Defaults to 0.',
+                in: 'query',
+                schema: new OA\Schema(type: 'integer', default: 0, minimum: 0),
+            ),
+        ],
         responses: [
             new OA\Response(
                 response: '200',
                 description: 'List of players ordered by name. Only id and name properties are returned.',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Player')),
+                content: new OA\JsonContent(
+                    type: 'array',
+                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    maxItems: 800,
+                ),
             ),
             new OA\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
-    public function withoutCharacters(): ResponseInterface
+    public function withoutCharacters(ServerRequestInterface $request): ResponseInterface
     {
-        return $this->playerList($this->repositoryFactory->getPlayerRepository()->findWithoutCharacters());
+        [$limit, $offset] = $this->getListPagination($request);
+
+        return $this->playerList(
+            $this->repositoryFactory->getPlayerRepository()->findWithoutCharacters($limit, $offset)
+        );
     }
 
     #[OA\Get(
@@ -1027,6 +1071,19 @@ class PlayerController extends BaseController
         }
 
         return $this->playerList($role->getPlayers());
+    }
+
+    /**
+     * Reads and normalises the limit/offset query parameters for paged player lists.
+     *
+     * @return int[] [limit, offset], limit is between 1 and 800, offset is at least 0
+     */
+    private function getListPagination(ServerRequestInterface $request): array
+    {
+        $limit = (int) $this->getQueryParam($request, 'limit', 800);
+        $offset = (int) $this->getQueryParam($request, 'offset', 0);
+
+        return [min(800, max(1, $limit)), max(0, $offset)];
     }
 
     /**

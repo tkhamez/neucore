@@ -28,27 +28,46 @@ class PlayerRepository extends EntityRepository
     /**
      * @return Player[]
      */
-    public function findWithoutCharacters(): array
+    public function findWithoutCharacters(int $limit = 800, int $offset = 0): array
     {
-        return $this->createQueryBuilder('p')
-            ->leftJoin('p.characters', 'c')
-            ->andWhere('c.id IS NULL')
-            ->orderBy('p.name')
-            ->getQuery()
-            ->getResult();
+        return $this->findPlayerPage(false, $limit, $offset);
     }
 
     /**
      * @return Player[]
      */
-    public function findWithCharacters(): array
+    public function findWithCharacters(int $limit = 800, int $offset = 0): array
     {
-        return $this->createQueryBuilder('p')
+        return $this->findPlayerPage(true, $limit, $offset);
+    }
+
+    /**
+     * Returns one page of players.
+     *
+     * The join with characters produces one row per character, so SQL limit/offset would be
+     * applied to character rows instead of players. Therefore, the distinct player IDs of the
+     * page are determined first, then the players are loaded.
+     *
+     * @return Player[]
+     */
+    private function findPlayerPage(bool $withCharacters, int $limit, int $offset): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->select('p.id', 'p.name')
+            ->distinct()
             ->leftJoin('p.characters', 'c')
-            ->andWhere('c.id IS NOT NULL')
             ->orderBy('p.name')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('p.id')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+        $qb->andWhere($withCharacters ? 'c.id IS NOT NULL' : 'c.id IS NULL');
+
+        $ids = array_map('intval', array_column($qb->getQuery()->getScalarResult(), 'id'));
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->findBy(['id' => $ids], ['name' => 'ASC', 'id' => 'ASC']);
     }
 
     /**

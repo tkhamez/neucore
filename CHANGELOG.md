@@ -18,6 +18,7 @@ dd mm yyyy
 - Replaced some icons with buttons for better accessibility.
 - The "Update Characters" and "Update Services" buttons now have different icons.
 - Search results for players, characters, corporations and alliances are now limited to a maximum of 800 entries.
+- The “Player accounts ...” lists on the “User Administration” page are now paginated.
 
 **Fixes**
 

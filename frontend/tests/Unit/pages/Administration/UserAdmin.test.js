@@ -119,10 +119,14 @@ describe("UserAdmin.vue", () => {
             const {wrapper} = mountUserAdmin();
 
             wrapper.vm.playersChars = [{id: 3, name: "Old Account"}];
+            wrapper.vm.playersCharsOffset = 800;
+            wrapper.vm.playersCharsOffsetInput = 800;
             wrapper.vm.getPlayers("");
 
             expect(calls.length).toBe(1); // only the mount-time eveLogins call
             expect(wrapper.vm.playersChars).toEqual([]);
+            expect(wrapper.vm.playersCharsOffset).toBe(0);
+            expect(wrapper.vm.playersCharsOffsetInput).toBe(0);
         });
 
         it("loads the list of players with characters", async () => {
@@ -139,11 +143,24 @@ describe("UserAdmin.vue", () => {
                 ["SettingsApi", "userSettingsEveLoginList"],
                 ["PlayerApi", "withCharacters"],
             ]);
-            expect(calls[1].args).toEqual([]);
+            expect(calls[1].args).toEqual([{limit: 800, offset: 0}]);
             expect(wrapper.vm.playersChars).toEqual([{id: 3, name: "With Characters"}]);
+            expect(wrapper.vm.playersCharsOffset).toBe(0);
             expect(wrapper.vm.activeRole).toBe("");
             expect(wrapper.vm.playersRole).toEqual([]);
             expect(wrapper.vm.searchResult).toEqual([]);
+        });
+
+        it("loads the list of players with characters at the given offset", async () => {
+            respondApi(null, [{id: 3, name: "With Characters"}], 200);
+            const {wrapper} = mountUserAdmin();
+
+            wrapper.vm.getPlayers("withCharacters", 800);
+            await flushPromises();
+
+            expect(calls[1].args).toEqual([{limit: 800, offset: 800}]);
+            expect(wrapper.vm.playersChars).toEqual([{id: 3, name: "With Characters"}]);
+            expect(wrapper.vm.playersCharsOffset).toBe(800);
         });
 
         it("loads the list of players without characters", async () => {
@@ -173,6 +190,100 @@ describe("UserAdmin.vue", () => {
             expect(calls.length).toBe(2);
             expect(wrapper.vm.playersChars).toEqual([{id: 3, name: "With Characters"}]);
             expect(messages).toEqual([]);
+        });
+    });
+
+    /**
+     * Characterisation tests for the pager of the player account lists
+     * (nextPlayersPage()/previousPlayersPage()): they reload the active list
+     * with the offset shifted by the page size (800).
+     */
+    describe("player list pager", () => {
+        it("nextPlayersPage() loads the next page of the active list", async () => {
+            respondApi(null, [{id: 3, name: "With Characters"}], 200);
+            const {wrapper} = mountUserAdmin();
+            wrapper.vm.activeList = "withCharacters";
+            wrapper.vm.playersCharsOffset = 0;
+
+            wrapper.vm.nextPlayersPage();
+            await flushPromises();
+
+            expect(calls.map(call => [call.className, call.method])).toEqual([
+                ["SettingsApi", "userSettingsEveLoginList"],
+                ["PlayerApi", "withCharacters"],
+            ]);
+            expect(calls[1].args).toEqual([{limit: 800, offset: 800}]);
+            expect(wrapper.vm.playersCharsOffset).toBe(800);
+        });
+
+        it("previousPlayersPage() loads the previous page of the active list", async () => {
+            respondApi(null, [{id: 3, name: "With Characters"}], 200);
+            const {wrapper} = mountUserAdmin();
+            wrapper.vm.activeList = "withoutCharacters";
+            wrapper.vm.playersCharsOffset = 1600;
+
+            wrapper.vm.previousPlayersPage();
+            await flushPromises();
+
+            expect(calls[1].args).toEqual([{limit: 800, offset: 800}]);
+            expect(wrapper.vm.playersCharsOffset).toBe(800);
+        });
+
+        it("previousPlayersPage() does not go below offset 0", async () => {
+            respondApi(null, [{id: 3, name: "With Characters"}], 200);
+            const {wrapper} = mountUserAdmin();
+            wrapper.vm.activeList = "withCharacters";
+            wrapper.vm.playersCharsOffset = 0;
+
+            wrapper.vm.previousPlayersPage();
+            await flushPromises();
+
+            expect(calls[1].args).toEqual([{limit: 800, offset: 0}]);
+            expect(wrapper.vm.playersCharsOffset).toBe(0);
+        });
+
+        it("applyOffsetInput() loads the manually entered offset", async () => {
+            respondApi(null, [{id: 3, name: "With Characters"}], 200);
+            const {wrapper} = mountUserAdmin();
+            wrapper.vm.activeList = "withCharacters";
+            wrapper.vm.playersCharsOffsetInput = "500";
+
+            wrapper.vm.applyOffsetInput();
+            await flushPromises();
+
+            expect(calls[1].args).toEqual([{limit: 800, offset: 500}]);
+            expect(wrapper.vm.playersCharsOffset).toBe(500);
+            expect(wrapper.vm.playersCharsOffsetInput).toBe(500);
+        });
+
+        it("applyOffsetInput() ignores invalid input and resets the field", async () => {
+            respondApi(null, [], 200);
+            const {wrapper} = mountUserAdmin();
+            wrapper.vm.activeList = "withCharacters";
+            wrapper.vm.playersCharsOffset = 800;
+
+            for (const invalid of ["abc", "", "-5", "800.5"]) {
+                wrapper.vm.playersCharsOffsetInput = invalid;
+                wrapper.vm.applyOffsetInput();
+                expect(wrapper.vm.playersCharsOffsetInput).toBe(800);
+            }
+
+            expect(calls.length).toBe(1); // only the mount-time eveLogins call
+        });
+
+        it("applyOffsetInput() resets the field when the request fails", async () => {
+            respondApi(null, [], 200);
+            const {wrapper} = mountUserAdmin();
+            wrapper.vm.activeList = "withCharacters";
+            wrapper.vm.playersCharsOffset = 800;
+            wrapper.vm.playersCharsOffsetInput = "1600";
+            respondApi("Error", null, 500);
+
+            wrapper.vm.applyOffsetInput();
+            await flushPromises();
+
+            expect(wrapper.vm.playersCharsOffset).toBe(800);
+            expect(wrapper.vm.playersCharsOffsetInput).toBe(800);
         });
     });
 

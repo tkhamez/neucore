@@ -151,6 +151,26 @@
                         <option value="withoutCharacters">without characters</option>
                     </select>
                 </div>
+                <div v-if="activeList !== ''" class="card-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            aria-label="Previous" title="Previous"
+                            :disabled="playersCharsOffset === 0"
+                            @click="previousPlayersPage()">
+                        <span class="fas fa-chevron-left" aria-hidden="true"></span>
+                    </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="userAdminListsOffset"><small>Offset:</small></label>
+                        <input id="userAdminListsOffset" type="number" min="0" step="1"
+                               class="form-control form-control-sm offset-input"
+                               v-model="playersCharsOffsetInput" @change="applyOffsetInput()">
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            aria-label="Next" title="Next"
+                            :disabled="playersChars.length < playersPageSize"
+                            @click="nextPlayersPage()">
+                         <span class="fas fa-chevron-right" aria-hidden="true"></span>
+                    </button>
+                </div>
                 <div class="list-group border-top-0">
                     <a v-for="emptyAcc in playersChars" :key="emptyAcc.id"
                        class="list-group-item list-group-item-action"
@@ -499,6 +519,9 @@ export default {
 
             playersRole: [],
             playersChars: [],
+            playersCharsOffset: 0,
+            playersCharsOffsetInput: 0,
+            playersPageSize: 800,
             activeRole: '',
             activeList: '',
             playerId: null, // player ID from route
@@ -607,6 +630,7 @@ export default {
             if (result.length > 0) {
                 this.playersRole = [];
                 this.playersChars = [];
+                this.playersCharsOffset = 0;
                 this.activeRole = '';
                 this.activeList = '';
             }
@@ -619,6 +643,7 @@ export default {
             }
             this.activeList = '';
             this.playersChars = [];
+            this.playersCharsOffset = 0;
             this.searchResult = [];
             callApi(apis.player.withRole.bind(apis.player), {name: roleName})
                 .then(data => {
@@ -628,9 +653,11 @@ export default {
                 });
         },
 
-        async getPlayers(listName) {
+        async getPlayers(listName, offset = 0) {
             if (listName === '') {
                 this.playersChars = [];
+                this.playersCharsOffset = 0;
+                this.playersCharsOffsetInput = 0;
                 return;
             }
             this.activeRole = '';
@@ -647,9 +674,30 @@ export default {
             }
 
             try {
-                this.playersChars = await callApi(fn);
+                this.playersChars = await callApi(fn, {limit: this.playersPageSize, offset: offset});
+                this.playersCharsOffset = offset;
+                this.playersCharsOffsetInput = offset;
             } catch {
+                this.playersCharsOffsetInput = this.playersCharsOffset;
             }
+        },
+
+        nextPlayersPage() {
+            void this.getPlayers(this.activeList, this.playersCharsOffset + this.playersPageSize);
+        },
+
+        previousPlayersPage() {
+            void this.getPlayers(this.activeList, Math.max(0, this.playersCharsOffset - this.playersPageSize));
+        },
+
+        applyOffsetInput() {
+            const raw = `${this.playersCharsOffsetInput}`.trim();
+            const offset = Number(raw);
+            if (raw === '' || !Number.isInteger(offset) || offset < 0) {
+                this.playersCharsOffsetInput = this.playersCharsOffset;
+                return;
+            }
+            void this.getPlayers(this.activeList, offset);
         },
 
         addRole(roleName) {
@@ -812,5 +860,10 @@ function getEveLogins(vm) {
 
     .character-id:invalid {
         border: 1px solid red;
+    }
+
+    .offset-input {
+        max-width: 6rem;
+        text-align: center;
     }
 </style>

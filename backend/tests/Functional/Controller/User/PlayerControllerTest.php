@@ -516,6 +516,30 @@ class PlayerControllerTest extends WebTestCase
         ], $this->parseJsonBody($response));
     }
 
+    public function testWithCharactersPagination()
+    {
+        $this->setupDb();
+        $this->loginUser(12);
+
+        $response = $this->runApp('GET', '/api/user/player/with-characters?limit=2&offset=1');
+        $this->assertEquals(200, $response->getStatusCode());
+
+        $this->assertSame([
+            ['id' => $this->player3Id, 'name' => 'Admin'],
+            ['id' => $this->managerId, 'name' => 'Manager'],
+        ], $this->parseJsonBody($response));
+
+        // limit is capped at 800
+        $response = $this->runApp('GET', '/api/user/player/with-characters?limit=2000');
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertSame(5, count($this->parseJsonBody($response)));
+
+        // offset beyond the end of the list
+        $response = $this->runApp('GET', '/api/user/player/with-characters?offset=100');
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertSame([], $this->parseJsonBody($response));
+    }
+
     public function testWithoutCharacters403()
     {
         $response = $this->runApp('GET', '/api/user/player/without-characters');
@@ -539,6 +563,10 @@ class PlayerControllerTest extends WebTestCase
         $this->assertSame([
             ['id' => $this->emptyAccId, 'name' => 'empty account'],
         ], $this->parseJsonBody($response));
+
+        $response = $this->runApp('GET', '/api/user/player/without-characters?limit=1&offset=1');
+        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertSame([], $this->parseJsonBody($response));
     }
 
     public function testAppManagers403()
