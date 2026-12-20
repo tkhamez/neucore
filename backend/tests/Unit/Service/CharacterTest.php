@@ -30,7 +30,7 @@ class CharacterTest extends TestCase
         $logger = new Logger();
         $om = $this->helper->getObjectManager();
         $this->om = new ObjectManager($om, $logger);
-        $repositoryFactory = RepositoryFactory::getInstance($om);
+        $repositoryFactory = RepositoryFactory::getInstance($om, null);
         $this->service = new Character($this->om, $repositoryFactory);
         $this->repository = $repositoryFactory->getCharacterNameChangeRepository();
     }

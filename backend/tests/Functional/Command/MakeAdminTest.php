@@ -79,7 +79,7 @@ class MakeAdminTest extends ConsoleTestCase
             Role::USER_MANAGER,
             Role::WATCHLIST_ADMIN,
         ];
-        $actual = (new RepositoryFactory(self::$em))
+        $actual = (new RepositoryFactory(self::$em, null))
             ->getCharacterRepository()->find(1234)->getPlayer()->getRoleNames();
         $this->assertSame($expected, $actual);
     }

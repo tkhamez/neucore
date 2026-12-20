@@ -91,7 +91,7 @@ class CheckTokensTest extends ConsoleTestCase
 
         # read result
         $this->om->clear();
-        $repositoryFactory = new RepositoryFactory($this->om);
+        $repositoryFactory = new RepositoryFactory($this->om, null);
         $actualChars = $repositoryFactory->getCharacterRepository()->findBy([]);
         $this->assertSame(0, count($actualChars));
         $removedChar = $repositoryFactory->getRemovedCharacterRepository()->findBy([]);
@@ -181,7 +181,7 @@ class CheckTokensTest extends ConsoleTestCase
 
         # read result
         $this->om->clear();
-        $repositoryFactory = new RepositoryFactory($this->om);
+        $repositoryFactory = new RepositoryFactory($this->om, null);
         $actualChars = $repositoryFactory->getCharacterRepository()->findBy([]);
         $this->assertSame(0, count($actualChars));
         $removedChar = $repositoryFactory->getRemovedCharacterRepository()->findBy([]);
@@ -220,7 +220,7 @@ class CheckTokensTest extends ConsoleTestCase
         # read result
         $this->om->clear();
 
-        $repositoryFactory = new RepositoryFactory($this->om);
+        $repositoryFactory = new RepositoryFactory($this->om, null);
 
         $actualChars = $repositoryFactory->getCharacterRepository()->findBy([]);
         $this->assertSame(1, count($actualChars));

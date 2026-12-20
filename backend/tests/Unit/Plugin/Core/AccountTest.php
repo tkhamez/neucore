@@ -73,7 +73,7 @@ class AccountTest extends TestCase
 
     protected function setUp(): void
     {
-        $repositoryFactory = new RepositoryFactory(self::$helper->getEm());
+        $repositoryFactory = new RepositoryFactory(self::$helper->getEm(), null);
         $this->account = new Account(
             $repositoryFactory,
             new AccountGroup($repositoryFactory, self::$helper->getEm()),

@@ -39,7 +39,7 @@ class EsiClientTest extends TestCase
         $logger = new Logger();
         $om = $this->helper->getObjectManager();
         $this->esiClient = Helper::getEsiClientService($this->httpClient, $logger, '2025-07-11');
-        $this->storage = new DatabaseStorage(new RepositoryFactory($om), new ObjectManager($om, $logger));
+        $this->storage = new DatabaseStorage(new RepositoryFactory($om, null), new ObjectManager($om, $logger));
 
         $this->helper->emptyDb();
     }

@@ -88,7 +88,7 @@ class UpdateCharactersTest extends ConsoleTestCase
         // read result
         $this->om->clear();
 
-        $repositoryFactory = new RepositoryFactory($this->om);
+        $repositoryFactory = new RepositoryFactory($this->om, null);
 
         $actualChars = $repositoryFactory->getCharacterRepository()->findBy([]);
         $this->assertSame(2, count($actualChars));

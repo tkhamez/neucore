@@ -97,7 +97,7 @@ class UpdateCorporationsTest extends ConsoleTestCase
         // read result
         $this->om->clear();
 
-        $repositoryFactory = new RepositoryFactory($this->om);
+        $repositoryFactory = new RepositoryFactory($this->om, null);
 
         $actualCorps = $repositoryFactory->getCorporationRepository()->findBy([]);
         $this->assertSame(1, count($actualCorps));

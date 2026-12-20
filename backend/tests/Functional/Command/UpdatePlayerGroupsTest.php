@@ -57,7 +57,7 @@ class UpdatePlayerGroupsTest extends ConsoleTestCase
         $this->assertSame('', $actual[4]);
 
         # read result
-        $actual = (new RepositoryFactory($om))->getPlayerRepository()->findBy([]);
+        $actual = (new RepositoryFactory($om, null))->getPlayerRepository()->findBy([]);
         $this->assertSame($p1->getId(), $actual[0]->getId());
         $this->assertSame($p2->getId(), $actual[1]->getId());
         $this->assertNotNull($actual[0]->getLastUpdate());

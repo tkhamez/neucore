@@ -34,7 +34,7 @@ class SettingsEveLoginControllerTest extends WebTestCase
         $this->helper->emptyDb();
 
         $em = $this->helper->getEm();
-        $this->eveLoginRepo = (new RepositoryFactory($em))->getEveLoginRepository();
+        $this->eveLoginRepo = (new RepositoryFactory($em, null))->getEveLoginRepository();
     }
 
     public function testCreate201()

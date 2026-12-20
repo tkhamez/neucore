@@ -67,7 +67,7 @@ class EsiDataTest extends TestCase
 
         $this->config = Helper::getConfig();
         $this->client = new Client();
-        $this->repoFactory = new RepositoryFactory($this->em);
+        $this->repoFactory = new RepositoryFactory($this->em, null);
 
         $this->om = new ObjectManager($this->em, $this->log);
         $this->esiData = $this->createESIData();

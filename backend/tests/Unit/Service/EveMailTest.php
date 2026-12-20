@@ -40,7 +40,7 @@ class EveMailTest extends TestCase
         $helper->emptyDb();
 
         $this->om = $helper->getObjectManager();
-        $this->repoFactory = new RepositoryFactory($this->om);
+        $this->repoFactory = new RepositoryFactory($this->om, null);
         $this->client = new Client();
 
         $logger = new Logger('test');

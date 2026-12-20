@@ -118,7 +118,7 @@ class UpdateMemberTrackingTest extends ConsoleTestCase
         $this->assertSame('', $actual[8]);
 
         $this->om->clear();
-        $corps = (new RepositoryFactory($this->om))->getCorporationRepository()->findBy([]);
+        $corps = (new RepositoryFactory($this->om, null))->getCorporationRepository()->findBy([]);
         $this->assertSame(2, count($corps));
         $this->assertNotNull($corps[0]->getTrackingLastUpdate());
         $this->assertNotNull($corps[1]->getTrackingLastUpdate());

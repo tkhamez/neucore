@@ -60,7 +60,7 @@ class RateLimitAppTest extends TestCase
         $this->appId = $app->getId();
 
         $this->logger = new Logger();
-        $this->repoFactory = new RepositoryFactory($this->om);
+        $this->repoFactory = new RepositoryFactory($this->om, null);
         $this->storage = new DatabaseStorage($this->repoFactory, new ObjectManager($this->om, $this->logger));
         $this->storage->set(
             Variables::RATE_LIMIT_APP . '_' . $this->appId,

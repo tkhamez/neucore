@@ -119,7 +119,7 @@ class ContainerTest extends TestCase
         $configContainer->method('get')->willReturnCallback(
             fn(string $id) => match ($id) {
                 Config::class => $config,
-                RepositoryFactory::class => new RepositoryFactory($om),
+                RepositoryFactory::class => new RepositoryFactory($om, null),
                 ObjectManager::class => new ObjectManager($om, $logger),
                 default => throw new RuntimeException("Unexpected container entry $id."),
             },
@@ -165,7 +165,7 @@ class ContainerTest extends TestCase
             // In case APC is not available in the test environment, the factory falls back
             // to the database storage, which requires these two entries.
             $om = (new Helper())->getObjectManager();
-            $container->set(RepositoryFactory::class, new RepositoryFactory($om));
+            $container->set(RepositoryFactory::class, new RepositoryFactory($om, null));
             $container->set(ObjectManager::class, new ObjectManager($om, new Logger()));
 
             $this->assertInstanceOf(

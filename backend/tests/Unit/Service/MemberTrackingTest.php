@@ -46,7 +46,7 @@ class MemberTrackingTest extends TestCase
         $logger = new Logger();
         $this->client = new Client();
         $objectManager = new ObjectManager($this->om, $logger);
-        $this->repositoryFactory = new RepositoryFactory($this->om);
+        $this->repositoryFactory = new RepositoryFactory($this->om, null);
         $config = Helper::getConfig();
         $authProvider = Helper::getAuthenticationProvider($this->client);
         $esiApiFactory = new EveApiFactory(

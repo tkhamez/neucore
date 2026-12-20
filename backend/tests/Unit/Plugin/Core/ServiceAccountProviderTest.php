@@ -43,7 +43,7 @@ class ServiceAccountProviderTest extends TestCase
         $log = new Logger();
 
         $om = $this->helper->getObjectManager();
-        $repoFactory = RepositoryFactory::getInstance($om);
+        $repoFactory = RepositoryFactory::getInstance($om, null);
         $config = new Config(['plugins_install_dir' => __DIR__ . '/ServiceAccountProvider']);
         $this->provider = new ServiceAccountProvider(
             $repoFactory,

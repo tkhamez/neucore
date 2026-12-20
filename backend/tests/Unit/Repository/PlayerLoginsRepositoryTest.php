@@ -54,6 +54,7 @@ class PlayerLoginsRepositoryTest extends TestCase
             ['unique_logins' => 1, 'total_logins' => 1, 'year' => 2020, 'month' => 2],
             ['unique_logins' => 1, 'total_logins' => 4, 'year' => 2020, 'month' => 1],
             //['unique_logins' => 1, 'total_logins' => 1, 'year' => 2019, 'month' => 12],
-        ], (new RepositoryFactory($om))->getPlayerLoginsRepository()->monthlySummary(strtotime('2021-01-01'), 13));
+        ], (new RepositoryFactory($om, null))
+                ->getPlayerLoginsRepository()->monthlySummary(strtotime('2021-01-01'), 13));
     }
 }

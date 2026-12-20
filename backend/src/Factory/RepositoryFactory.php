@@ -44,29 +44,36 @@ use Neucore\Repository\RemovedCharacterRepository;
 use Neucore\Repository\RoleRepository;
 use Neucore\Repository\PluginRepository;
 use Neucore\Repository\SystemVariableRepository;
+use Neucore\Repository\Traits\Logger;
 use Neucore\Repository\WatchlistRepository;
+use Psr\Log\LoggerInterface;
 
 class RepositoryFactory
 {
     private static ?self $instance = null;
 
-    private ObjectManager $objectManager;
-
     /** @var array<string, object> */
     private array $factories = [];
 
-    public static function getInstance(ObjectManager $objectManager): self
+    /**
+     * @param LoggerInterface|null $logger Only use null for tests
+     */
+    public static function getInstance(ObjectManager $objectManager, ?LoggerInterface $logger): self
     {
         if (self::$instance === null || self::$instance->objectManager !== $objectManager) {
-            self::$instance = new self($objectManager);
+            self::$instance = new self($objectManager, $logger);
         }
         return self::$instance;
     }
 
-    public function __construct(ObjectManager $objectManager)
-    {
+    /**
+     * @param LoggerInterface|null $logger Only use null for tests
+     */
+    public function __construct(
+        private readonly ObjectManager $objectManager,
+        private readonly ?LoggerInterface $logger,
+    ) {
         self::$instance = $this;
-        $this->objectManager = $objectManager;
     }
 
     public function getAllianceRepository(): AllianceRepository
@@ -178,6 +185,11 @@ class RepositoryFactory
         if (!isset($this->factories[$repositoryClass])) {
             $metadata = $this->objectManager->getClassMetadata($entityClass);
             $repository = new $repositoryClass($this->objectManager, $metadata);
+            $traits = class_uses($repositoryClass);
+            if ($this->logger && is_array($traits) && in_array(Logger::class, $traits)) {
+                // @phpstan-ignore method.notFound
+                $repository->setLogger($this->logger);
+            }
             $this->factories[$repositoryClass] = $repository;
         }
         return $this->factories[$repositoryClass];

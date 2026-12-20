@@ -115,7 +115,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testResetCriteria()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $repository->setAccount(false);
         $repository->setActive(110);
@@ -139,7 +139,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingActive()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual1 = $repository->setActive(109)->findMatching(1);
         $actual2 = $repository->setActive(110)->findMatching(1);
@@ -158,7 +158,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingInactive()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual1 = $repository->setInactive(109)->findMatching(1);
         $actual2 = $repository->setInactive(110)->findMatching(1);
@@ -179,7 +179,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingActiveRange()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual = $repository->setInactive(110)->setActive(111)->findMatching(1);
 
@@ -220,7 +220,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingWithOutAccount()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual1 = $repository->setAccount(true)->findMatching(1);
         $actual2 = $repository->setAccount(false)->findMatching(1);
@@ -238,7 +238,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingTokenStatus()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual1 = $repository->setTokenStatus(CorporationMemberRepository::TOKEN_STATUS_VALID)->findMatching(1);
         $actual2 = $repository->setTokenStatus(CorporationMemberRepository::TOKEN_STATUS_INVALID)->findMatching(1);
@@ -256,7 +256,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingTokenChanged()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual = $repository->setTokenChanged(9)->findMatching(1);
 
@@ -266,7 +266,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFindMatchingMailCount()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual = $repository->setMailCount(2)->findMatching(1);
 
@@ -276,14 +276,14 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testRemoveFormerMembers()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
         $actual = $repository->removeFormerMembers(1, [10, 30]);
         $this->assertSame(2, $actual); // removed ids: 20, 101
     }
 
     public function testFindByCorporationsWithoutAccount()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
 
         $actual0 = $repository->findByCorporationsWithoutAccountAndActive([1, 2], 111);
         $this->assertSame(2, count($actual0));
@@ -301,7 +301,7 @@ class CorporationMemberRepositoryTest extends TestCase
 
     public function testFetchCorporationIds()
     {
-        $repository = (new RepositoryFactory(self::$om))->getCorporationMemberRepository();
+        $repository = (new RepositoryFactory(self::$om, null))->getCorporationMemberRepository();
         $ids = $repository->fetchCorporationIds();
         $this->assertSame([1, 2], $ids);
     }

@@ -57,7 +57,7 @@ class AllianceControllerTest extends WebTestCase
         $this->helper = new Helper();
         $this->em = $this->helper->getEm();
 
-        $this->alliRepo = (new RepositoryFactory($this->em))->getAllianceRepository();
+        $this->alliRepo = (new RepositoryFactory($this->em, null))->getAllianceRepository();
 
         $this->log = new Logger('Test');
         $this->log->pushHandler(new TestHandler());

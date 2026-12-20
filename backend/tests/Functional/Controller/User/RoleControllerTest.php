@@ -28,7 +28,7 @@ class RoleControllerTest extends WebTestCase
         $_SESSION = null;
         $this->helper = new Helper();
         $this->em = $this->helper->getEm();
-        $this->repositoryFactory = new RepositoryFactory($this->em);
+        $this->repositoryFactory = new RepositoryFactory($this->em, null);
     }
 
     public function testGetRequiredGroups403()

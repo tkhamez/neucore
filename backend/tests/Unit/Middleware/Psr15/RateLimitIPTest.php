@@ -169,7 +169,7 @@ class RateLimitIPTest extends TestCase
     {
         $om = (new Helper())->getObjectManager();
         $logger = new Logger();
-        $storage = new DatabaseStorage(new RepositoryFactory($om), new ObjectManager($om, $logger));
+        $storage = new DatabaseStorage(new RepositoryFactory($om, null), new ObjectManager($om, $logger));
 
         // an exhausted limit is ignored, the IP rate limit needs a fast storage driver
         $storage->set(self::$key, (string) \json_encode((object) ['remaining' => 0, 'created' => time()]));

@@ -42,7 +42,7 @@ class PluginServiceTest extends TestCase
         $this->log = new Logger();
         $this->helper = new Helper();
         $this->om = $this->helper->getObjectManager();
-        $repoFactory = RepositoryFactory::getInstance($this->om);
+        $repoFactory = RepositoryFactory::getInstance($this->om, null);
         $accountGroup = new AccountGroup($repoFactory, $this->om);
         $config = new Config(['plugins_install_dir' => __DIR__ . '/PluginService']);
         $pluginLoader = new PluginLoader(

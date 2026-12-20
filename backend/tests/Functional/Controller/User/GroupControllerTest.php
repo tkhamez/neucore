@@ -69,7 +69,7 @@ class GroupControllerTest extends WebTestCase
 
         $this->helper = new Helper();
         $this->em = $this->helper->getEm();
-        $repositoryFactory = new RepositoryFactory($this->em);
+        $repositoryFactory = new RepositoryFactory($this->em, null);
         $this->groupRepo = $repositoryFactory->getGroupRepository();
         $this->playerRepo = $repositoryFactory->getPlayerRepository();
         $this->groupAppRepo = $repositoryFactory->getGroupApplicationRepository();

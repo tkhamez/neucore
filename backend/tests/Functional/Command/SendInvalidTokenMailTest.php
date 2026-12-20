@@ -39,7 +39,7 @@ class SendInvalidTokenMailTest extends ConsoleTestCase
         $helper->emptyDb();
         $this->om = $helper->getObjectManager();
         $this->client = new Client();
-        $this->repoFactory = new RepositoryFactory($this->om);
+        $this->repoFactory = new RepositoryFactory($this->om, null);
     }
 
     public function testExecuteNotActive(): void

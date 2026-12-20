@@ -39,7 +39,7 @@ class GroupRepositoryTest extends TestCase
         $helper = new Helper();
         $helper->emptyDb();
         $om = $helper->getObjectManager();
-        self::$repository = (new RepositoryFactory($om))->getGroupRepository();
+        self::$repository = (new RepositoryFactory($om, null))->getGroupRepository();
 
         $group1 = (new Group())->setName('g1');
         $group2 = (new Group())->setName('g2');

@@ -28,7 +28,8 @@ class PluginAdminControllerTest extends WebTestCase
     protected function setUp(): void
     {
         $this->helper = new Helper();
-        $this->repository = RepositoryFactory::getInstance($this->helper->getObjectManager())->getPluginRepository();
+        $this->repository = RepositoryFactory::getInstance($this->helper->getObjectManager(), null)
+            ->getPluginRepository();
         $this->log = new Logger();
 
         $_SESSION = null;

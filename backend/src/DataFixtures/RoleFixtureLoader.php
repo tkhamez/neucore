@@ -7,12 +7,13 @@ namespace Neucore\DataFixtures;
 use Doctrine\Persistence\ObjectManager;
 use Neucore\Entity\Role;
 use Neucore\Factory\RepositoryFactory;
+use Psr\Log\LoggerInterface;
 
 class RoleFixtureLoader
 {
-    public function load(ObjectManager $manager): void
+    public function load(ObjectManager $manager, LoggerInterface $logger): void
     {
-        $roleRepository = RepositoryFactory::getInstance($manager)->getRoleRepository();
+        $roleRepository = RepositoryFactory::getInstance($manager, $logger)->getRoleRepository();
 
         $roles = [
             1 => Role::USER,

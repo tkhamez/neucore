@@ -126,7 +126,7 @@ class AccountTest extends TestCase
         $this->log->pushHandler(new TestHandler());
 
         $this->client = new Client();
-        $repoFactory = new RepositoryFactory($this->om);
+        $repoFactory = new RepositoryFactory($this->om, null);
 
         $config = new Config([
             'eve' => Helper::getEveConfig(),

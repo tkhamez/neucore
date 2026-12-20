@@ -73,7 +73,7 @@ class UserAuthTest extends TestCase
 
         $this->log = new Logger();
         $this->om = $this->helper->getObjectManager();
-        $repoFactory = new RepositoryFactory($this->om);
+        $repoFactory = new RepositoryFactory($this->om, null);
         $this->client = new Client();
         $this->service = $this->helper->getUserAuthService($this->log, $this->client, null);
 

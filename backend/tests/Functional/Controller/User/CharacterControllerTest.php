@@ -47,7 +47,7 @@ class CharacterControllerTest extends WebTestCase
         $this->helper = new Helper();
         $this->client = new Client();
         $this->log = new Logger();
-        $this->repoFactory = (new RepositoryFactory($this->helper->getObjectManager()));
+        $this->repoFactory = (new RepositoryFactory($this->helper->getObjectManager(), null));
     }
 
     public function testShow403(): void

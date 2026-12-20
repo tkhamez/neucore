@@ -46,7 +46,7 @@ class EsiControllerTest extends WebTestCase
         $this->logger = new Logger();
 
         $this->storage = new DatabaseStorage(
-            new RepositoryFactory($om),
+            new RepositoryFactory($om, null),
             new ObjectManager($om, $this->logger),
         );
         #apcu_clear_cache();

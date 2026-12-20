@@ -65,7 +65,7 @@ class AppControllerTest extends WebTestCase
         $this->helper = new Helper();
         $this->em = $this->helper->getEm();
 
-        $repositoryFactory = new RepositoryFactory($this->em);
+        $repositoryFactory = new RepositoryFactory($this->em, null);
         $this->appRepo = $repositoryFactory->getAppRepository();
         $this->groupRepo = $repositoryFactory->getGroupRepository();
         $this->playerRepo = $repositoryFactory->getPlayerRepository();

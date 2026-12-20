@@ -64,8 +64,8 @@ class OAuthTokenTest extends TestCase
             $this->log,
         );
 
-        $this->charRepo = (new RepositoryFactory($this->em))->getCharacterRepository();
-        $this->tokenRepo = (new RepositoryFactory($this->em))->getEsiTokenRepository();
+        $this->charRepo = (new RepositoryFactory($this->em, null))->getCharacterRepository();
+        $this->tokenRepo = (new RepositoryFactory($this->em, null))->getEsiTokenRepository();
     }
 
     public function tearDown(): void

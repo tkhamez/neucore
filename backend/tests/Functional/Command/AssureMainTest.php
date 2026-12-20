@@ -39,7 +39,7 @@ class AssureMainTest extends ConsoleTestCase
         $this->assertSame('Finished "assure-main"', $actual[3]);
         $this->assertSame('', $actual[4]);
 
-        $chars = (new RepositoryFactory($om))->getCharacterRepository()->findBy([]);
+        $chars = (new RepositoryFactory($om, null))->getCharacterRepository()->findBy([]);
         $this->assertSame(6, count($chars));
 
         $this->assertSame('Char 1a', $chars[0]->getPlayer()->getName());

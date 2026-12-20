@@ -40,7 +40,7 @@ class EsiClientTest extends TestCase
         $logger = new Logger();
         $this->httpClient = new Client();
         $this->storage = new DatabaseStorage(
-            new RepositoryFactory($om),
+            new RepositoryFactory($om, null),
             new ObjectManager($om, $logger),
         );
         $this->esiClient = new EsiClient(

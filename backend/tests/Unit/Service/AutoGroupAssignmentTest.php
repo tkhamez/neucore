@@ -55,7 +55,7 @@ class AutoGroupAssignmentTest extends TestCase
         $this->th = new Helper();
         $this->om = $this->th->getObjectManager();
 
-        $repositoryFactory = new RepositoryFactory($this->om);
+        $repositoryFactory = new RepositoryFactory($this->om, null);
         $this->playerRepo = $repositoryFactory->getPlayerRepository();
 
         $accountGroup = new AccountGroup($repositoryFactory, $this->om);

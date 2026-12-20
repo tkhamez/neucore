@@ -77,7 +77,7 @@ class AuthControllerTest extends WebTestCase
         $controller = new AuthController(
             new \Slim\Psr7\Response(),
             new ObjectManager($om, $logger),
-            new RepositoryFactory($om),
+            new RepositoryFactory($om, null),
             new SessionData(),
             new AuthenticationProvider(
                 [
@@ -462,7 +462,8 @@ class AuthControllerTest extends WebTestCase
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame(['success' => true, 'message' => 'ESI token added.'], $_SESSION['auth_result']);
 
-        $esiTokens = (new RepositoryFactory($this->helper->getObjectManager()))->getEsiTokenRepository()->findBy([]);
+        $esiTokens = (new RepositoryFactory($this->helper->getObjectManager(), null))
+            ->getEsiTokenRepository()->findBy([]);
         $this->assertSame(1, count($esiTokens));
         $this->assertSame($charId, $esiTokens[0]->getCharacter()->getId());
         $this->assertSame($loginId, $esiTokens[0]->getEveLogin()->getName());

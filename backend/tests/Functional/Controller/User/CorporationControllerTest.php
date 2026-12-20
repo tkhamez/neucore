@@ -65,7 +65,7 @@ class CorporationControllerTest extends WebTestCase
         $this->h = new Helper();
         $this->em = $this->h->getEm();
 
-        $repositoryFactory = new RepositoryFactory($this->em);
+        $repositoryFactory = new RepositoryFactory($this->em, null);
         $this->corpRepo = $repositoryFactory->getCorporationRepository();
         $this->alliRepo = $repositoryFactory->getAllianceRepository();
 

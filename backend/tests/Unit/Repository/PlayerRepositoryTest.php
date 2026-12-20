@@ -150,7 +150,7 @@ class PlayerRepositoryTest extends TestCase
 
     protected function setup(): void
     {
-        $this->repo = (new RepositoryFactory((new Helper())->getObjectManager()))->getPlayerRepository();
+        $this->repo = (new RepositoryFactory((new Helper())->getObjectManager(), null))->getPlayerRepository();
     }
 
     public function testFindWithCharacters()

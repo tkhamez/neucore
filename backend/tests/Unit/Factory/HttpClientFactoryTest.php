@@ -139,7 +139,7 @@ class HttpClientFactoryTest extends TestCase
         $h = new Helper();
         $em = $h->getEm();
         $storage = new DatabaseStorage(
-            new RepositoryFactory($em),
+            new RepositoryFactory($em, null),
             new ObjectManager($em, $this->logger),
         );
 

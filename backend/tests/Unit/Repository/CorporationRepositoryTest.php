@@ -27,7 +27,7 @@ class CorporationRepositoryTest extends TestCase
         $helper = new Helper();
         $helper->emptyDb();
         $this->om = $helper->getObjectManager();
-        $this->repository = (new RepositoryFactory($this->om))->getCorporationRepository();
+        $this->repository = (new RepositoryFactory($this->om, null))->getCorporationRepository();
     }
 
     public function testGetAllWithGroups()

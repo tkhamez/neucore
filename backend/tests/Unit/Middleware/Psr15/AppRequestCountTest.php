@@ -33,7 +33,7 @@ class AppRequestCountTest extends TestCase
         $om->flush();
 
         $this->appId = $app->getId();
-        $this->repoFactory = new RepositoryFactory($om);
+        $this->repoFactory = new RepositoryFactory($om, null);
         $this->middleware = new AppRequestCount(new AppAuth($this->repoFactory, $om), $this->repoFactory, $om);
     }
 

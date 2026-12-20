@@ -35,7 +35,7 @@ class DoctrineFixturesLoadTest extends ConsoleTestCase
         $this->assertSame('loading Neucore\DataFixtures\MiscFixtureLoader', $output[2]);
         $this->assertSame('', $output[3]);
 
-        $repoFactory = new RepositoryFactory($om);
+        $repoFactory = new RepositoryFactory($om, null);
         $roles = $repoFactory->getRoleRepository()->findBy([]);
         $vars = $repoFactory->getSystemVariableRepository()->findBy([], ['name' => 'asc']);
 

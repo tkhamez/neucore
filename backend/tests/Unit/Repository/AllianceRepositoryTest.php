@@ -25,7 +25,7 @@ class AllianceRepositoryTest extends TestCase
         $helper = new Helper();
         $helper->emptyDb();
         $this->om = $helper->getObjectManager();
-        $this->repository = (new RepositoryFactory($this->om))->getAllianceRepository();
+        $this->repository = (new RepositoryFactory($this->om, null))->getAllianceRepository();
     }
 
     public function testGetAllWithGroups()

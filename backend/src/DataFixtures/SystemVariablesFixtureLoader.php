@@ -8,12 +8,13 @@ use Doctrine\Persistence\ObjectManager;
 use Neucore\Application;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
+use Psr\Log\LoggerInterface;
 
 class SystemVariablesFixtureLoader
 {
-    public function load(ObjectManager $manager): void
+    public function load(ObjectManager $manager, LoggerInterface $logger): void
     {
-        $repository = RepositoryFactory::getInstance($manager)->getSystemVariableRepository();
+        $repository = RepositoryFactory::getInstance($manager, $logger)->getSystemVariableRepository();
 
         $pathToLogos = Application::ROOT_DIR . '/../setup';
         $logoPrefix = 'data:image/svg+xml;base64,';
@@ -77,8 +78,7 @@ class SystemVariablesFixtureLoader
         foreach ($vars as $name => $data) {
             $var = $repository->find($name);
             if ($var === null) {
-                /** @noinspection PhpStrictTypeCheckingInspection */
-                $var = new SystemVariable($name);
+                $var = new SystemVariable("$name");
                 $var->setValue($data[0]);
                 $manager->persist($var);
             }

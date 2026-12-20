@@ -25,7 +25,7 @@ class AuthPasswordControllerTest extends WebTestCase
         $this->helper = new Helper();
 
         $this->helper->emptyDb();
-        $repositoryFactory = new RepositoryFactory($this->helper->getEm());
+        $repositoryFactory = new RepositoryFactory($this->helper->getEm(), null);
         $this->playerRepo = $repositoryFactory->getPlayerRepository();
 
         $this->helper->addRoles([Role::USER]);

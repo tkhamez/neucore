@@ -7,16 +7,17 @@ namespace Neucore\DataFixtures;
 use Doctrine\Persistence\ObjectManager;
 use Neucore\Entity\EveLogin;
 use Neucore\Factory\RepositoryFactory;
+use Psr\Log\LoggerInterface;
 
 class MiscFixtureLoader
 {
-    public function load(ObjectManager $manager): void
+    public function load(ObjectManager $manager, LoggerInterface $logger): void
     {
         // Note: The logins are also added via migration files. This is only here if the database schema was generated
         // in a different way (which is not supported).
 
         $flush = false;
-        $repository = RepositoryFactory::getInstance($manager)->getEveLoginRepository();
+        $repository = RepositoryFactory::getInstance($manager, $logger)->getEveLoginRepository();
 
         $defaultLogin = $repository->findOneBy(['name' => EveLogin::NAME_DEFAULT]);
         if ($defaultLogin === null) {

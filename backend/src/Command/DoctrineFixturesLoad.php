@@ -8,19 +8,18 @@ use Doctrine\Persistence\ObjectManager;
 use Neucore\DataFixtures\MiscFixtureLoader;
 use Neucore\DataFixtures\RoleFixtureLoader;
 use Neucore\DataFixtures\SystemVariablesFixtureLoader;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class DoctrineFixturesLoad extends Command
 {
-    private ObjectManager $objectManager;
-
-    public function __construct(ObjectManager $objectManager)
-    {
+    public function __construct(
+        private readonly ObjectManager $objectManager,
+        private readonly LoggerInterface $logger,
+    ) {
         parent::__construct();
-
-        $this->objectManager = $objectManager;
     }
 
     protected function configure(): void
@@ -36,13 +35,13 @@ class DoctrineFixturesLoad extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->writeln('loading Neucore\DataFixtures\RoleFixtureLoader');
-        (new RoleFixtureLoader())->load($this->objectManager);
+        (new RoleFixtureLoader())->load($this->objectManager, $this->logger);
 
         $output->writeln('loading Neucore\DataFixtures\SystemVariablesFixtureLoader');
-        (new SystemVariablesFixtureLoader())->load($this->objectManager);
+        (new SystemVariablesFixtureLoader())->load($this->objectManager, $this->logger);
 
         $output->writeln('loading Neucore\DataFixtures\MiscFixtureLoader');
-        (new MiscFixtureLoader())->load($this->objectManager);
+        (new MiscFixtureLoader())->load($this->objectManager, $this->logger);
 
         return 0;
     }

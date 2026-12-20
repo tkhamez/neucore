@@ -26,7 +26,7 @@ class AppAuthTest extends TestCase
     protected function setUp(): void
     {
         $helper = new Helper();
-        $repositoryFactory = new RepositoryFactory($helper->getObjectManager());
+        $repositoryFactory = new RepositoryFactory($helper->getObjectManager(), null);
         $this->repo = $repositoryFactory->getAppRepository();
 
         $this->service = new AppAuth($repositoryFactory, $helper->getObjectManager());

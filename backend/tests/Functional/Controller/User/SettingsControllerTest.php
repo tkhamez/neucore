@@ -66,7 +66,7 @@ class SettingsControllerTest extends WebTestCase
         $this->helper->emptyDb();
 
         $this->em = $this->helper->getEm();
-        $this->systemVariableRepository = (new RepositoryFactory($this->em))->getSystemVariableRepository();
+        $this->systemVariableRepository = (new RepositoryFactory($this->em, null))->getSystemVariableRepository();
 
         $this->logger = new Logger();
         $this->logger->pushHandler(new TestHandler());

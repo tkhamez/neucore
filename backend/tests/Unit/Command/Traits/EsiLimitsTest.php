@@ -32,7 +32,7 @@ class EsiLimitsTest extends TestCase
 
         $this->testLogger = new Logger();
         $this->testStorage = new DatabaseStorage(
-            new RepositoryFactory($om),
+            new RepositoryFactory($om, null),
             new ObjectManager($om, $this->testLogger),
         );
         #apcu_clear_cache();

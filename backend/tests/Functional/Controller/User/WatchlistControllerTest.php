@@ -54,7 +54,7 @@ class WatchlistControllerTest extends WebTestCase
         $_SESSION = null;
         $this->helper = new Helper();
         $this->em = $this->helper->getObjectManager();
-        $this->repositoryFactory = new RepositoryFactory($this->em);
+        $this->repositoryFactory = new RepositoryFactory($this->em, null);
     }
 
     public function testCreate403()

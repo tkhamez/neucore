@@ -56,7 +56,7 @@ class PluginLoaderTest extends TestCase
         $this->log = new Logger();
         $this->helper = new Helper();
         $this->om = $this->helper->getObjectManager();
-        $repoFactory = RepositoryFactory::getInstance($this->om);
+        $repoFactory = RepositoryFactory::getInstance($this->om, null);
         $config = new Config(['plugins_install_dir' => __DIR__ . '/PluginLoader']);
         $this->pluginLoader = new PluginLoader(
             $this->log,

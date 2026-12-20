@@ -102,7 +102,7 @@ class PlayerControllerTest extends WebTestCase
         $this->h = new Helper();
         $this->em = $this->h->getEm();
 
-        $rf = new RepositoryFactory($this->em);
+        $rf = new RepositoryFactory($this->em, null);
         $this->playerRepo = $rf->getPlayerRepository();
         $this->charRepo = $rf->getCharacterRepository();
         $this->corpRepo = $rf->getCorporationRepository();

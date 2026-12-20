@@ -24,7 +24,7 @@ class DatabaseStorageTest extends TestCase
         $helper = new Helper();
         $helper->emptyDb();
         $om = $helper->getObjectManager();
-        $this->repoFactory = new RepositoryFactory($om);
+        $this->repoFactory = new RepositoryFactory($om, null);
         $this->storage = new DatabaseStorage($this->repoFactory, new ObjectManager($om, new Logger()));
     }
 

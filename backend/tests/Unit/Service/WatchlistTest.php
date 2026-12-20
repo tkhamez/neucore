@@ -103,7 +103,7 @@ class WatchlistTest extends TestCase
 
         $helper->getObjectManager()->flush();
 
-        self::$watchlistService = new Watchlist(new RepositoryFactory($helper->getEm()));
+        self::$watchlistService = new Watchlist(new RepositoryFactory($helper->getEm(), null));
     }
 
     public function testGetWarningList()

@@ -65,7 +65,7 @@ class EsiDataRealTest extends TestCase
         $this->log = new Logger();
         $this->log->pushHandler(new TestHandler());
 
-        $repoFactory = new RepositoryFactory($em);
+        $repoFactory = new RepositoryFactory($em, null);
         $om = new ObjectManager($em, $this->log);
         $storage = new DatabaseStorage($repoFactory, $om);
 

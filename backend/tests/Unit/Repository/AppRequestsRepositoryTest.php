@@ -68,7 +68,7 @@ class AppRequestsRepositoryTest extends TestCase
         $om->persist(self::$app2);
         $om->flush();
 
-        self::$repository = (new RepositoryFactory($om))->getAppRequestsRepository();
+        self::$repository = (new RepositoryFactory($om, null))->getAppRequestsRepository();
     }
 
     public function testMonthlySummary()

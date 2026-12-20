@@ -99,9 +99,9 @@ class AutoAllowlistTest extends ConsoleTestCase
 
         $this->om->clear();
 
-        $list = (new RepositoryFactory($this->om))->getWatchlistRepository()->find($this->data['watchlist2Id']);
-        $corp2 = (new RepositoryFactory($this->om))->getCorporationRepository()->find(2000102);
-        $corp3 = (new RepositoryFactory($this->om))->getCorporationRepository()->find(2000103);
+        $list = (new RepositoryFactory($this->om, null))->getWatchlistRepository()->find($this->data['watchlist2Id']);
+        $corp2 = (new RepositoryFactory($this->om, null))->getCorporationRepository()->find(2000102);
+        $corp3 = (new RepositoryFactory($this->om, null))->getCorporationRepository()->find(2000103);
 
         $this->assertSame(1, count($list->getAllowlistCorporations()));
         $this->assertSame(2000102, $list->getAllowlistCorporations()[0]->getId());

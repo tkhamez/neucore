@@ -32,7 +32,7 @@ class EveApiFactoryTest extends TestCase
         $logger = new Logger();
         $this->om = $helper->getObjectManager();
         $this->eveMailToken = new EveMailToken(
-            new RepositoryFactory($this->om),
+            new RepositoryFactory($this->om, null),
             new ObjectManager($this->om, $logger),
             Helper::getAuthenticationProvider(new Client()),
             $logger,

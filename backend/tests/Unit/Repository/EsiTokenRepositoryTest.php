@@ -26,7 +26,7 @@ class EsiTokenRepositoryTest extends TestCase
         $helper = new Helper();
         $helper->emptyDb();
         $om = $helper->getObjectManager();
-        $this->repository = (new RepositoryFactory($om))->getEsiTokenRepository();
+        $this->repository = (new RepositoryFactory($om, null))->getEsiTokenRepository();
 
         $login1 = (new EveLogin())->setName(EveLogin::NAME_TRACKING);
         $login2 = (new EveLogin())->setName('Other');

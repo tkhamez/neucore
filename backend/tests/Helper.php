@@ -166,7 +166,7 @@ class Helper
         if (!$logger) {
             $logger = new Logger();
         }
-        $repositoryFactory = new RepositoryFactory(self::getOm());
+        $repositoryFactory = new RepositoryFactory(self::getOm(), null);
         if (!$storage) {
             $storage = new DatabaseStorage(
                 $repositoryFactory,
@@ -196,7 +196,7 @@ class Helper
         string $compatibilityDate = '',
     ): EsiClient {
         $objectManager = new \Neucore\Service\ObjectManager(self::getOm(), $logger);
-        $repoFactory = RepositoryFactory::getInstance(self::getOm());
+        $repoFactory = RepositoryFactory::getInstance(self::getOm(), null);
         return new EsiClient(
             $repoFactory,
             self::getConfig($compatibilityDate),
@@ -277,7 +277,7 @@ class Helper
     public function getAccountService(Logger $logger, Client $client, ?Config $config): Account
     {
         $config = $config ?: $this->getConfig();
-        $repoFactory = RepositoryFactory::getInstance($this->getObjectManager());
+        $repoFactory = RepositoryFactory::getInstance($this->getObjectManager(), null);
         $objectManager = new \Neucore\Service\ObjectManager($this->getObjectManager(), $logger);
         $characterService = new \Neucore\Service\Character($objectManager, $repoFactory);
         $eveMailToken = new EveMailToken(
@@ -310,7 +310,7 @@ class Helper
     public function getUserAuthService(Logger $logger, Client $client, ?Config $config): UserAuth
     {
         $config = $config ?: $this->getConfig();
-        $repoFactory = RepositoryFactory::getInstance($this->getObjectManager());
+        $repoFactory = RepositoryFactory::getInstance($this->getObjectManager(), null);
         $objectManager = new \Neucore\Service\ObjectManager($this->getObjectManager(), $logger);
         $accountService = $this->getAccountService($logger, $client, $config);
         $accountGroupService = new AccountGroup($repoFactory, $this->getObjectManager());
@@ -427,7 +427,7 @@ class Helper
     public function addRoles(array $roles): array
     {
         $om = $this->getObjectManager();
-        $rr = RepositoryFactory::getInstance($om)->getRoleRepository();
+        $rr = RepositoryFactory::getInstance($om, null)->getRoleRepository();
 
         $roleEntities = [];
         foreach ($roles as $roleName) {
@@ -452,7 +452,7 @@ class Helper
     public function addGroups(array $groups): array
     {
         $om = $this->getObjectManager();
-        $gr = RepositoryFactory::getInstance($om)->getGroupRepository();
+        $gr = RepositoryFactory::getInstance($om, null)->getGroupRepository();
 
         $groupEntities = [];
         foreach ($groups as $groupName) {
@@ -699,7 +699,7 @@ class Helper
     ): EveLogin {
         $om = $this->getObjectManager();
 
-        $eveLogin = RepositoryFactory::getInstance($om)->getEveLoginRepository()->findOneBy(['name' => $name]);
+        $eveLogin = RepositoryFactory::getInstance($om, null)->getEveLoginRepository()->findOneBy(['name' => $name]);
         if ($eveLogin === null) {
             $eveLogin = (new EveLogin())->setName($name)
                 ->setEsiScopes(implode(' ', $scopes))

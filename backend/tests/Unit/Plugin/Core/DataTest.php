@@ -94,7 +94,7 @@ class DataTest extends TestCase
 
     protected function setUp(): void
     {
-        $repositoryFactory = new RepositoryFactory(self::$helper->getEm());
+        $repositoryFactory = new RepositoryFactory(self::$helper->getEm(), null);
         $this->data = new Data($repositoryFactory);
     }
 

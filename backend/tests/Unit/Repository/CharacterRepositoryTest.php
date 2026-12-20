@@ -55,7 +55,7 @@ class CharacterRepositoryTest extends TestCase
 
         $om->flush();
 
-        self::$repository = (new RepositoryFactory($om))->getCharacterRepository();
+        self::$repository = (new RepositoryFactory($om, null))->getCharacterRepository();
     }
 
     public function testFindMainByNamePartialMatch()
