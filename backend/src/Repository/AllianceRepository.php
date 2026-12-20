@@ -34,6 +34,8 @@ class AllianceRepository extends EntityRepository
     }
 
     /**
+     * Returns max. 800 items.
+     *
      * @return Alliance[]
      * @see CorporationRepository::findByNameOrTickerPartialMatch
      */
@@ -41,18 +43,13 @@ class AllianceRepository extends EntityRepository
     {
         $search = Database::escapeForLike($search);
 
-        $query1 = $this->createQueryBuilder('a')
-            ->where("a.name LIKE :name ESCAPE '!'")
-            ->addOrderBy('a.name', 'ASC')
-            ->setParameter('name', "%$search%");
-        $result1 = $query1->getQuery()->getResult();
-
-        $query2 = $this->createQueryBuilder('a')
-            ->where("a.ticker LIKE :ticker ESCAPE '!'")
-            ->addOrderBy('a.name', 'ASC')
-            ->setParameter('ticker', "%$search%");
-        $result2 = $query2->getQuery()->getResult();
-
-        return array_merge($result1, $result2);
+        return $this->createQueryBuilder('a')
+            ->where("a.name LIKE :search ESCAPE '!'")
+            ->orWhere("a.ticker LIKE :search ESCAPE '!'")
+            ->orderBy('a.name', 'ASC')
+            ->setParameter('search', "%$search%")
+            ->setMaxResults(800)
+            ->getQuery()
+            ->getResult();
     }
 }

@@ -42,6 +42,7 @@ class AllianceController extends BaseController
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    maxItems: 800,
                 ),
             ),
             new OA\Response(response: '403', description: 'Not authorized'),

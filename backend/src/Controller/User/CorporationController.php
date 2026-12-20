@@ -77,6 +77,7 @@ class CorporationController extends BaseController
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Corporation'),
+                    maxItems: 800,
                 ),
             ),
             new OA\Response(response: '403', description: 'Not authorized'),
