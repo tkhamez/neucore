@@ -21,6 +21,8 @@ use Neucore\Util\Database;
 class CharacterRepository extends EntityRepository
 {
     /**
+     * Returns max. 800 items
+     *
      * @return Character[]
      */
     public function findMainByNamePartialMatch(string $name): array
@@ -32,7 +34,8 @@ class CharacterRepository extends EntityRepository
             ->addOrderBy('c.name', 'ASC')
             ->setParameter('name', "%$name%")
             ->andWhere('c.main = :main')
-            ->setParameter('main', true);
+            ->setParameter('main', true)
+            ->setMaxResults(800);
 
         return $query->getQuery()->getResult();
     }

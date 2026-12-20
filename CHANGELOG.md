@@ -17,7 +17,7 @@ dd mm yyyy
 
 - Replaced some icons with buttons for better accessibility.
 - The "Update Characters" and "Update Services" buttons now have different icons.
-- Search results for characters are now limited to a maximum of 800 entries.
+- Search results for players and characters are now limited to a maximum of 800 entries.
 
 **Fixes**
 
