@@ -30,7 +30,7 @@ class CharacterRepository extends EntityRepository
         $name = Database::escapeForLike($name);
 
         $query = $this->createQueryBuilder('c')
-            ->where("c.name LIKE :name ESCAPE '\'")
+            ->where("c.name LIKE :name ESCAPE '!'")
             ->addOrderBy('c.name', 'ASC')
             ->setParameter('name', "%$name%")
             ->andWhere('c.main = :main')

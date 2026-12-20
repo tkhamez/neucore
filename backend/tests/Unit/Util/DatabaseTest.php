@@ -28,6 +28,6 @@ class DatabaseTest extends TestCase
      */
     public function testEscapeForLike()
     {
-        $this->assertSame('T\_s\%\\\\t', Database::escapeForLike('T_s%\t'));
+        $this->assertSame('T!_s!%\t', Database::escapeForLike('T_s%\t'));
     }
 }

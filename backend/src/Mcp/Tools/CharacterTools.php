@@ -168,7 +168,7 @@ class CharacterTools
     private function fetchPlayerBatch(string $name, int $afterId, int $batchSize): array
     {
         $qb = $this->repositoryFactory->getPlayerRepository()->createQueryBuilder('p');
-        $qb->andWhere("p.name LIKE :name ESCAPE '\'")
+        $qb->andWhere("p.name LIKE :name ESCAPE '!'")
             ->andWhere('p.id > :afterId')
             ->setParameter('name', '%' . Database::escapeForLike($name) . '%')
             ->setParameter('afterId', $afterId)
@@ -207,7 +207,7 @@ class CharacterTools
     private function fetchCharacterBatch(string $name, int $afterId, int $batchSize): array
     {
         $qb = $this->repositoryFactory->getCharacterRepository()->createQueryBuilder('c');
-        $qb->andWhere("c.name LIKE :name ESCAPE '\'")
+        $qb->andWhere("c.name LIKE :name ESCAPE '!'")
             ->andWhere('c.id > :afterId')
             ->setParameter('name', '%' . Database::escapeForLike($name) . '%')
             ->setParameter('afterId', $afterId)

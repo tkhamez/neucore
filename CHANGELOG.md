@@ -27,6 +27,8 @@ dd mm yyyy
 **Development**
 
 - Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.
+- Changed LIKE escaping to always work with the `NO_BACKSLASH_ESCAPES` SQL mode: the escape character
+  is now `!` instead of `\`, which is not affected by this SQL mode.
 
 ## 3.5.0
 

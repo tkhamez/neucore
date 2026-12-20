@@ -288,7 +288,7 @@ class PlayerRepository extends EntityRepository
 
         $nameOrIdForLike = Database::escapeForLike($nameOrId);
         $name = "%$nameOrIdForLike%";
-        $escape = '\\';
+        $escape = '!';
 
         $queries = [
             <<<SQL

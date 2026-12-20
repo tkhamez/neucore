@@ -144,8 +144,8 @@ class CharacterToolsTest extends TestCase
 
         $this->tools->findPlayers('a%b_c\d');
 
-        self::assertSame(["p.name LIKE :name ESCAPE '\'", 'p.id > :afterId'], $conditions);
-        self::assertSame('%a\\%b\\_c\\\\d%', $parameters['name']);
+        self::assertSame(["p.name LIKE :name ESCAPE '!'", 'p.id > :afterId'], $conditions);
+        self::assertSame('%a!%b!_c\\d%', $parameters['name']);
         self::assertSame(0, $parameters['afterId']);
     }
 
@@ -283,8 +283,8 @@ class CharacterToolsTest extends TestCase
 
         $this->tools->findCharacters('a%b_c\d');
 
-        self::assertSame(["c.name LIKE :name ESCAPE '\'", 'c.id > :afterId'], $conditions);
-        self::assertSame('%a\\%b\\_c\\\\d%', $parameters['name']);
+        self::assertSame(["c.name LIKE :name ESCAPE '!'", 'c.id > :afterId'], $conditions);
+        self::assertSame('%a!%b!_c\\d%', $parameters['name']);
         self::assertSame(0, $parameters['afterId']);
     }
 

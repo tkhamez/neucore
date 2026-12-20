@@ -38,6 +38,6 @@ class Database
 
     public static function escapeForLike(string $query): string
     {
-        return str_replace(['\\', '_', '%'], ['\\\\', '\_', '\%'], $query);
+        return str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $query);
     }
 }

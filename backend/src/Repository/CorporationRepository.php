@@ -76,19 +76,14 @@ class CorporationRepository extends EntityRepository
     {
         $search = Database::escapeForLike($search);
 
-        // For some reason there's an error "SQLSTATE[HY093]: Invalid parameter number: number
-        // of bound variables does not match number of tokens" when both are used in the same
-        // query with MariaDB if the sql mode includes NO_BACKSLASH_ESCAPES and "ESCAPE" is used
-        // in the query.
-
         $query1 = $this->createQueryBuilder('c')
-            ->where("c.name LIKE :name ESCAPE '\'")
+            ->where("c.name LIKE :name ESCAPE '!'")
             ->addOrderBy('c.name', 'ASC')
             ->setParameter('name', "%$search%");
         $result1 = $query1->getQuery()->getResult();
 
         $query2 = $this->createQueryBuilder('c')
-            ->where("c.ticker LIKE :ticker ESCAPE '\'")
+            ->where("c.ticker LIKE :ticker ESCAPE '!'")
             ->addOrderBy('c.name', 'ASC')
             ->setParameter('ticker', "%$search%");
         $result2 = $query2->getQuery()->getResult();
