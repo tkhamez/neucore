@@ -16,7 +16,7 @@
             <div class="nc-menu card border-secondary mb-3">
                 <h4 class="card-header">
                     EVE Logins
-                    <button type="button" class="nc-icon-btn far fa-plus-square add-login" title="Add group"
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-login" title="Add login"
                             @click="showCreateModal()"></button>
                 </h4>
                 <div class="list-group">

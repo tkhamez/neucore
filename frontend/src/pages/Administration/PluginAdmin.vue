@@ -19,7 +19,7 @@
             <div class="nc-menu card border-secondary mb-3">
                 <h4 class="card-header">
                     Plugins
-                    <button type="button" class="nc-icon-btn far fa-plus-square add-plugin" title="Add group"
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-plugin" title="Add plugin"
                             @click="showCreateModal()"></button>
                 </h4>
                 <div class="list-group">
