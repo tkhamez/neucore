@@ -91,7 +91,7 @@ class SessionMiddleware implements MiddlewareInterface
         if ($response->hasHeader(AuthController::HEADER_LOGIN)) {
             $this->sessionData->delete(CSRFToken::CSRF_SESSION_NAME);
             if (PHP_SAPI !== 'cli') {
-                session_regenerate_id();
+                session_regenerate_id(true);
             }
         }
 
