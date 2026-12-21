@@ -27,8 +27,8 @@
 
         <div class="row mb-3 mt-3">
             <div class="col-lg-12">
-                <h1>Requestable Groups</h1>
-                <table class="table table-hover table-sm" aria-describedby="groups">
+                <h1 id="groups_table_requestable_groups">Requestable Groups</h1>
+                <table class="table table-hover table-sm" aria-labelledby="groups_table_requestable_groups">
                     <thead>
                         <tr>
                             <th scope="col">Name</th>

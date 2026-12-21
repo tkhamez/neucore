@@ -5,7 +5,7 @@ Result table for the character search
 <template>
     <div v-cloak v-if="searchResult.length > 0" class="search-result border bg-body">
         <div class="table-responsive">
-            <table class="table table-hover table-sm mb-0" aria-describedby="search result">
+            <table class="table table-hover table-sm mb-0" aria-label="Character search results">
                 <thead>
                     <tr>
                         <th scope="col">{{ !admin ? 'Main' : '' }} Character</th>

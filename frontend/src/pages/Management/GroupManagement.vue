@@ -81,7 +81,7 @@
                 </div>
                 <div class="table-responsive">
                     <table v-cloak v-if="groupId" class="table table-hover mb-0 nc-table-sm"
-                           aria-describedby="members">
+                           aria-label="Group members">
                         <thead>
                             <tr>
                                 <th scope="col">Player ID</th>
@@ -124,7 +124,7 @@
                 </div>
                 <div class="table-responsive">
                     <table v-cloak v-if="groupId" class="table table-hover mb-0"
-                           :aria-describedby="`${status} applications`">
+                           :aria-label="`${status} applications`">
                         <thead>
                             <tr>
                                 <th scope="col">Player</th>

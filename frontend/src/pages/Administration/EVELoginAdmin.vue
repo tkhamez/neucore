@@ -109,7 +109,7 @@
             </div> <!-- card -->
 
             <div v-cloak v-if="contentType === 'tokens'" class="card border-secondary mb-3 table-responsive">
-                <table class="table table-hover mb-0 nc-table-sm" aria-describedby="ESI Tokens">
+                <table class="table table-hover mb-0 nc-table-sm" aria-label="ESI Tokens">
                     <thead>
                         <tr>
                             <th scope="col" colspan="2">Character</th>

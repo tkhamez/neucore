@@ -49,7 +49,7 @@
                     If you want to add more characters to your account use the EVE login button on the main page.
                 </p>
                 <div class="table-responsive">
-                    <table class="table" aria-describedby="EVE logins">
+                    <table class="table" aria-label="EVE logins">
                         <thead>
                             <tr>
                                 <th>Name</th>

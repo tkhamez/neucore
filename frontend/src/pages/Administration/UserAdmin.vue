@@ -203,7 +203,7 @@
                 </h3>
 
                 <div v-cloak v-if="playerEdit" class="card-body">
-                    <h4>Roles</h4>
+                    <h4 id="user_admin_table_roles">Roles</h4>
                     <div class="input-group mb-1">
                         <label class="input-group-text" for="userAdminSelectRole">Add role</label>
                         <select class="form-select" v-model="newRole" id="userAdminSelectRole">
@@ -214,7 +214,7 @@
                         </select>
                     </div>
 
-                    <table class="table table-hover nc-table-sm" aria-describedby="Roles">
+                    <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_roles">
                         <thead>
                             <tr>
                                 <th scope="col">Role</th>
@@ -254,14 +254,14 @@
                     <hr>
 
                     <h4>
-                        Characters
+                        <span id="user_admin_table_characters">Characters</span>
                         <button type="button" class="nc-icon-btn copy-characters fa-regular fa-copy"
                                 aria-label="Copy character list to clipboard."
                                 title="Copy character list to clipboard."
                                 @click="copyCharacterList"></button>
                     </h4>
                     <div class="table-responsive">
-                        <table class="table table-hover nc-table-sm" aria-describedby="Characters">
+                        <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_characters">
                             <thead>
                                 <tr>
                                     <th scope="col">Name</th>
@@ -323,9 +323,10 @@
                     <p class="small text-muted">* Time is GMT</p>
 
                     <div>
-                        <h4>Moved Characters</h4>
+                        <h4 id="user_admin_table_moved_characters">Moved Characters</h4>
                         <div class="table-responsive">
-                            <table class="table table-hover nc-table-sm" aria-describedby="'Moved Characters'">
+                            <table class="table table-hover nc-table-sm"
+                                   aria-labelledby="user_admin_table_moved_characters">
                                 <thead>
                                     <tr>
                                         <th scope="col">Character Name</th>
@@ -366,7 +367,7 @@
                         </div>
                     </div>
 
-                    <h4>Group Membership</h4>
+                    <h4 id="user_admin_table_group_membership">Group Membership</h4>
                     <p v-if="playerEditDeactivated.withoutDelay" class="small text-info">
                         <span v-if="playerEditDeactivated.withDelay">
                             Groups for this account <strong>are disabled</strong>
@@ -377,7 +378,8 @@
                         because one or more characters do not have a valid ESI token.
                     </p>
                     <div class="table-responsive">
-                        <table class="table table-hover nc-table-sm" aria-describedby="Member of groups">
+                        <table class="table table-hover nc-table-sm"
+                               aria-labelledby="user_admin_table_group_membership">
                             <thead>
                                 <tr>
                                     <th scope="col">ID</th>
@@ -400,9 +402,9 @@
                         </table>
                     </div>
 
-                    <h4>Group Manager</h4>
+                    <h4 id="user_admin_table_group_manager">Group Manager</h4>
                     <div class="table-responsive">
-                        <table class="table table-hover nc-table-sm" aria-describedby="Manager of groups">
+                        <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_group_manager">
                             <thead>
                                 <tr>
                                     <th scope="col">ID</th>
@@ -425,8 +427,8 @@
                         </table>
                     </div>
 
-                    <h4>App Manager</h4>
-                    <table class="table table-hover nc-table-sm" aria-describedby="Manager of apps">
+                    <h4 id="user_admin_table_app_manager">App Manager</h4>
+                    <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_app_manager">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -446,9 +448,12 @@
                         </tbody>
                     </table>
 
-                    <h4>Service Accounts *</h4>
+                    <h4><span id="user_admin_table_service_accounts">Service Accounts</span> *</h4>
                     <div class="table-responsive">
-                        <table class="table table-hover nc-table-sm" aria-describedby="Manager of apps">
+                        <table class="table table-hover nc-table-sm"
+                               aria-labelledby="user_admin_table_service_accounts"
+                               aria-describedby="user_admin_table_service_accounts_description"
+                        >
                             <thead>
                                 <tr>
                                     <th scope="col">Service</th>
@@ -473,7 +478,11 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="small">* This includes accounts from deactivated plugins.</div>
+                    <div class="small">*
+                        <span id="user_admin_table_service_accounts_description">
+                            This includes accounts from deactivated plugins.
+                        </span>
+                    </div>
 
                 </div> <!-- card-body -->
             </div> <!-- card -->

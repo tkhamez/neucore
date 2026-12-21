@@ -29,7 +29,7 @@
     <div class="row" v-cloak v-if="tab === 'warnings' || tab === 'kick' || tab === 'allow'">
         <div :class="{'col-lg-6': tab === 'allow', 'col-12': tab !== 'allow' }">
             <h5 class="mt-4">Players</h5>
-            <table class="table table-hover nc-table-sm" aria-describedby="List of player accounts">
+            <table class="table table-hover nc-table-sm" aria-label="List of player accounts">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -60,12 +60,12 @@
         </div>
         <div v-cloak v-if="tab === 'allow'" class="col-lg-6">
             <div v-for="(listName, index) in ['Alliance', 'Corporation', 'Corporation']" :key="index">
-                <h5 class="mt-4">
+                <h5 :id="getListHeadingId(listName, index)" class="mt-4">
                     {{listName}}s
                     <span v-if="index === 1">(manually added)</span>
                     <span v-if="index === 2">(automatically added*)</span>
                 </h5>
-                <table class="table table-hover nc-table-sm" aria-describedby="List of alliances or corporations">
+                <table class="table table-hover nc-table-sm" :aria-labelledby="getListHeadingId(listName, index)">
                     <thead>
                         <tr>
                             <th scope="col">Ticker</th>
@@ -167,6 +167,10 @@ export default {
                 (index === 1 && !entity.autoAllowlist) ||
                 (index === 2 && entity.autoAllowlist)
             );
+        },
+
+        getListHeadingId(listName, index) {
+            return `watchlist-${this.id}-${listName}-${index}-heading`;
         },
 
         addToAllowlist(playerId) {

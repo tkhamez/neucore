@@ -105,7 +105,7 @@
         </div>
         <div class="row">
             <div class="col-lg-12">
-                <table class="table table-hover nc-table-sm member-table" aria-describedby="Corporation members">
+                <table class="table table-hover nc-table-sm member-table" aria-label="Corporation members">
                     <thead>
                         <tr>
                             <th scope="col">Character</th>

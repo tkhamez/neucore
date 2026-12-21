@@ -139,6 +139,26 @@ describe("Service.vue", () => {
         });
     });
 
+    describe("account table accessible names", () => {
+        it("uses the account card headings as table labels", async () => {
+            queueResponses(
+                {error: null, data: serviceData, statusCode: 200},
+                {error: null, data: [mainAccount, altAccount], statusCode: 200},
+            );
+            const {wrapper} = mountService();
+            await flushPromises();
+
+            const headers = wrapper.findAll(".card-header");
+            const tables = wrapper.findAll("table");
+            expect(tables).toHaveLength(2);
+            expect(tables.map(table => table.attributes("aria-labelledby"))).toEqual(
+                headers.map(header => header.attributes("id"))
+            );
+            expect(headers[0].text()).toContain("Main Char");
+            expect(headers[1].text()).toContain("Alt Char");
+        });
+    });
+
     describe("register()", () => {
         it("registers the account and reloads the accounts", async () => {
             queueResponses(

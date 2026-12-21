@@ -52,6 +52,36 @@ describe("EntityRelationEdit.vue", () => {
         resetApiMock();
     });
 
+    describe("table accessible name", () => {
+        it("includes the content type and numeric entity ID", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountEntityRelationEdit({
+                type: "Watchlist",
+                contentType: "corporations",
+                typeId: 7,
+            });
+            await flushPromises();
+
+            expect(wrapper.find("table").attributes("aria-label")).toBe(
+                "Corporations already added to Watchlist #7"
+            );
+        });
+
+        it("uses the role name instead of a numeric entity ID", async () => {
+            respondApi(null, groupsData, 200);
+            const {wrapper} = mountEntityRelationEdit({
+                type: "Role",
+                contentType: "requiredGroups",
+                typeName: "user-chars",
+            });
+            await flushPromises();
+
+            expect(wrapper.find("table").attributes("aria-label")).toBe(
+                "Required groups already added to user-chars"
+            );
+        });
+    });
+
     /**
      * Characterisation tests for getSelectContent() in
      * src/components/EntityRelationEdit.vue.

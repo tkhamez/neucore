@@ -26,7 +26,7 @@
                 <br>
                 <button type="submit" class="btn btn-primary" v-on:click.prevent="find()">Submit</button>
             </p>
-            <table class="table table-hover table-sm mb-0" aria-describedby="Characters grouped by account">
+            <table class="table table-hover table-sm mb-0" aria-label="Characters grouped by account">
                 <thead>
                     <tr>
                         <th scope="col">Main</th>

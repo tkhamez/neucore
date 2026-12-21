@@ -55,9 +55,9 @@
 
                         <hr>
 
-                        <h5>Groups</h5>
+                        <h5 id="app_management_table_groups">Groups</h5>
                         <div class="table-responsive">
-                            <table class="table table-hover nc-table-sm" aria-describedby="groups">
+                            <table class="table table-hover nc-table-sm" aria-labelledby="app_management_table_groups">
                                 <thead>
                                     <tr>
                                         <th scope="col">ID</th>
@@ -75,9 +75,10 @@
                             </table>
                         </div>
 
-                        <h5>Corporations</h5>
+                        <h5 id="app_management_table_corporations">Corporations</h5>
                         <div class="table-responsive">
-                            <table class="table table-hover nc-table-sm" aria-describedby="corporations">
+                            <table class="table table-hover nc-table-sm"
+                                   aria-labelledby="app_management_table_corporations">
                                 <thead>
                                     <tr>
                                         <th scope="col">EVE ID</th>
@@ -106,9 +107,10 @@
                             </table>
                         </div>
 
-                        <h5>Access Groups</h5>
+                        <h5 id="app_management_table_access_groups">Access Groups</h5>
                         <div class="table-responsive">
-                            <table class="table table-hover nc-table-sm" aria-describedby="accessGroups">
+                            <table class="table table-hover nc-table-sm"
+                                   aria-labelledby="app_management_table_access_groups">
                                 <thead>
                                     <tr>
                                         <th scope="col">ID</th>
@@ -126,8 +128,8 @@
                             </table>
                         </div>
 
-                        <h5>Roles</h5>
-                        <table class="table table-hover nc-table-sm" aria-describedby="roles">
+                        <h5 id="app_management_table_roles">Roles</h5>
+                        <table class="table table-hover nc-table-sm" aria-labelledby="app_management_table_roles">
                             <thead>
                                 <tr>
                                     <th scope="col">Name</th>

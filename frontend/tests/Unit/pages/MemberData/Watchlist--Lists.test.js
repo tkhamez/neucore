@@ -33,6 +33,20 @@ describe("Watchlist--Lists.vue", () => {
         resetApiMock();
     });
 
+    describe("table accessible names", () => {
+        it("uses the existing headings as table labels", () => {
+            const {wrapper} = mountLists({});
+
+            const headings = wrapper.findAll("h5").slice(1);
+            const tables = wrapper.findAll("table").slice(1);
+            expect(tables.map(table => table.attributes("aria-labelledby"))).toEqual(
+                headings.map(heading => heading.attributes("id"))
+            );
+            expect(headings[1].text()).toContain("(manually added)");
+            expect(headings[2].text()).toContain("(automatically added*)");
+        });
+    });
+
     /**
      * Pins the loadList baseline: the removeFromAllowlist tests assert the
      * full call sequence, which includes these mount-time calls.

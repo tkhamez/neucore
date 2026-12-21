@@ -19,8 +19,10 @@
         </div>
     </div>
 
-    <div v-if="player && service" v-for="account in getAccounts()" :key="account.characterId" class="card border-secondary mb-3">
-        <div class="card-header">
+    <div v-if="player && service"
+         v-for="account in getAccounts()" :key="account.characterId"
+         class="card border-secondary mb-3">
+        <div class="card-header" :id="getAccountHeadingId(account.characterId)">
             {{ characterName(account.characterId) }}
             <span v-if="account.characterId === getMainCharacterId()"> - Main</span>
         </div>
@@ -55,7 +57,7 @@
             <!-- account -->
             <div class="table-responsive">
                 <table v-if="isAccount(account)" v-cloak class="table table-bordered mb-0"
-                       aria-describedby="Account data">
+                       :aria-labelledby="getAccountHeadingId(account.characterId)">
                     <thead>
                         <tr>
                             <th scope="col" v-if="hasProperty('name')">Name</th>
@@ -249,6 +251,9 @@ export default {
                 }
             }
             return this.mainCharacterId;
+        },
+        getAccountHeadingId(characterId) {
+            return `service-${this.service.id}-account-${characterId}-heading`;
         },
         characterName(characterId) {
             for (const character of this.player.characters) {

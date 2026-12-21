@@ -124,7 +124,7 @@ Select and table to add and remove objects from other objects.
 
         <div :class="{ 'table-responsive': !sticky}">
             <table v-cloak v-if="typeId || typeName" class="table table-hover mb-0 nc-table-sm"
-                   aria-describedby="Elements already added">
+                   :aria-label="tableAriaLabel">
                 <thead :class="{ 'sticky': sticky > 0}">
                     <tr>
                         <th scope="col" :style="stickyTop" v-if="
@@ -230,6 +230,19 @@ import Util from "../classes/Util";
 import CharacterSearch from '../components/CharacterSearch.vue';
 import CharacterResult from '../components/CharacterResult.vue';
 
+const CONTENT_LABELS = {
+    managers: 'Managers',
+    groups: 'Groups',
+    requiredGroups: 'Required groups',
+    forbiddenGroups: 'Forbidden groups',
+    groupsManage: 'Manager groups',
+    accessGroups: 'Access groups',
+    corporations: 'Corporations',
+    alliances: 'Alliances',
+    roles: 'Roles',
+    eveLogins: 'EVE logins',
+};
+
 export default {
     components: {
         CharacterSearch,
@@ -297,6 +310,11 @@ export default {
             return {
                 top: `${this.sticky}px`,
             };
+        },
+        tableAriaLabel() {
+            const content = CONTENT_LABELS[this.contentType] || this.contentType;
+            const entity = this.typeName || `${this.type} #${this.typeId}`;
+            return `${content} already added to ${entity}`;
         }
     },
 
