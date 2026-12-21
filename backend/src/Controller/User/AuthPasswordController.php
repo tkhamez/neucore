@@ -88,6 +88,10 @@ class AuthPasswordController extends BaseController
 
         $player = $this->repositoryFactory->getPlayerRepository()->find($playerId);
         if (!$player) {
+            // prevent response timing attack
+            // @phpstan-ignore function.resultUnused
+            password_verify($password, Crypto::DUMMY_HASH);
+
             return $this->response->withStatus(401);
         }
 

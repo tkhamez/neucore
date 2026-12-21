@@ -378,9 +378,15 @@ class AppAuth implements RoleProviderInterface
         $secret = $tokenParts[1];
 
         $appEntity = $this->repositoryFactory->getAppRepository()->find($appId);
-        if ($appEntity !== null && password_verify($secret, $appEntity->getSecret())) {
-            $this->app = $appEntity;
-            $this->upgradeHash($secret, $this->app);
+        if ($appEntity !== null) {
+            if (password_verify($secret, $appEntity->getSecret())) {
+                $this->app = $appEntity;
+                $this->upgradeHash($secret, $this->app);
+            }
+        } else {
+            // prevent response timing attack
+            // @phpstan-ignore function.resultUnused
+            password_verify($secret, Crypto::DUMMY_HASH);
         }
     }
 

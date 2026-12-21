@@ -18,6 +18,8 @@ abstract class Crypto
      */
     public const CHARS_PASSWORD = '23456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
 
+    public const DUMMY_HASH = '$2y$12$KN6DyvWpVBTym1NQvmHyaOEBVKGN5dFBIs79BqsPmaavBu2cWjtBq';
+
     /**
      * Generates a random string.
      *
