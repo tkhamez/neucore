@@ -51,6 +51,7 @@ class UserAuth implements RoleProviderInterface
         private readonly RepositoryFactory $repositoryFactory,
         private readonly LoggerInterface $log,
         private readonly EveMail $eveMail,
+        private readonly TokenCrypt $tokenCrypt,
     ) {}
 
     /**
@@ -142,8 +143,8 @@ class UserAuth implements RoleProviderInterface
         }
 
         $token = $eveAuth->getToken();
-        $esiToken->setAccessToken($token->getToken());
-        $esiToken->setRefreshToken((string) $token->getRefreshToken());
+        $esiToken->setAccessToken($this->tokenCrypt->encrypt($token->getToken()));
+        $esiToken->setRefreshToken($this->tokenCrypt->encrypt((string) $token->getRefreshToken()));
         $esiToken->setLastChecked(new \DateTime());
         $esiToken->setExpires((int) $token->getExpires());
         $esiToken->setValidToken(true);

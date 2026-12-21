@@ -57,6 +57,7 @@ use Neucore\Service\OAuthToken;
 use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use Neucore\Service\SessionData;
+use Neucore\Service\TokenCrypt;
 use Neucore\Service\UserAuth;
 use Neucore\Storage\Implementation\DatabaseStorage;
 use Neucore\Storage\Interface\EsiHeaderStorage;
@@ -200,13 +201,14 @@ class Helper
         return new EsiClient(
             $repoFactory,
             self::getConfig($compatibilityDate),
-            new OAuthToken(self::getAuthenticationProvider($client), $objectManager, $logger),
+            new OAuthToken(self::getAuthenticationProvider($client), $objectManager, $logger, self::getTokenCrypt()),
             new HttpClientFactory($client),
             new EveMailToken(
                 $repoFactory,
                 $objectManager,
                 self::getAuthenticationProvider($client),
                 $logger,
+                self::getTokenCrypt(),
             ),
         );
     }
@@ -251,6 +253,14 @@ class Helper
         ]);
     }
 
+    /**
+     * Token encryption is disabled (no key configured), tokens are passed through as plain text.
+     */
+    public static function getTokenCrypt(): TokenCrypt
+    {
+        return new TokenCrypt(self::getConfig(), null);
+    }
+
     public function resetSessionData(): void
     {
         unset($_SESSION);
@@ -285,12 +295,18 @@ class Helper
             $objectManager,
             self::getAuthenticationProvider($client),
             $logger,
+            self::getTokenCrypt(),
         );
         $esiApiFactory = new EveApiFactory(new HttpClientFactory($client), $config, $eveMailToken);
         $esiData = new EsiData($logger, $esiApiFactory, $objectManager, $repoFactory, $characterService);
         $accountGroup = new AccountGroup($repoFactory, $this->getObjectManager());
         $autoGroups = new AutoGroupAssignment($repoFactory, $accountGroup);
-        $token = new OAuthToken(self::getAuthenticationProvider($client), $objectManager, $logger);
+        $token = new OAuthToken(
+            self::getAuthenticationProvider($client),
+            $objectManager,
+            $logger,
+            self::getTokenCrypt(),
+        );
         $pluginLoader = new PluginLoader(
             $logger,
             $repoFactory,
@@ -304,7 +320,16 @@ class Helper
             $accountGroup,
             $pluginLoader,
         );
-        return new Account($logger, $objectManager, $repoFactory, $esiData, $autoGroups, $token, $pluginService);
+        return new Account(
+            $logger,
+            $objectManager,
+            $repoFactory,
+            $esiData,
+            $autoGroups,
+            $token,
+            $pluginService,
+            self::getTokenCrypt(),
+        );
     }
 
     public function getUserAuthService(Logger $logger, Client $client, ?Config $config): UserAuth
@@ -319,6 +344,7 @@ class Helper
             $objectManager,
             self::getAuthenticationProvider($client),
             $logger,
+            self::getTokenCrypt(),
         );
         return new UserAuth(
             new SessionData(),
@@ -332,7 +358,9 @@ class Helper
                 $objectManager,
                 new EveApiFactory(new HttpClientFactory($client), $config, $eveMailToken),
                 $eveMailToken,
+                self::getTokenCrypt(),
             ),
+            self::getTokenCrypt(),
         );
     }
 

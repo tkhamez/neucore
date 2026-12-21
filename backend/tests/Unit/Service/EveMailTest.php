@@ -52,9 +52,16 @@ class EveMailTest extends TestCase
             $objManager,
             Helper::getAuthenticationProvider($this->client),
             $logger,
+            Helper::getTokenCrypt(),
         );
         $esiFactory = new EveApiFactory(new HttpClientFactory($this->client), $config, $eveMailToken);
-        $this->eveMail = new EveMail($this->repoFactory, $objManager, $esiFactory, $eveMailToken);
+        $this->eveMail = new EveMail(
+            $this->repoFactory,
+            $objManager,
+            $esiFactory,
+            $eveMailToken,
+            Helper::getTokenCrypt(),
+        );
     }
 
     public function testStoreMailCharacterFail(): void

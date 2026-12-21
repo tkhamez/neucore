@@ -23,6 +23,7 @@ class EveMailToken
         private readonly ObjectManager $objectManager,
         private readonly AuthenticationProvider $authenticationProvider,
         private readonly LoggerInterface $log,
+        private readonly TokenCrypt $tokenCrypt,
     ) {
         $this->sysVarRepo = $this->repositoryFactory->getSystemVariableRepository();
     }
@@ -79,6 +80,13 @@ class EveMailToken
             throw new Exception('Missing token data.');
         }
 
+        $tokenValues[SystemVariable::TOKEN_ACCESS] = $this->tokenCrypt->decrypt(
+            (string) $tokenValues[SystemVariable::TOKEN_ACCESS],
+        );
+        $tokenValues[SystemVariable::TOKEN_REFRESH] = $this->tokenCrypt->decrypt(
+            (string) $tokenValues[SystemVariable::TOKEN_REFRESH],
+        );
+
         return $tokenValues;
     }
 
@@ -121,10 +129,11 @@ class EveMailToken
             return;
         }
 
+        $refreshToken = $accessToken->getRefreshToken();
         $token->setValue((string) json_encode([
             SystemVariable::TOKEN_ID => $characterId,
-            SystemVariable::TOKEN_ACCESS => $accessToken->getToken(),
-            SystemVariable::TOKEN_REFRESH => $accessToken->getRefreshToken(),
+            SystemVariable::TOKEN_ACCESS => $this->tokenCrypt->encrypt($accessToken->getToken()),
+            SystemVariable::TOKEN_REFRESH => $refreshToken === null ? null : $this->tokenCrypt->encrypt($refreshToken),
             SystemVariable::TOKEN_EXPIRES => $accessToken->getExpires(),
         ]));
 

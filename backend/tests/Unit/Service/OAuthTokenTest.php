@@ -15,8 +15,10 @@ use Neucore\Entity\Role;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Repository\CharacterRepository;
 use Neucore\Repository\EsiTokenRepository;
+use Neucore\Service\Config;
 use Neucore\Service\OAuthToken;
 use Neucore\Service\ObjectManager;
+use Neucore\Service\TokenCrypt;
 use GuzzleHttp\Psr7\Response;
 use League\OAuth2\Client\Token\AccessToken;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +64,7 @@ class OAuthTokenTest extends TestCase
             Helper::getAuthenticationProvider($this->client),
             new ObjectManager($this->em, $this->log),
             $this->log,
+            Helper::getTokenCrypt(),
         );
 
         $this->charRepo = (new RepositoryFactory($this->em, null))->getCharacterRepository();
@@ -295,7 +298,7 @@ class OAuthTokenTest extends TestCase
         $char = $this->setUpCharacterWithToken();
         $esiToken = $this->getToken($char);
 
-        list($token) = Helper::generateToken([]);
+        [$token] = Helper::generateToken([]);
         $this->client->setResponse(new Response(
             200,
             [],
@@ -319,7 +322,7 @@ class OAuthTokenTest extends TestCase
         $char = $this->setUpCharacterWithToken();
         $esiToken = $this->getToken($char);
 
-        list($token) = Helper::generateToken();
+        [$token] = Helper::generateToken();
         $this->client->setResponse(new Response(
             200,
             [],
@@ -342,11 +345,47 @@ class OAuthTokenTest extends TestCase
     /**
      * @throws \Exception
      */
+    public function testUpdateEsiToken_EncryptedStorage(): void
+    {
+        $crypt = new TokenCrypt(new Config([
+            'eve' => ['token_encryption_key' => base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES))],
+        ]), null);
+        $es = new OAuthToken(
+            Helper::getAuthenticationProvider($this->client),
+            new ObjectManager($this->em, $this->log),
+            $this->log,
+            $crypt,
+        );
+
+        // the existing token is stored unencrypted and must still be readable
+        $char = $this->setUpCharacterWithToken();
+        $esiToken = $this->getToken($char);
+
+        $newTokenTime = time() + 60;
+        $this->client->setResponse(new Response(200, [], '{
+            "access_token": "new_token",
+            "refresh_token": "rt2",
+            "expires": ' . $newTokenTime . '
+        }'));
+
+        $this->assertNotNull($es->updateEsiToken($esiToken));
+
+        $this->em->clear();
+        $tokenFromDb = $this->tokenRepo->find($esiToken->getId());
+        $this->assertStringStartsWith('enc:v1:', $tokenFromDb->getAccessToken());
+        $this->assertStringStartsWith('enc:v1:', $tokenFromDb->getRefreshToken());
+        $this->assertSame('new_token', $crypt->decrypt($tokenFromDb->getAccessToken()));
+        $this->assertSame('rt2', $crypt->decrypt($tokenFromDb->getRefreshToken()));
+    }
+
+    /**
+     * @throws \Exception
+     */
     public function testGetEveAuth()
     {
         $this->assertNull($this->es->getEveAuth(new AccessToken(['access_token' => 'invalid'])));
 
-        list($token) = Helper::generateToken(['scope1']);
+        [$token] = Helper::generateToken(['scope1']);
         $result = $this->es->getEveAuth(new AccessToken(['access_token' => $token]));
         $this->assertInstanceOf(EveAuthentication::class, $result);
         $this->assertSame(['scope1'], $result->getScopes());

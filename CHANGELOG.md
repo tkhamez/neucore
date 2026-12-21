@@ -8,6 +8,14 @@
 
 dd mm yyyy
 
+**New**
+
+- *Security*: ESI tokens (character access and refresh tokens as well as the mail token) are now
+  stored encrypted in the database if the new environment variable `NEUCORE_TOKEN_ENCRYPTION_KEY`
+  is set (base64-encoded, 32 byte key, see [Install.md](doc/Install.md), section Security).
+  Tokens stored before encryption was enabled keep working and are encrypted the next time they are
+  updated. If the variable is not set, tokens continue to be stored unencrypted.
+
 **Breaking Changes**
 
 - MCP: `find_players` and `find_characters` are now paginated (cursor-based).

@@ -86,6 +86,7 @@ class EsiDataRealTest extends TestCase
                     $om,
                     Helper::getAuthenticationProvider(new Client()),
                     $this->log,
+                    Helper::getTokenCrypt(),
                 ),
             ),
             $om,

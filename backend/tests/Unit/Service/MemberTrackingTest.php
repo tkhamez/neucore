@@ -52,7 +52,7 @@ class MemberTrackingTest extends TestCase
         $esiApiFactory = new EveApiFactory(
             new HttpClientFactory($this->client),
             $config,
-            new EveMailToken($this->repositoryFactory, $objectManager, $authProvider, $logger),
+            new EveMailToken($this->repositoryFactory, $objectManager, $authProvider, $logger, Helper::getTokenCrypt()),
         );
         $this->memberTracking = new MemberTracking(
             $logger,
@@ -66,7 +66,7 @@ class MemberTrackingTest extends TestCase
                 $this->repositoryFactory,
                 new \Neucore\Service\Character($objectManager, $this->repositoryFactory),
             ),
-            new OAuthToken($authProvider, $objectManager, $logger),
+            new OAuthToken($authProvider, $objectManager, $logger, Helper::getTokenCrypt()),
         );
     }
 

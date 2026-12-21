@@ -136,7 +136,7 @@ docker exec -u www-data neucore_prod_http bin/console make-admin 1
 
 Continue reading [Getting started](../README.md#getting-started).
 
-#### Production environment
+#### Production Environment
 
 In a production environment you want to run a web server with SSL and remove the `NEUCORE_SESSION_SECURE=0` 
 environment variable.
@@ -330,7 +330,26 @@ Adjust `web/dist/custom.js` if you want to add you own JavaScript code, e.g. for
 
 ### Security
 
+#### DNS Rebinding Protection
+
 Make sure to set the environment variable `NEUCORE_ALLOWED_HOSTS` to an appropriate value.
+
+#### ESI Token Encryption
+
+ESI tokens (access and refresh tokens of characters as well as the mail token) are stored
+encrypted in the database if the environment variable `NEUCORE_TOKEN_ENCRYPTION_KEY` is set.
+The value must be a base64-encoded, 32 byte key, generated for example with:
+
+```shell
+php -r "echo base64_encode(sodium_crypto_secretbox_keygen());"
+```
+
+If the variable is not set, tokens are stored unencrypted. Tokens stored before encryption
+was enabled keep working and are encrypted automatically the next time they are updated.
+Keep the key secret and back it up: without the correct key, encrypted tokens cannot be
+decrypted and characters have to log in again.
+
+#### HTTP Header
 
 It is recommended to set the following security-related HTTP headers in the web server configuration:
 

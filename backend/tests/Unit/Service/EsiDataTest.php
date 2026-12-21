@@ -962,6 +962,7 @@ class EsiDataTest extends TestCase
             $this->om,
             Helper::getAuthenticationProvider($this->client),
             $this->log,
+            Helper::getTokenCrypt(),
         );
         return new EsiData(
             $this->log,

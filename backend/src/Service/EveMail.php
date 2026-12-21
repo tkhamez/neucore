@@ -24,6 +24,7 @@ class EveMail
         private readonly ObjectManager $objectManager,
         private readonly EveApiFactory $esiApiFactory,
         private readonly EveMailToken $eveMailToken,
+        private readonly TokenCrypt $tokenCrypt,
     ) {
         $this->sysVarRepo = $this->repositoryFactory->getSystemVariableRepository();
     }
@@ -41,11 +42,13 @@ class EveMail
 
         $char->setValue($eveAuth->getCharacterName());
 
+        $accessToken = $eveAuth->getToken();
+        $refreshToken = $accessToken->getRefreshToken();
         $token->setValue((string) json_encode([
             SystemVariable::TOKEN_ID => $eveAuth->getCharacterId(),
-            SystemVariable::TOKEN_ACCESS => $eveAuth->getToken()->getToken(),
-            SystemVariable::TOKEN_REFRESH => $eveAuth->getToken()->getRefreshToken(),
-            SystemVariable::TOKEN_EXPIRES => $eveAuth->getToken()->getExpires(),
+            SystemVariable::TOKEN_ACCESS => $this->tokenCrypt->encrypt($accessToken->getToken()),
+            SystemVariable::TOKEN_REFRESH => $refreshToken === null ? null : $this->tokenCrypt->encrypt($refreshToken),
+            SystemVariable::TOKEN_EXPIRES => $accessToken->getExpires(),
         ]));
 
         return $this->objectManager->flush2();

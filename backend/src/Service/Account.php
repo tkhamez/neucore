@@ -44,36 +44,16 @@ class Account
      */
     public const CHECK_TOKEN_NA = 5;
 
-    private LoggerInterface $log;
-
-    private RepositoryFactory $repositoryFactory;
-
-    private ObjectManager $objectManager;
-
-    private EsiData $esiData;
-
-    private AutoGroupAssignment $autoGroupAssignment;
-
-    private OAuthToken $tokenService;
-
-    private PluginService $pluginService;
-
     public function __construct(
-        LoggerInterface $log,
-        ObjectManager $objectManager,
-        RepositoryFactory $repositoryFactory,
-        EsiData $esiData,
-        AutoGroupAssignment $autoGroupAssignment,
-        OAuthToken $tokenService,
-        PluginService $pluginService,
+        private readonly LoggerInterface $log,
+        private readonly ObjectManager $objectManager,
+        private readonly RepositoryFactory $repositoryFactory,
+        private readonly EsiData $esiData,
+        private readonly AutoGroupAssignment $autoGroupAssignment,
+        private readonly OAuthToken $tokenService,
+        private readonly PluginService $pluginService,
+        private readonly TokenCrypt $tokenCrypt,
     ) {
-        $this->log = $log;
-        $this->objectManager = $objectManager;
-        $this->repositoryFactory = $repositoryFactory;
-        $this->esiData = $esiData;
-        $this->autoGroupAssignment = $autoGroupAssignment;
-        $this->tokenService = $tokenService;
-        $this->pluginService = $pluginService;
     }
 
     /**
@@ -163,9 +143,9 @@ class Account
             // Avoid replacing an existing valid token (i.e. one with at least one scope) with one
             // that has no scopes.
             if (count($eveAuth->getScopes()) > 0 || !$esiToken->getValidToken()) {
-                $esiToken->setAccessToken($token->getToken());
+                $esiToken->setAccessToken($this->tokenCrypt->encrypt($token->getToken()));
                 $esiToken->setExpires($token->getExpires());
-                $esiToken->setRefreshToken($token->getRefreshToken());
+                $esiToken->setRefreshToken($this->tokenCrypt->encrypt($token->getRefreshToken()));
                 $esiToken->setLastChecked(new \DateTime());
             }
         } else {
@@ -268,7 +248,7 @@ class Account
             } elseif ($this->esiData->verifyRoles(
                 $eveLogin->getEveRoles(),
                 $char->getId(),
-                $esiToken->getAccessToken(),
+                $this->tokenCrypt->decrypt($esiToken->getAccessToken()),
             )) {
                 $esiToken->setHasRoles(true);
             } else {

@@ -9,6 +9,7 @@ namespace Tests\Functional\Controller\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Events;
 use Eve\Sso\AuthenticationProvider;
+use Neucore\Application;
 use Neucore\Controller\User\AuthController;
 use Neucore\Entity\EveLogin;
 use Neucore\Entity\Role;
@@ -19,6 +20,7 @@ use Neucore\Middleware\Psr15\CSRFToken;
 use Neucore\Service\Config;
 use Neucore\Service\ObjectManager;
 use Neucore\Service\SessionData;
+use Neucore\Service\TokenCrypt;
 use GuzzleHttp\Psr7\Response;
 use Psr\Log\LoggerInterface;
 use Tests\Helper;
@@ -467,8 +469,10 @@ class AuthControllerTest extends WebTestCase
         $this->assertSame(1, count($esiTokens));
         $this->assertSame($charId, $esiTokens[0]->getCharacter()->getId());
         $this->assertSame($loginId, $esiTokens[0]->getEveLogin()->getName());
-        $this->assertSame('gEy...fM0', $esiTokens[0]->getRefreshToken());
-        $this->assertSame($token, $esiTokens[0]->getAccessToken());
+        // tokens are stored encrypted if NEUCORE_TOKEN_ENCRYPTION_KEY is set
+        $crypt = new TokenCrypt((new Application())->loadSettings(true), null);
+        $this->assertSame('gEy...fM0', $crypt->decrypt($esiTokens[0]->getRefreshToken()));
+        $this->assertSame($token, $crypt->decrypt($esiTokens[0]->getAccessToken()));
         $this->assertLessThanOrEqual(time() + 1200, $esiTokens[0]->getExpires());
         $this->assertTrue($esiTokens[0]->getValidToken());
         $this->assertLessThanOrEqual(time(), $esiTokens[0]->getValidTokenTime()->getTimestamp());

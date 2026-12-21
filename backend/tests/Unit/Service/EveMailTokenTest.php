@@ -43,6 +43,7 @@ class EveMailTokenTest extends TestCase
             $objManager,
             Helper::getAuthenticationProvider($this->client),
             $logger,
+            Helper::getTokenCrypt(),
         );
     }
 

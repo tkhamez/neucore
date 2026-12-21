@@ -24,12 +24,6 @@ class OAuthToken
 
     private const TOKEN_INVALID = '__invalid__';
 
-    private AuthenticationProvider $oauth;
-
-    private ObjectManager $objectManager;
-
-    private LoggerInterface $log;
-
     /**
      * @throws \InvalidArgumentException
      */
@@ -49,11 +43,12 @@ class OAuthToken
         ]);
     }
 
-    public function __construct(AuthenticationProvider $oauth, ObjectManager $objectManager, LoggerInterface $log)
-    {
-        $this->oauth = $oauth;
-        $this->objectManager = $objectManager;
-        $this->log = $log;
+    public function __construct(
+        private readonly AuthenticationProvider $oauth,
+        private readonly ObjectManager $objectManager,
+        private readonly LoggerInterface $log,
+        private readonly TokenCrypt $tokenCrypt,
+    ) {
     }
 
     public function createAccessToken(EsiToken $esiToken): ?AccessTokenInterface
@@ -61,8 +56,8 @@ class OAuthToken
         $token = null;
         try {
             $token = self::newAccessToken(
-                $esiToken->getAccessToken(),
-                $esiToken->getRefreshToken(),
+                $this->tokenCrypt->decrypt($esiToken->getAccessToken()),
+                $this->tokenCrypt->decrypt($esiToken->getRefreshToken()),
                 (int) $esiToken->getExpires(),
             );
         } catch (\Exception) {
@@ -173,7 +168,7 @@ class OAuthToken
             // in the database to try again.
             $existingToken = self::newAccessToken(
                 self::TOKEN_INVALID,
-                $esiToken->getRefreshToken(),
+                $this->tokenCrypt->decrypt($esiToken->getRefreshToken()),
                 time() - 1000,
             );
         }
@@ -201,8 +196,8 @@ class OAuthToken
             if (!is_numeric($token->getExpires()) || !is_string($token->getRefreshToken())) {
                 return null;
             }
-            $esiToken->setAccessToken($token->getToken());
-            $esiToken->setRefreshToken($token->getRefreshToken());
+            $esiToken->setAccessToken($this->tokenCrypt->encrypt($token->getToken()));
+            $esiToken->setRefreshToken($this->tokenCrypt->encrypt($token->getRefreshToken()));
             $esiToken->setLastChecked(new \DateTime());
             $esiToken->setExpires($token->getExpires());
             if (!$this->objectManager->flush2()) {

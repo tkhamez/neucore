@@ -36,6 +36,7 @@ class EveApiFactoryTest extends TestCase
             new ObjectManager($this->om, $logger),
             Helper::getAuthenticationProvider(new Client()),
             $logger,
+            Helper::getTokenCrypt(),
         );
         $this->client = new Client();
         $this->eveApiFactory = new EveApiFactory(
