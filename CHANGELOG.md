@@ -26,7 +26,7 @@ dd mm yyyy
 
 **Improvements**
 
-- Replaced some icons with buttons for better accessibility.
+- Accessibility has been improved.
 - The "Update Characters" and "Update Services" buttons now have different icons.
 - The “Player accounts ...” lists on the “User Administration” page are now paginated.
 - Search results for players, characters, corporations and alliances are now limited to a maximum of 800 entries.
