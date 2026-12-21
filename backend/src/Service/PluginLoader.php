@@ -186,8 +186,8 @@ class PluginLoader
             }
             if (!$this->loader) {
                 /** @noinspection PhpIncludeInspection */
-                // NOSONAR -- require_once cannot be used here
-                $this->loader = require Application::ROOT_DIR . '/vendor/autoload.php';
+                // require_once cannot be used here.
+                $this->loader = require Application::ROOT_DIR . '/vendor/autoload.php'; //NOSONAR
             }
             if ($this->loader) {
                 foreach ($this->loader->getPrefixesPsr4() as $existingPrefix => $paths) {
