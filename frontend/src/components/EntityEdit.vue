@@ -127,7 +127,7 @@ import Helper from "../classes/Helper";
 
 export default {
     props: {
-        type: '',
+        type: String,
         functionCreate: null,
         functionDelete: null,
         functionRename: null,

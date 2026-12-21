@@ -243,12 +243,12 @@ export default {
         /**
          * Content of the select box, e.g. "managers"
          */
-        contentType: '',
+        contentType: String,
 
         /**
          * Type of entity to add/remove items from, e.g. "Group"
          */
-        type: '',
+        type: String,
 
         /**
          * ID of entity to add/remove items from, e.g. 12

@@ -253,9 +253,9 @@ export default {
 
             Object.entries(this.navigationItems)
                 .filter(entry => entry[0] === parent)
-                .map(entry => entry[1]
+                .forEach(entry => entry[1]
                     .filter(coreItem => this.h.hasAnyRole(coreItem.roles))
-                    .map(coreItem => items.push({
+                    .forEach(coreItem => items.push({
                         active: coreItem.path,
                         href: `#${coreItem.path}`,
                         name: coreItem.name,
@@ -265,7 +265,7 @@ export default {
 
             this.settings.navigationGeneralPlugins
                 .filter(item => item.parent === parent)
-                .map(pluginItem => items.push({
+                .forEach(pluginItem => items.push({
                     active: '',
                     href: this.backendHost + pluginItem.url,
                     name: pluginItem.name,
