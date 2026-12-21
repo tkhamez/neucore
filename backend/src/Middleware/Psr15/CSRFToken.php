@@ -52,7 +52,10 @@ class CSRFToken implements MiddlewareInterface
             && (
                 empty($this->sessionData->get(self::CSRF_SESSION_NAME))
                 || !$request->hasHeader(self::CSRF_HEADER_NAME)
-                || $request->getHeader(self::CSRF_HEADER_NAME)[0] !== $this->sessionData->get(self::CSRF_SESSION_NAME)
+                || !hash_equals(
+                    $this->sessionData->get(self::CSRF_SESSION_NAME),
+                    $request->getHeader(self::CSRF_HEADER_NAME)[0],
+                )
             )
         ) {
             return $this->responseFactory->createResponse()->withStatus(403);
