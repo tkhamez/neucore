@@ -88,11 +88,12 @@
                 <div class="dropdown">
                     <span class="small">Search in: &nbsp;</span>
                     <button title="Columns" class="btn btn-secondary btn-sm dropdown-toggle"
-                            type="button" data-bs-toggle="dropdown" aria-label="Columns" aria-expanded="false">
+                            type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                            aria-label="Columns" aria-expanded="false">
                         <span role="img" class="fa fa-th-list"></span>
                         <span class="caret"></span>
                     </button>
-                    <div class="dropdown-menu" v-on:click.stop="">
+                    <div class="dropdown-menu">
                         <label class="dropdown-item small" v-for="(column, idx) in columns" :key="idx">
                             <input class="form-check-input" type="checkbox" v-model="column.searchable"
                                    @change="table.draw()">
