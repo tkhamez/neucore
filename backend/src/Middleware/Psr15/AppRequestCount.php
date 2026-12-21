@@ -39,6 +39,13 @@ class AppRequestCount implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        $response = $handler->handle($request);
+
+        if ($response->getStatusCode() >= 400) {
+            // Do not count rejected requests.
+            return $response;
+        }
+
         $year = (int) date('Y');
         $month = (int) date('m');
         $day = (int) date('d');
@@ -65,6 +72,6 @@ class AppRequestCount implements MiddlewareInterface
         $requests->setCount($requests->getCount() + 1);
         $this->om->flush();
 
-        return $handler->handle($request);
+        return $response;
     }
 }

@@ -10,6 +10,9 @@ use Neucore\Middleware\Psr15\AppRequestCount;
 use Neucore\Service\AppAuth;
 use Neucore\Util\Crypto;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Slim\Psr7\Factory\ResponseFactory;
 use Tests\Helper;
 use Tests\RequestFactory;
 use Tests\RequestHandler;
@@ -52,5 +55,43 @@ class AppRequestCountTest extends TestCase
         $this->assertSame((int) date('m'), $requests[0]->getMonth());
         $this->assertSame((int) date('d'), $requests[0]->getDayOfMonth());
         $this->assertSame(2, $requests[0]->getCount());
+    }
+
+    public function testProcessDoesNotCountErrorResponses()
+    {
+        $request = RequestFactory::createRequest();
+        $request = $request->withHeader('Authorization', 'Bearer ' . base64_encode($this->appId . ':secret'));
+
+        $handler = new class extends RequestHandler {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return (new ResponseFactory())->createResponse(403);
+            }
+        };
+
+        $this->middleware->process($request, $handler);
+        $this->middleware->process($request, $handler);
+
+        $requests = $this->repoFactory->getAppRequestsRepository()->findBy([]);
+        $this->assertSame(0, count($requests));
+    }
+
+    public function testProcessCountsRedirectResponses()
+    {
+        $request = RequestFactory::createRequest();
+        $request = $request->withHeader('Authorization', 'Bearer ' . base64_encode($this->appId . ':secret'));
+
+        $handler = new class extends RequestHandler {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return (new ResponseFactory())->createResponse(302);
+            }
+        };
+
+        $this->middleware->process($request, $handler);
+
+        $requests = $this->repoFactory->getAppRequestsRepository()->findBy([]);
+        $this->assertSame(1, count($requests));
+        $this->assertSame(1, $requests[0]->getCount());
     }
 }
