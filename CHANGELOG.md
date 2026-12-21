@@ -28,6 +28,12 @@ dd mm yyyy
 
 - MCP: `find_players` and `find_characters` now escape LIKE wildcards in the search term
   (`%`, `_` and `\` are treated literally).
+- *Security*: API responses now send `Cache-Control: no-store` for the frontend API
+  (`/api/user/*`), so session-bound JSON responses cannot end up in browser or shared caches.
+  The user ESI proxy (`/api/user/esi/request`) keeps its own ESI cache headers. For the app API
+  (`/api/app/*`), only the token endpoints `GET /api/app/v1/esi/access-token/{characterId}` and
+  `GET /api/app/v1/esi/eve-login/{name}/token-data` send `no-store`; all other app API responses
+  may be cached.
 
 **Development**
 

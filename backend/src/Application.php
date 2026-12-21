@@ -36,6 +36,7 @@ use Neucore\Middleware\Psr15\Cors;
 use Neucore\Middleware\Psr15\BodyParams;
 use Neucore\Middleware\Psr15\CSRFToken;
 use Neucore\Middleware\Psr15\DnsRebindingProtection;
+use Neucore\Middleware\Psr15\NoStore;
 use Neucore\Middleware\Psr15\OAuthRedirect;
 use Neucore\Middleware\Psr15\PluginRedirect;
 use Neucore\Middleware\Psr15\RateLimitApp;
@@ -346,6 +347,10 @@ class Application
         ));
 
         $app->add($this->getFromContainer(DnsRebindingProtection::class));
+
+        // Registered before the routing middleware, so it is executed after routing
+        // and the matched route is available as request attribute.
+        $app->add($this->getFromContainer(NoStore::class));
 
         // Add routing middleware after SecureRouteMiddleware, RoleMiddleware and NonBlockingSession,
         // so the `route` attribute is available from the ServerRequestInterface object
