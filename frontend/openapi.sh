@@ -8,7 +8,10 @@ VERSION=7.25.0
 FILENAME=openapi-generator-cli-${VERSION}.jar
 
 if [ ! -f "${DIR}"/${FILENAME} ]; then
-    wget https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${VERSION}/${FILENAME} \
+    # repo1.maven.org is rate-limited, which often causes problems with GitHub Actions.
+    # Use Google's mirror instead.
+    SOURCE=maven-central.storage-download.googleapis.com
+    wget https://$SOURCE/maven2/org/openapitools/openapi-generator-cli/${VERSION}/${FILENAME} \
         -O "${DIR}"/${FILENAME}
 fi
 
