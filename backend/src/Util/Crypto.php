@@ -18,6 +18,7 @@ abstract class Crypto
      */
     public const CHARS_PASSWORD = '23456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
 
+    // NOSONAR -- Dummy hash for password_verify() timing-attack mitigation, not a real credential.
     public const DUMMY_HASH = '$2y$12$KN6DyvWpVBTym1NQvmHyaOEBVKGN5dFBIs79BqsPmaavBu2cWjtBq';
 
     /**
