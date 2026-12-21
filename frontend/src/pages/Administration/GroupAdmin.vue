@@ -63,31 +63,25 @@
                        :class="{ 'active': contentType === 'managers' }"
                        :href="`#GroupAdmin/${groupId}/managers`">Managers</a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item position-relative">
                     <a class="nav-link"
                        :class="{ 'active': contentType === 'alliances' }"
                        :href="`#GroupAdmin/${groupId}/alliances`">
                         Alliances
-                        <button type="button" class="nc-icon-btn far fa-plus-square add-alli-corp"
-                                @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                                @keydown.enter.prevent="showAddAlliCorpModal('Alliance')"
-                                @keydown.space.prevent="showAddAlliCorpModal('Alliance')"
-                                @click="showAddAlliCorpModal('Alliance')"
-                                title="Add alliance"></button>
                     </a>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-alli-corp"
+                            @click="showAddAlliCorpModal('Alliance')"
+                            title="Add alliance"></button>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item position-relative">
                     <a class="nav-link"
                        :class="{ 'active': contentType === 'corporations' }"
                        :href="`#GroupAdmin/${groupId}/corporations`">
                         Corporations
-                        <button type="button" class="nc-icon-btn far fa-plus-square add-alli-corp"
-                                @mouseover="U.addHighlight" @mouseleave="U.removeHighlight"
-                                @keydown.enter.prevent="showAddAlliCorpModal('Corporation')"
-                                @keydown.space.prevent="showAddAlliCorpModal('Corporation')"
-                                @click="showAddAlliCorpModal('Corporation')"
-                                title="Add corporation"></button>
                     </a>
+                    <button type="button" class="nc-icon-btn far fa-plus-square add-alli-corp"
+                            @click="showAddAlliCorpModal('Corporation')"
+                            title="Add corporation"></button>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link"
@@ -335,9 +329,10 @@ function fetchMembers(vm) {
         float: right;
     }
     .add-alli-corp {
-        position: relative;
-        top: 1px;
-        margin-left: 12px;
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
         font-size: 1.1rem;
     }
 </style>
