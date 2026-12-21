@@ -126,6 +126,7 @@ jobs:
           -Dsonar.tests=backend/tests
           -Dsonar.php.coverage.reportPaths=backend/var/logs/clover.xml
           -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
-          -Dsonar.coverage.exclusions=backend/src/Migrations/*
+          -Dsonar.coverage.exclusions=backend/src/Migrations/*,**/vite-env.d.ts
           -Dsonar.cpd.exclusions=backend/src/Migrations/*
+          -Dsonar.exclusions=**/*.png,**/*.jpg,**/*.jpeg,**/*.gif,**/*.svg,**/*.ico,**/*.webp,**/*.woff,**/*.woff2,**/*.ttf,**/*.eot,**/*.otf
           -Dsonar.host.url=https://sonarcloud.io/
