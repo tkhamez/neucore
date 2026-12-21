@@ -93,13 +93,11 @@
                         <span class="caret"></span>
                     </button>
                     <div class="dropdown-menu" v-on:click.stop="">
-                        <div class="dropdown-item small" v-for="(column, idx) in columns" :key="idx"
-                             @click="toggleSearchableColumn(idx, $event)">
-                            <label>
-                                <input class="form-check-input" type="checkbox" v-model="column.searchable">
-                                &nbsp; {{ column.name }}
-                            </label>
-                        </div>
+                        <label class="dropdown-item small" v-for="(column, idx) in columns" :key="idx">
+                            <input class="form-check-input" type="checkbox" v-model="column.searchable"
+                                   @change="table.draw()">
+                            &nbsp; {{ column.name }}
+                        </label>
                     </div>
                 </div>
             </div>
@@ -200,21 +198,6 @@ export default {
             },
             deep: true
         }
-    },
-
-    methods: {
-        /**
-         * @param {Number} index
-         * @param {Event} event
-         */
-        toggleSearchableColumn(index, event) {
-            if (event.target.tagName === 'LABEL') {
-                // prevent double click
-                return;
-            }
-            this.columns[index].searchable = !this.columns[index].searchable;
-            this.table.draw();
-        },
     }
 };
 

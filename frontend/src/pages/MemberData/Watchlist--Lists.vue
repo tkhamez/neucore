@@ -80,9 +80,11 @@
                             <td>
                                 <a v-if="listName === 'Alliance'" class="external"
                                    :href="`https://evewho.com/alliance/${entity.id}`"
+                                   :aria-label="`${entity.name} – Alliance auf EveWho`"
                                    target="_blank" rel="noopener noreferrer">{{ entity.name }}</a>
                                 <a v-if="listName === 'Corporation'" class="external"
                                    :href="`https://evewho.com/corporation/${entity.id}`"
+                                   :aria-label="`${entity.name} – Corporation auf EveWho`"
                                    target="_blank" rel="noopener noreferrer">{{ entity.name }}</a>
                             </td>
                             <td v-if="listName === 'Corporation'">

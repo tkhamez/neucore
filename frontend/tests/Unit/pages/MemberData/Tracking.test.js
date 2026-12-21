@@ -165,6 +165,27 @@ describe("MemberData/Tracking.vue", () => {
         });
     });
 
+    describe("column search settings", () => {
+        it("updates the searchable state and redraws the table on change", async () => {
+            respondApi(null, corporationsData, 200);
+            const {wrapper} = mountTracking();
+            await flushMicrotasks();
+
+            const checkbox = wrapper.find('.dropdown-menu input[type="checkbox"]');
+            const drawsBefore = dataTableMocks.instance.draw.mock.calls.length;
+            let searchableAtDraw;
+            dataTableMocks.instance.draw.mockImplementation(() => {
+                searchableAtDraw = wrapper.vm.columns[0].searchable;
+            });
+
+            await checkbox.setValue(false);
+
+            expect(wrapper.vm.columns[0].searchable).toBe(false);
+            expect(searchableAtDraw).toBe(false);
+            expect(dataTableMocks.instance.draw.mock.calls.length).toBe(drawsBefore + 1);
+        });
+    });
+
     /**
      * Tests for the clear button that addSearchClearButton() adds to the search field that
      * DataTables generated (simulated by the DataTable mock above). Visibility is handled via the

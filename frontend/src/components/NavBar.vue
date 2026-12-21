@@ -60,11 +60,11 @@
                     <a class="nav-link" :class="{ active: page === 'Groups' }" href="#Groups">Groups</a>
                 </li>
                 <li v-for="menu in getDropdownMenus()" :key="menu.id" class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle"
-                       :class="{ active: isActiveDropdown(menu.id) }"
-                       href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <button type="button" class="nav-link dropdown-toggle"
+                            :class="{ active: isActiveDropdown(menu.id) }"
+                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         {{ menu.name }}
-                    </a>
+                    </button>
                     <div class="dropdown-menu">
                         <a v-for="item in getNavigationItems(menu.id)" :key="item.href"
                            class="dropdown-item" :class="{ active: isActiveItem(item) }"
@@ -82,24 +82,25 @@
             <div class="dropdown">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                           aria-haspopup="true" aria-expanded="false">
+                        <button type="button" class="nav-link dropdown-toggle"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             {{ authChar ? authChar.name : 'Not logged in' }}
-                        </a>
+                        </button>
                         <div class="dropdown-menu dropdown-menu-end">
                             <label class="dropdown-item form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch"
-                                       :checked="isDark" @change="toggleTheme">
+                                       :checked="isDark" :aria-checked="isDark" @change="toggleTheme">
                                 <span class="ms-2">Dark Mode</span>
                             </label>
-                            <a v-if="authChar" href="#" class="dropdown-item" @click.prevent="showPasswordLoginModal()">
+                            <button v-if="authChar" type="button" class="dropdown-item"
+                                    @click="showPasswordLoginModal()">
                                 <span role="img" class="fas fa-key"></span>
                                 <span class="ms-2">Setup password login</span>
-                            </a>
-                            <a v-if="authChar" href="#" @click.prevent="logout()" class="dropdown-item">
+                            </button>
+                            <button v-if="authChar" type="button" @click="logout()" class="dropdown-item">
                                 <span role="img" class="fas fa-sign-out"></span>
                                 Sign out
-                            </a>
+                            </button>
                         </div>
                     </li>
                 </ul>
@@ -343,6 +344,10 @@ function addNavBehaviour() {
     }
     .navbar-brand img {
         max-height: 100px;
+    }
+    button.nav-link {
+        background: none;
+        border: 0;
     }
     .form-switch {
         cursor: pointer;
