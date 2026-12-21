@@ -38,7 +38,7 @@ class AuthPasswordController extends BaseController
         } catch (\Exception) {
             return $this->response->withStatus(500);
         }
-        $hash = password_hash($password, Crypto::PASSWORD_HASH);
+        $hash = password_hash($password, Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
 
         $user->getPlayer()->setPassword($hash);
 
@@ -99,8 +99,16 @@ class AuthPasswordController extends BaseController
             return $this->response->withStatus(401);
         }
 
-        if (password_needs_rehash($player->getPassword(), Crypto::PASSWORD_HASH)) {
-            $player->setPassword(password_hash($password, Crypto::PASSWORD_HASH));
+        if (
+            password_needs_rehash(
+                $player->getPassword(),
+                Crypto::PASSWORD_HASH,
+                Crypto::PASSWORD_HASH_OPTIONS,
+            )
+        ) {
+            $player->setPassword(
+                password_hash($password, Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS),
+            );
             $this->objectManager->flush();
         }
 

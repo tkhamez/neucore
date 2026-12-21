@@ -11,7 +11,9 @@ use Exception;
  */
 abstract class Crypto
 {
-    public const PASSWORD_HASH = PASSWORD_DEFAULT;
+    public const PASSWORD_HASH = PASSWORD_BCRYPT;
+
+    public const PASSWORD_HASH_OPTIONS = ['cost' => 12];
 
     /**
      * Numbers and alphabet with look-alike characters excluded (O0Il1).

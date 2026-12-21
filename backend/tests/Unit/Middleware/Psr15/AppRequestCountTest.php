@@ -31,7 +31,8 @@ class AppRequestCountTest extends TestCase
         $helper->emptyDb();
         $om = $helper->getObjectManager();
 
-        $app = (new App())->setName('Test app')->setSecret(password_hash('secret', Crypto::PASSWORD_HASH));
+        $hash = password_hash('secret', Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
+        $app = (new App())->setName('Test app')->setSecret($hash);
         $om->persist($app);
         $om->flush();
 

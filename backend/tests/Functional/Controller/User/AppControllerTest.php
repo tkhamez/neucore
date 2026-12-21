@@ -1056,7 +1056,7 @@ class AppControllerTest extends WebTestCase
 
         $a = new App();
         $a->setName('app one');
-        $a->setSecret(password_hash('abc123', Crypto::PASSWORD_HASH));
+        $a->setSecret(password_hash('abc123', Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS));
         if (in_array('app', $addRoles)) {
             $a->addRole($roles[0]); // Role::APP
         }

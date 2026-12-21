@@ -135,7 +135,7 @@ class AppController extends BaseController
         } catch (\Exception) {
             return $this->response->withStatus(500);
         }
-        $hash = password_hash($secret, Crypto::PASSWORD_HASH);
+        $hash = password_hash($secret, Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
 
         $app = new App();
         $app->setName($name);
@@ -901,7 +901,7 @@ class AppController extends BaseController
         } catch (\Exception) {
             return $this->response->withStatus(500);
         }
-        $hash = password_hash($secret, Crypto::PASSWORD_HASH);
+        $hash = password_hash($secret, Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
 
         $app->setSecret($hash);
 

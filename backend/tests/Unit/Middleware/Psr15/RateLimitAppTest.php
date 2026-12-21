@@ -48,7 +48,8 @@ class RateLimitAppTest extends TestCase
         $helper->emptyDb();
         $this->om = $helper->getObjectManager();
 
-        $app = (new App())->setName('Test app')->setSecret(password_hash('secret', Crypto::PASSWORD_HASH));
+        $hash = password_hash('secret', Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
+        $app = (new App())->setName('Test app')->setSecret($hash);
         $maxRequests = (new SystemVariable(SystemVariable::RATE_LIMIT_APP_MAX_REQUESTS))->setValue('50');
         $reset = (new SystemVariable(SystemVariable::RATE_LIMIT_APP_RESET_TIME))->setValue('10');
         $active = (new SystemVariable(SystemVariable::RATE_LIMIT_APP_ACTIVE))->setValue('1');

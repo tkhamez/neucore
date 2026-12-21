@@ -641,7 +641,10 @@ class Helper
         array $eveLoginNames = [],
         string $hashAlgorithm = Crypto::PASSWORD_HASH,
     ): App {
-        $hash = $hashAlgorithm === 'md5' ? crypt($secret, '$1$12345678$') : password_hash($secret, $hashAlgorithm);
+        $options = $hashAlgorithm === Crypto::PASSWORD_HASH ? Crypto::PASSWORD_HASH_OPTIONS : [];
+        $hash = $hashAlgorithm === 'md5'
+            ? crypt($secret, '$1$12345678$')
+            : password_hash($secret, $hashAlgorithm, $options);
 
         $app = new App();
         $app->setName($name);

@@ -52,6 +52,7 @@ class AuthPasswordControllerTest extends WebTestCase
 
         $player = $this->playerRepo->find($player->getId());
         $this->assertTrue(password_verify($body, $player->getPassword()));
+        $this->assertSame(12, password_get_info($player->getPassword())['options']['cost']);
     }
 
     public function testLogin400InvalidParams()
@@ -121,7 +122,7 @@ class AuthPasswordControllerTest extends WebTestCase
     public function testLogin204()
     {
         $player = $this->helper->addCharacterMain('User 8', 8)->getPlayer();
-        $player->setPassword(password_hash('123456', Crypto::PASSWORD_HASH));
+        $player->setPassword(password_hash('123456', Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS));
         $this->helper->getEm()->flush();
 
         $csrfResponse1 = $this->runApp('GET', '/api/user/auth/csrf-token');

@@ -134,6 +134,7 @@ class AppAuthTest extends TestCase
 
         $newHash = $this->repo->find($appId)->getSecret();
         $this->assertStringStartsNotWith('$1$', $newHash);
+        $this->assertSame(12, password_get_info($newHash)['options']['cost']);
     }
 
     public function testIsPlayerAllowed(): void

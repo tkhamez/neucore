@@ -47,7 +47,7 @@ class AppTest extends TestCase
     public function testSetGetSecret()
     {
         $app = new App();
-        $pw = password_hash('00h', Crypto::PASSWORD_HASH);
+        $pw = password_hash('00h', Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
         $app->setSecret($pw);
         $this->assertSame($pw, $app->getSecret());
     }

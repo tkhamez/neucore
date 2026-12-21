@@ -42,6 +42,7 @@ dd mm yyyy
   (`/api/app/*`), only the token endpoints `GET /api/app/v1/esi/access-token/{characterId}` and
   `GET /api/app/v1/esi/eve-login/{name}/token-data` send `no-store`; all other app API responses
   may be cached.
+- *Security*: Measures to protect against timing attacks have been added.
 
 **Development**
 

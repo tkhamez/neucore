@@ -409,8 +409,14 @@ class AppAuth implements RoleProviderInterface
      */
     private function upgradeHash(string $secret, App $app): void
     {
-        if (password_needs_rehash($app->getSecret(), Crypto::PASSWORD_HASH)) {
-            $hash = password_hash($secret, Crypto::PASSWORD_HASH);
+        if (
+            password_needs_rehash(
+                $app->getSecret(),
+                Crypto::PASSWORD_HASH,
+                Crypto::PASSWORD_HASH_OPTIONS,
+            )
+        ) {
+            $hash = password_hash($secret, Crypto::PASSWORD_HASH, Crypto::PASSWORD_HASH_OPTIONS);
             $app->setSecret($hash);
             $this->objectManager->flush();
         }
