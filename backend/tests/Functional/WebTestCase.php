@@ -14,7 +14,7 @@ use Tests\RequestFactory;
 /**
  * Runs the application.
  */
-class WebTestCase extends TestCase
+abstract class WebTestCase extends TestCase
 {
     /**
      * Process the application given a request method and URI

@@ -13,7 +13,7 @@ use Tests\Helper;
 /**
  * Runs the application.
  */
-class ConsoleTestCase extends TestCase
+abstract class ConsoleTestCase extends TestCase
 {
     /**
      * @param array<string, mixed> $input

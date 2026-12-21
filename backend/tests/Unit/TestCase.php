@@ -10,7 +10,7 @@ use Slim\Routing\RouteContext;
 use Slim\Routing\RoutingResults;
 use Tests\RequestFactory;
 
-class TestCase extends \PHPUnit\Framework\TestCase
+abstract class TestCase extends \PHPUnit\Framework\TestCase
 {
     /**
      * @throws Exception
