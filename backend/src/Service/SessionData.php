@@ -90,9 +90,11 @@ class SessionData
             throw new RuntimeException('Session is read-only.');
         }
 
-        // With "session.use_strict_mode = 1" it is not necessary to remove the session cookie,
-        // see also https://www.php.net/manual/en/function.session-destroy.php.
         $_SESSION = [];
+
+        // AbstractSessionHandler::write() deletes the session from the database if the session
+        // data is empty, and in that case, it also deletes the browser cookie. So there is nothing
+        // else to do here.
 
         return $this;
     }
