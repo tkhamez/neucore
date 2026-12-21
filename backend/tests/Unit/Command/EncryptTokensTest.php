@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Command;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Neucore\Command\EncryptTokens;
+use Neucore\Entity\EveLogin;
+use Neucore\Entity\SystemVariable;
+use Neucore\Factory\RepositoryFactory;
+use Neucore\Service\Config;
+use Neucore\Service\TokenCrypt;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Tester\CommandTester;
+use Tests\Helper;
+
+class EncryptTokensTest extends TestCase
+{
+    private Helper $helper;
+
+    private EntityManagerInterface $em;
+
+    private RepositoryFactory $repoFactory;
+
+    private TokenCrypt $crypt;
+
+    protected function setUp(): void
+    {
+        $this->helper = new Helper();
+        $this->helper->emptyDb();
+        $this->em = $this->helper->getEm();
+        $this->repoFactory = new RepositoryFactory($this->em, null);
+        $this->crypt = new TokenCrypt(new Config([
+            'eve' => ['token_encryption_key' => base64_encode(str_repeat('k', 32))],
+        ]), null);
+    }
+
+    private function getTester(?TokenCrypt $crypt = null): CommandTester
+    {
+        return new CommandTester(new EncryptTokens($this->repoFactory, $this->em, $crypt ?? $this->crypt));
+    }
+
+    public function testExecute_NoEncryptionKey(): void
+    {
+        $this->helper->addCharacterMain('Name', 1); // token 'at'/'rt'
+
+        $tester = $this->getTester(Helper::getTokenCrypt()); // encryption disabled
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(1, $exitCode);
+        self::assertStringContainsString('NEUCORE_TOKEN_ENCRYPTION_KEY is not set', $tester->getDisplay());
+
+        $this->em->clear();
+        $token = $this->repoFactory->getEsiTokenRepository()->findOneBy([]);
+        self::assertNotNull($token);
+        self::assertSame('at', $token->getAccessToken());
+        self::assertSame('rt', $token->getRefreshToken());
+    }
+
+    public function testExecute_EncryptsTokens(): void
+    {
+        $this->helper->addCharacterMain('Name', 1); // token 'at'/'rt', plain text
+
+        $char2 = $this->helper->addCharacterMain('Name2', 2);
+        $esiToken2 = $char2->getEsiToken(EveLogin::NAME_DEFAULT);
+        $alreadyEncrypted = $this->crypt->encrypt('already');
+        $esiToken2->setAccessToken($alreadyEncrypted); // access already encrypted, refresh plain text
+
+        $char3 = $this->helper->addCharacterMain('Name3', 3);
+        $esiToken3 = $char3->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken3->setAccessToken('');
+        $esiToken3->setRefreshToken(''); // empty values stay empty
+
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('ESI tokens: 2 encrypted, 1 already encrypted.', $tester->getDisplay());
+
+        $this->em->clear();
+        $tokens = $this->repoFactory->getEsiTokenRepository()->findBy([], ['id' => 'ASC']);
+        self::assertCount(3, $tokens);
+
+        self::assertStringStartsWith('enc:v1:', $tokens[0]->getAccessToken());
+        self::assertSame('at', $this->crypt->decrypt($tokens[0]->getAccessToken()));
+        self::assertSame('rt', $this->crypt->decrypt($tokens[0]->getRefreshToken()));
+
+        self::assertSame($alreadyEncrypted, $tokens[1]->getAccessToken()); // unchanged
+        self::assertStringStartsWith('enc:v1:', $tokens[1]->getRefreshToken());
+        self::assertSame('rt', $this->crypt->decrypt($tokens[1]->getRefreshToken()));
+
+        self::assertSame('', $tokens[2]->getAccessToken());
+        self::assertSame('', $tokens[2]->getRefreshToken());
+    }
+
+    public function testExecute_MailToken(): void
+    {
+        $varToken = new SystemVariable(SystemVariable::MAIL_TOKEN);
+        $varToken->setValue((string) json_encode([
+            'id' => 123,
+            'access' => 'access-token',
+            'refresh' => 'refresh-token',
+            'expires' => 1542546430,
+        ]));
+        $this->em->persist($varToken);
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('Mail token encrypted.', $tester->getDisplay());
+
+        $this->em->clear();
+        $actual = $this->repoFactory->getSystemVariableRepository()->find(SystemVariable::MAIL_TOKEN);
+        $values = json_decode($actual?->getValue() ?? '', true);
+        self::assertSame(123, $values['id']);
+        self::assertSame(1542546430, $values['expires']);
+        self::assertSame('access-token', $this->crypt->decrypt($values['access']));
+        self::assertSame('refresh-token', $this->crypt->decrypt($values['refresh']));
+    }
+
+    public function testExecute_MailTokenAlreadyEncrypted(): void
+    {
+        $encryptedAccess = $this->crypt->encrypt('access-token');
+        $varToken = new SystemVariable(SystemVariable::MAIL_TOKEN);
+        $varToken->setValue((string) json_encode([
+            'id' => 123,
+            'access' => $encryptedAccess,
+            'refresh' => 'refresh-token',
+            'expires' => 1542546430,
+        ]));
+        $this->em->persist($varToken);
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $tester->execute([]);
+
+        self::assertStringContainsString('Mail token encrypted.', $tester->getDisplay());
+
+        $this->em->clear();
+        $actual = $this->repoFactory->getSystemVariableRepository()->find(SystemVariable::MAIL_TOKEN);
+        $values = json_decode($actual?->getValue() ?? '', true);
+        self::assertSame($encryptedAccess, $values['access']); // unchanged, not double encrypted
+        self::assertSame('refresh-token', $this->crypt->decrypt($values['refresh']));
+    }
+
+    public function testExecute_MailTokenAlreadyEncryptedComplete(): void
+    {
+        $varToken = new SystemVariable(SystemVariable::MAIL_TOKEN);
+        $varToken->setValue((string) json_encode([
+            'id' => 123,
+            'access' => $this->crypt->encrypt('access-token'),
+            'refresh' => $this->crypt->encrypt('refresh-token'),
+            'expires' => 1542546430,
+        ]));
+        $this->em->persist($varToken);
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $tester->execute([]);
+
+        self::assertStringContainsString('Mail token already encrypted.', $tester->getDisplay());
+    }
+
+    public function testExecute_NoMailToken(): void
+    {
+        $tester = $this->getTester();
+        $tester->execute([]);
+
+        self::assertStringContainsString('No mail token found.', $tester->getDisplay());
+    }
+}

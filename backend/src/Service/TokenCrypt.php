@@ -37,6 +37,22 @@ class TokenCrypt
     }
 
     /**
+     * Whether token encryption is enabled (NEUCORE_TOKEN_ENCRYPTION_KEY is set).
+     */
+    public function isEnabled(): bool
+    {
+        return $this->key !== null;
+    }
+
+    /**
+     * Whether the value is stored encrypted (prefix "enc:v1:").
+     */
+    public function isEncrypted(string $value): bool
+    {
+        return str_starts_with($value, self::PREFIX);
+    }
+
+    /**
      * Encrypts a token for storage. Returns the input unchanged if encryption is disabled
      * or the token is empty.
      */

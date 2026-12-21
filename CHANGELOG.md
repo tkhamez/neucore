@@ -15,6 +15,9 @@ dd mm yyyy
   is set (base64-encoded, 32 byte key, see [Install.md](doc/Install.md), section Security).
   Tokens stored before encryption was enabled keep working and are encrypted the next time they are
   updated. If the variable is not set, tokens continue to be stored unencrypted.
+- New console command `encrypt-tokens` to encrypt all existing plain text ESI tokens in the database
+  (including the mail token). Requires `NEUCORE_TOKEN_ENCRYPTION_KEY` to be set; already encrypted
+  tokens are skipped, so the command can be executed multiple times.
 
 **Breaking Changes**
 
@@ -26,9 +29,6 @@ dd mm yyyy
 - Replaced some icons with buttons for better accessibility.
 - The "Update Characters" and "Update Services" buttons now have different icons.
 - The “Player accounts ...” lists on the “User Administration” page are now paginated.
-
-**Changes**
-
 - Search results for players, characters, corporations and alliances are now limited to a maximum of 800 entries.
 - Failed app requests are no longer included in the statistics.
 

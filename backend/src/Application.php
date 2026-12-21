@@ -17,6 +17,7 @@ use Neucore\Command\CleanHttpCache;
 use Neucore\Command\ClearCache;
 use Neucore\Command\DBVerifySSL;
 use Neucore\Command\DoctrineFixturesLoad;
+use Neucore\Command\EncryptTokens;
 use Neucore\Command\GenerateEveApiFiles;
 use Neucore\Command\MakeAdmin;
 use Neucore\Command\Plugin;
@@ -474,6 +475,7 @@ class Application
         $console->add($this->getFromContainer(ClearCache::class));
         $console->add($this->getFromContainer(CleanHttpCache::class));
         $console->add($this->getFromContainer(RevokeToken::class));
+        $console->add($this->getFromContainer(EncryptTokens::class));
         $console->add($this->getFromContainer(AutoAllowlist::class));
         $console->add($this->getFromContainer(AssureMain::class));
         $console->add($this->getFromContainer(UpdateServiceAccounts::class));
