@@ -185,8 +185,8 @@ class PluginLoader
                 $pluginConfigYaml->psr4Prefix .= '\\';
             }
             if (!$this->loader) {
-                // Note: require_once cannot be used here.
                 /** @noinspection PhpIncludeInspection */
+                // NOSONAR -- require_once cannot be used here
                 $this->loader = require Application::ROOT_DIR . '/vendor/autoload.php';
             }
             if ($this->loader) {
