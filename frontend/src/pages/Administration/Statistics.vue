@@ -13,7 +13,9 @@
             <input id="periodsPlayerLogins" v-model="periodsPlayerLogins" type="text" class="periods">
             months,
             <a href="#" @click.prevent="csvPlayerLogins">Download CSV</a>
-            <div id="statisticsPlayerLogins"></div>
+            <div id="statisticsPlayerLogins" role="img" aria-describedby="statisticsPlayerLogins-desc"></div>
+            <chart-description id="statisticsPlayerLogins-desc" class="visually-hidden"
+                               :rows="csvData.playerLogins"></chart-description>
 
             <label for="untilTotalMonthlyApp">Until</label>
             <input id="untilTotalMonthlyApp" v-model="untilTotalMonthlyApp" type="text" class="until">,
@@ -21,7 +23,9 @@
             <input id="periodsTotalMonthlyApp" v-model="periodsTotalMonthlyApp" type="text" class="periods">
             months,
             <a href="#" @click.prevent="csvTotalMonthlyApp">Download CSV</a>
-            <div id="statisticsTotalMonthlyApp"></div>
+            <div id="statisticsTotalMonthlyApp" role="img" aria-describedby="statisticsTotalMonthlyApp-desc"></div>
+            <chart-description id="statisticsTotalMonthlyApp-desc" class="visually-hidden"
+                               :rows="csvData.totalMonthlyApp"></chart-description>
 
             <label for="untilMonthlyAppRequests">Until</label>
             <input id="untilMonthlyAppRequests" v-model="untilMonthlyAppRequests" type="text" class="until">,
@@ -29,7 +33,9 @@
             <input id="periodsMonthlyAppRequests" v-model="periodsMonthlyAppRequests" type="text" class="periods">
             months,
             <a href="#" @click.prevent="csvMonthlyAppRequests">Download CSV</a>
-            <div id="statisticsMonthlyAppRequests"></div>
+            <div id="statisticsMonthlyAppRequests" role="img" aria-describedby="statisticsMonthlyAppRequests-desc"></div>
+            <chart-description id="statisticsMonthlyAppRequests-desc" class="visually-hidden"
+                               :rows="csvData.monthlyAppRequests"></chart-description>
 
             <label for="untilTotalDailyApp">Until</label>
             <input id="untilTotalDailyApp" v-model="untilTotalDailyApp" type="text" class="until">,
@@ -37,7 +43,9 @@
             <input id="periodsTotalDailyApp" v-model="periodsTotalDailyApp" type="text" class="periods">
             weeks,
             <a href="#" @click.prevent="csvTotalDailyApp">Download CSV</a>
-            <div id="statisticsTotalDailyApp"></div>
+            <div id="statisticsTotalDailyApp" role="img" aria-describedby="statisticsTotalDailyApp-desc"></div>
+            <chart-description id="statisticsTotalDailyApp-desc" class="visually-hidden"
+                               :rows="csvData.totalDailyApp"></chart-description>
 
             <label for="untilHourlyAppRequests">Until</label>
             <input id="untilHourlyAppRequests" v-model="untilHourlyAppRequests" type="text" class="until">,
@@ -45,7 +53,9 @@
             <input id="periodsHourlyAppRequests" v-model="periodsHourlyAppRequests" type="text" class="periods">
             days,
             <a href="#" @click.prevent="csvHourlyAppRequests">Download CSV</a>
-            <div id="statisticsHourlyAppRequests"></div>
+            <div id="statisticsHourlyAppRequests" role="img" aria-describedby="statisticsHourlyAppRequests-desc"></div>
+            <chart-description id="statisticsHourlyAppRequests-desc" class="visually-hidden"
+                               :rows="csvData.hourlyAppRequests"></chart-description>
         </div>
     </div>
 </div>
@@ -53,6 +63,7 @@
 
 <script>
 import {apis, callApi} from "../../classes/NeucoreApi";
+import ChartDescription from "../../components/ChartDescription.vue";
 import * as echarts from 'echarts/core';
 import {LineChart} from 'echarts/charts';
 import {
@@ -77,6 +88,10 @@ echarts.use([
 ]);
 
 export default {
+    components: {
+        ChartDescription,
+    },
+
     data() {
         return {
             charts: {},
