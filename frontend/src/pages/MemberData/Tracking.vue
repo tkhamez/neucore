@@ -518,7 +518,22 @@ function removeSearchFilter(vm) {
 </script>
 
 <style lang="scss" scoped>
-    .member-table {
+    // DataTables re-renders table cells at runtime, hence :deep().
+    :deep(.member-table) {
+        // Left-align all cells (headers and content) for consistent layout.
+        th,
+        td {
+            text-align: left !important;
+        }
+
+        // DataTables auto-detects date/numeric columns and applies
+        // flex-direction: row-reverse to the header, placing sort arrows
+        // on the left. Override to keep arrows on the right.
+        th.dt-type-date .dt-column-header,
+        th.dt-type-numeric .dt-column-header {
+            flex-direction: row !important;
+        }
+
         th:nth-child(2) {
           width: 15%; // +2.5
         }
@@ -576,7 +591,7 @@ function removeSearchFilter(vm) {
     }
 
     @supports (position: sticky) {
-        .member-table thead tr {
+        :deep(.member-table) thead tr {
             position: sticky;
             top: 51px;
         }
