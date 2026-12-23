@@ -48,6 +48,7 @@ Modal window with all characters of one player.
                                                       'bg-info': character.validToken === null,
                                                   }"
                                                   :data-bs-toggle="getTokenTitle(character) ? 'tooltip' : ''"
+                                                  :tabindex="getTokenTitle(character) ? 0 : null"
                                                   data-bs-html="true"
                                                   data-bs-custom-class="character-token"
                                                   :title="getTokenTitle(character)">

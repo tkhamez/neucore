@@ -354,7 +354,7 @@ function configureDataTable(vm) {
                             </a>`;
                     } else if (row.missingCharacterMailSentNumber > 0) {
                         return `
-                            <div class="text-with-tooltip" data-bs-toggle="tooltip" data-bs-html="true" title="
+                            <div class="text-with-tooltip" data-bs-toggle="tooltip" data-bs-html="true" tabindex="0" title="
                                 Number mails sent: ${row.missingCharacterMailSentNumber}<br>
                                 Last mail: ${Util.formatDate(row.missingCharacterMailSentDate)}<br>
                                 Result: ${row.missingCharacterMailSentResult ? row.missingCharacterMailSentResult : ''}
@@ -375,7 +375,7 @@ function configureDataTable(vm) {
                     const text = esiColumnText(row);
                     if (row.character && row.character.validTokenTime) {
                         return `
-                            <div class="text-with-tooltip" data-bs-toggle="tooltip" data-bs-html="true"
+                            <div class="text-with-tooltip" data-bs-toggle="tooltip" data-bs-html="true" tabindex="0"
                                   title="Token status change date: ${Util.formatDate(row.character.validTokenTime)}<br>
                                         Token's last check date: ${Util.formatDate(row.character.tokenLastChecked)}">
                                 ${text}
