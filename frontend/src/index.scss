@@ -48,8 +48,15 @@ body.neucore {
     --bs-primary: #2c3e50;
     --bs-primary-rgb: 44, 62, 80;
 
-    --bs-link-color: #2a9fd6;
-    --bs-link-color-rgb: 42, 159, 214;
+    --bs-link-color: #1a6a9a;
+    --bs-link-color-rgb: 26, 106, 154;
+
+    // Navbar links: increase opacity for better contrast on primary background
+    .navbar-dark {
+        --bs-navbar-color: rgba(255, 255, 255, 0.85);
+        --bs-navbar-hover-color: rgba(255, 255, 255, 0.95);
+        --bs-navbar-active-color: #fff;
+    }
 
     .btn-primary {
         --bs-btn-bg: var(--bs-primary);
@@ -93,10 +100,20 @@ body.neucore {
     .entity-actions {
         color: var(--bs-secondary-color);
     }
+
+    // Ensure entity-info inside active list-group-items has sufficient contrast
+    // against the primary background
+    .list-group-item.active .entity-info,
+    .list-group-item.active .entity-actions {
+        color: rgba(255, 255, 255, 0.85);
+    }
 }
 [data-bs-theme="dark"] {
     --bs-primary: #375a7f;
     --bs-primary-rgb: 55, 90, 127;
+
+    --bs-link-color: #6ab7e8;
+    --bs-link-color-rgb: 106, 183, 232;
 
     .btn-primary {
         --bs-btn-hover-bg: #2f4d6c;
@@ -104,7 +121,8 @@ body.neucore {
     }
 
     .card {
-        --bs-card-bg: #303030;
+        --bs-card-bg: #2a2a2a;
+        --bs-card-color: #e0e0e0;
     }
     .list-group {
         --bs-list-group-bg: var(--bs-card-bg);
@@ -116,33 +134,105 @@ body.neucore {
     .multiselect__input,
     .multiselect__spinner {
         color: #fff;
-        background-color: #666;
+        background-color: #495057;
     }
     .form-control[disabled] {
-        color: #adadad;
-        background-color: #565656;
+        color: #adb5bd;
+        background-color: #3d4449;
     }
     .multiselect__single,
     .form-check-input:not(:checked) {
-        background-color: #666;
+        background-color: #495057;
+    }
+    .multiselect__placeholder {
+        color: #dee2e6 !important;
+    }
+    .multiselect__single {
+        color: #fff;
     }
     .multiselect__input::placeholder,
     .form-control::placeholder {
-        color: #ddd;
+        color: #dee2e6;
     }
     .multiselect__content {
         color: #fff;
-        background-color: #333;
+        background-color: #343a40;
+        border-color: #495057;
+    }
+    .multiselect__option--highlight {
+        color: #fff;
+        background-color: #495057;
     }
     .multiselect__option--selected {
         color: #fff;
-        background-color: #444;
+        background-color: #6c757d;
+    }
+    // Tags: darker background for sufficient contrast with white text
+    .multiselect__tag {
+        background: #2d6a4f;
+        color: #fff;
+    }
+    .multiselect__tag-icon {
+        color: #fff;
     }
 }
 [data-bs-theme="light"] {
-    .entity-actions,
-    .active .entity-info {
+    .entity-actions {
         color: var(--bs-gray-500);
+    }
+    // Inside active list-group-items (primary background), use light text
+    .active .entity-info {
+        color: rgba(255, 255, 255, 0.85);
+    }
+    // Darker info color for sufficient contrast on light backgrounds
+    .text-info {
+        color: #087990 !important;
+    }
+    // Darker warning color for sufficient contrast on light backgrounds
+    .text-warning {
+        color: #664d03 !important;
+    }
+
+    // Multiselect: ensure sufficient contrast
+    .multiselect__tags {
+        color: #212529;
+        background-color: #fff;
+        border-color: #ced4da;
+    }
+    .multiselect__placeholder {
+        color: #495057 !important;
+    }
+    .multiselect__input {
+        color: #212529;
+        background-color: #fff;
+    }
+    .multiselect__input::placeholder {
+        color: #495057;
+    }
+    .multiselect__single {
+        color: #212529;
+        background-color: #fff;
+    }
+    .multiselect__content {
+        color: #212529;
+        background-color: #fff;
+        border-color: #ced4da;
+    }
+    .multiselect__option--highlight {
+        color: #212529;
+        background-color: #e9ecef;
+    }
+    .multiselect__option--selected {
+        color: #fff;
+        background-color: var(--bs-primary);
+    }
+    // Tags: darker background for sufficient contrast with white text
+    .multiselect__tag {
+        background: #2d6a4f;
+        color: #fff;
+    }
+    .multiselect__tag-icon {
+        color: #fff;
     }
 }
 
@@ -270,6 +360,13 @@ body.neucore {
 .character-token .tooltip-inner {
     max-width: initial;
     text-align: left;
+}
+
+/**
+ * Ensure sufficient contrast for warning badges (dark text on yellow)
+ */
+.badge.bg-warning {
+    color: #000 !important;
 }
 
 /**

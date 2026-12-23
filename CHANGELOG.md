@@ -26,7 +26,7 @@ dd mm yyyy
 
 **Improvements**
 
-- Accessibility has been improved, with a focus on keyboard navigation, screen readers and structure.
+- Accessibility has been improved, with a focus on keyboard navigation, screen readers, structure and contrast.
 - The "Update Characters" and "Update Services" buttons now have different icons.
 - The “Player accounts ...” lists on the “User Administration” page are now paginated.
 - Search results for players, characters, corporations and alliances are now limited to a maximum of 800 entries.
