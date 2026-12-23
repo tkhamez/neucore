@@ -326,8 +326,6 @@ function addNavBehaviour() {
                     new Dropdown(element).show();
                 } else {
                     new Dropdown(element).hide();
-                    // sometimes needed for some reason to remove the "active" colour
-                    document.activeElement.blur();
                 }
             });
         });
