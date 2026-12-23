@@ -1,6 +1,6 @@
 <template>
 <div class="card border-secondary mb-3">
-    <div class="card-header"><h6>Groups Deactivation</h6></div>
+    <div class="card-header"><h2>Groups Deactivation</h2></div>
     <div class="card-body">
         <div class="form-check">
             <label class="form-check-label" for="groups_require_valid_token">
@@ -54,7 +54,7 @@
         </div>
     </div>
 
-    <div class="card-header mt-3"><h6>API Rate Limit for Apps</h6></div>
+    <div class="card-header mt-3"><h2>API Rate Limit for Apps</h2></div>
     <div class="card-body">
         <p>
             If enabled, each response contains the headers "X-Neucore-Rate-Limit-Remain" and
@@ -82,7 +82,7 @@
         </div>
     </div>
 
-    <div class="card-header mt-3"><h6>Login</h6></div>
+    <div class="card-header mt-3"><h2>Login</h2></div>
     <div class="card-body">
         <p class="fw-bold">"No-Scopes" Login</p>
         <div class="form-check">
@@ -115,7 +115,7 @@
         </div>
     </div>
 
-    <div class="card-header mt-3"><h6>Miscellaneous</h6></div>
+    <div class="card-header mt-3"><h2>Miscellaneous</h2></div>
     <div class="card-body">
         <p class="fw-bold">Character Deletion</p>
         <div class="form-check">

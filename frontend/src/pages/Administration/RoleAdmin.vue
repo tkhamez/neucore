@@ -10,7 +10,7 @@
     <div class="row">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3">
-                <h4 class="card-header">Roles</h4>
+                <h2 class="card-header">Roles</h2>
                 <div class="list-group">
                     <a v-for="roleName in availableRoles" :key="roleName" class="list-group-item list-group-item-action"
                        :class="{ active: currentRoleName === roleName }"
@@ -23,7 +23,7 @@
         <div v-cloak v-if="currentRoleName" class="col-lg-8">
             <div class="card border-secondary mb-3" >
                 <div class="card-header">
-                    <h4>{{ currentRoleName }}</h4>
+                    <h2>{{ currentRoleName }}</h2>
                 </div>
             </div>
 

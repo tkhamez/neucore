@@ -9,7 +9,7 @@
         <div class="row">
             <div class="col-lg-4 sticky-column">
                 <div class="card border-secondary mb-3" >
-                    <h4 class="card-header">Characters</h4>
+                    <h2 class="card-header">Characters</h2>
                     <div class="card-body">
                         <character-search v-on:result="onSearchResult($event)" :admin="true"
                                           :currentOnly="true"></character-search>
@@ -24,10 +24,10 @@
                     </div>
                 </div>
                 <div class="card border-secondary mb-3" >
-                    <h4 class="card-header">
+                    <h2 class="card-header">
                         Players
                         <span class="hdl-small">status = manually managed</span>
-                    </h4>
+                    </h2>
                     <div class="list-group">
                         <span v-for="managedPlayer in players" :key="managedPlayer.id">
                             <a class="list-group-item list-group-item-action"
@@ -41,9 +41,9 @@
             </div>
             <div class="col-lg-8">
                 <div v-cloak v-if="playerData" class="card border-secondary border-bottom-0">
-                    <h3 class="card-header">
+                    <h2 class="card-header">
                         {{ playerData.name }} #{{ playerData.id }}
-                    </h3>
+                    </h2>
 
                     <div class="card-body">
                         <p>
@@ -62,7 +62,7 @@
 
                         <hr>
 
-                        <h4>Account Status</h4>
+                        <h3>Account Status</h3>
                         <p>
                             <strong>Standard</strong>: Automatic group assignments, requires valid ESI token with
                             active
@@ -93,7 +93,7 @@
 
                         <hr>
 
-                        <h4 class="mb-0">Groups</h4>
+                        <h3 class="mb-0">Groups</h3>
                         <p class="mt-2 mb-0" v-if="playerData.status === 'standard'">
                             Note: The status of this player is not "manually managed", manual changes to
                             group membership will be overwritten by the automatic group assignment.

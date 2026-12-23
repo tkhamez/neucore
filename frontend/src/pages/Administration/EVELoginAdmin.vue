@@ -14,11 +14,11 @@
     <div class="row">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3">
-                <h4 class="card-header">
+                <h2 class="card-header">
                     EVE Logins
                     <button type="button" class="nc-icon-btn far fa-plus-square add-login" title="Add login"
                             @click="showCreateModal()"></button>
-                </h4>
+                </h2>
                 <div class="list-group">
                     <span v-for="login in logins" :key="login.id" class="nc-list-item-wrap"
                           :class="{ active: activeLogin && activeLogin.id === login.id }">
@@ -41,7 +41,7 @@
 
         <div v-cloak v-if="activeLogin" class="col-lg-8">
             <div class="card border-secondary mb-3" >
-                <h4 class="card-header">{{ activeLogin.name }}</h4>
+                <h2 class="card-header">{{ activeLogin.name }}</h2>
             </div>
 
             <ul class="nc-nav nav nav-pills nav-fill">

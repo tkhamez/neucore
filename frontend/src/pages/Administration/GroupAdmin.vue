@@ -18,11 +18,11 @@
     <div class="row">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3">
-                <h4 class="card-header">
+                <h2 class="card-header">
                     Groups
                     <button type="button" class="nc-icon-btn far fa-plus-square add-group" title="Add group"
                             @click="showCreateGroupModal()"></button>
-                </h4>
+                </h2>
                 <div class="list-group">
                     <span v-for="group in groups" :key="group.id" class="nc-list-item-wrap" :class="{ active: groupId === group.id }">
                         <a class="list-group-item list-group-item-action"
@@ -50,7 +50,7 @@
         <div v-cloak v-if="groupId" class="col-lg-8">
             <div class="card border-secondary mb-3" >
                 <div class="card-header">
-                    <h4>{{groupName}}</h4>
+                    <h2>{{groupName}}</h2>
                     <label class="form-label" for="groupDescription">Description</label>
                     <textarea maxlength="1024" v-model="groupDescription" class="form-control"
                               v-on:input="changeDescriptionDelayed($event.target.value)"

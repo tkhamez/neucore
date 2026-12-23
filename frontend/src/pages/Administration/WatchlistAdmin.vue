@@ -15,11 +15,11 @@
     <div class="row">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3">
-                <h4 class="card-header">
+                <h2 class="card-header">
                     Watchlists
                     <button type="button" class="nc-icon-btn far fa-plus-square add-watchlist" title="Add watchlist"
                             @click="showCreateWatchlistModal()"></button>
-                </h4>
+                </h2>
                 <div class="list-group">
                     <span v-for="watchlist in watchlists" :key="watchlist.id" class="nc-list-item-wrap"
                           :class="{ active: currentWatchlist && currentWatchlist.id === watchlist.id }">
@@ -41,7 +41,7 @@
         </div>
         <div class="col-lg-8">
             <div class="card border-secondary mb-3" >
-                <h4 class="card-header">{{ currentWatchlist ? currentWatchlist.name : '' }}</h4>
+                <h2 class="card-header">{{ currentWatchlist ? currentWatchlist.name : '' }}</h2>
             </div>
             <ul v-cloak v-if="currentWatchlist" class="nc-nav nav nav-pills nav-fill">
                 <li class="nav-item">

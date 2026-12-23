@@ -15,11 +15,11 @@
     <div class="row">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3" >
-                <h4 class="card-header">
+                <h2 class="card-header">
                     Apps
                     <button type="button" class="nc-icon-btn far fa-plus-square add-app" title="Add application"
                             @click="showCreateAppModal()"></button>
-                </h4>
+                </h2>
                 <div class="list-group">
                     <span v-for="app in apps" :key="app.id" class="nc-list-item-wrap" :class="{ active: appId === app.id }">
                         <a class="list-group-item list-group-item-action"
@@ -41,7 +41,7 @@
         </div>
         <div v-cloak v-if="appId" class="col-lg-8">
             <div class="card border-secondary mb-3" >
-                <h4 class="card-header">{{appName}}</h4>
+                <h2 class="card-header">{{appName}}</h2>
             </div>
             <ul class="nc-nav nav nav-pills nav-fill">
                 <li class="nav-item">

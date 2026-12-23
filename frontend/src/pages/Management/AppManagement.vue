@@ -8,7 +8,7 @@
         <div class="row">
             <div class="col-lg-4 sticky-column">
                 <div class="nc-menu card border-secondary mb-3" >
-                    <h4 class="card-header">Apps</h4>
+                    <h2 class="card-header">Apps</h2>
                     <div v-cloak v-if="player" class="list-group">
                         <a
                             v-for="playerApp in player.managerApps"
@@ -23,16 +23,16 @@
             </div>
             <div class="col-lg-8">
                 <div class="card border-secondary mb-3">
-                    <h3 class="card-header">
+                    <h2 class="card-header">
                         Details
-                    </h3>
+                    </h2>
                     <div v-cloak v-if="app" class="card-body">
                         <p>ID: {{ app.id }}</p>
                         <p>Name: {{ app.name }}</p>
 
                         <hr>
 
-                        <h5>Application Secret</h5>
+                        <h3>Application Secret</h3>
                         <p class="card-text">
                             Here you can generate a new application secret.
                             This will <em>invalidate</em> the existing secret.<br>
@@ -55,7 +55,7 @@
 
                         <hr>
 
-                        <h5 id="app_management_table_groups">Groups</h5>
+                        <h3 id="app_management_table_groups">Groups</h3>
                         <div class="table-responsive">
                             <table class="table table-hover nc-table-sm" aria-labelledby="app_management_table_groups">
                                 <thead>
@@ -75,7 +75,7 @@
                             </table>
                         </div>
 
-                        <h5 id="app_management_table_corporations">Corporations</h5>
+                        <h3 id="app_management_table_corporations">Corporations</h3>
                         <div class="table-responsive">
                             <table class="table table-hover nc-table-sm"
                                    aria-labelledby="app_management_table_corporations">
@@ -107,7 +107,7 @@
                             </table>
                         </div>
 
-                        <h5 id="app_management_table_access_groups">Access Groups</h5>
+                        <h3 id="app_management_table_access_groups">Access Groups</h3>
                         <div class="table-responsive">
                             <table class="table table-hover nc-table-sm"
                                    aria-labelledby="app_management_table_access_groups">
@@ -128,7 +128,7 @@
                             </table>
                         </div>
 
-                        <h5 id="app_management_table_roles">Roles</h5>
+                        <h3 id="app_management_table_roles">Roles</h3>
                         <table class="table table-hover nc-table-sm" aria-labelledby="app_management_table_roles">
                             <thead>
                                 <tr>

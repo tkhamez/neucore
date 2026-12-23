@@ -37,8 +37,8 @@ describe("Watchlist--Lists.vue", () => {
         it("uses the existing headings as table labels", () => {
             const {wrapper} = mountLists({});
 
-            const headings = wrapper.findAll("h5").slice(1);
-            const tables = wrapper.findAll("table").slice(1);
+            const headings = wrapper.findAll("h3");
+            const tables = wrapper.findAll("table[aria-labelledby]");
             expect(tables.map(table => table.attributes("aria-labelledby"))).toEqual(
                 headings.map(heading => heading.attributes("id"))
             );

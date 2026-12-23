@@ -28,7 +28,7 @@
 
     <div class="row" v-cloak v-if="tab === 'warnings' || tab === 'kick' || tab === 'allow'">
         <div :class="{'col-lg-6': tab === 'allow', 'col-12': tab !== 'allow' }">
-            <h5 class="mt-4">Players</h5>
+            <h2 class="mt-4">Players</h2>
             <table class="table table-hover nc-table-sm" aria-label="List of player accounts">
                 <thead>
                     <tr>
@@ -59,12 +59,13 @@
             <p class="small text-muted">{{ listContent.Player.length }} player account(s)</p>
         </div>
         <div v-cloak v-if="tab === 'allow'" class="col-lg-6">
+            <h2 class="mt-4">Alliances &amp; Corporations</h2>
             <div v-for="(listName, index) in ['Alliance', 'Corporation', 'Corporation']" :key="index">
-                <h5 :id="getListHeadingId(listName, index)" class="mt-4">
+                <h3 :id="getListHeadingId(listName, index)" class="mt-4">
                     {{listName}}s
                     <span v-if="index === 1">(manually added)</span>
                     <span v-if="index === 2">(automatically added*)</span>
-                </h5>
+                </h3>
                 <table class="table table-hover nc-table-sm" :aria-labelledby="getListHeadingId(listName, index)">
                     <thead>
                         <tr>

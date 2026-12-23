@@ -1,5 +1,6 @@
 <template>
 <div class="card border-secondary mb-3">
+    <div class="card-header"><h2>General</h2></div>
     <div class="card-body">
         <label class="col-form-label" for="customizationDocumentTitle">Document Title</label>
         <input id="customizationDocumentTitle" type="text" class="form-control"
@@ -16,7 +17,12 @@
         <div class="form-text ln-sm">
             URL for the links of the logos in the navigation bar and on the home page.
         </div>
-        <hr>
+    </div>
+</div>
+
+<div class="card border-secondary mb-3">
+    <div class="card-header"><h2>Navigation</h2></div>
+    <div class="card-body">
         <label class="col-form-label" for="customizationNavTitle">Navigation Title</label>
         <input id="customizationNavTitle" type="text" class="form-control"
                v-model="settings.customization_nav_title"
@@ -28,7 +34,12 @@
         <input type="file" class="mt-1" ref="customization_nav_logo"
                id="customizationNavLogo" v-on:change="handleFileUpload('customization_nav_logo')"><br>
         <div class="form-text ln-sm">Organization logo used in navigation bar.</div>
-        <hr>
+    </div>
+</div>
+
+<div class="card border-secondary mb-3">
+    <div class="card-header"><h2>Home Page</h2></div>
+    <div class="card-body">
         <label class="col-form-label" for="customizationHomeHeadline">Home Page Headline</label>
         <input id="customizationHomeHeadline" type="text" class="form-control"
                v-model="settings.customization_home_headline"
@@ -64,8 +75,12 @@
             Optional text area on the home page. Supports
             <a href="#" data-bs-toggle="modal" data-bs-target="#markdownHelpModal">Markdown</a>.
         </div>
-        <br>
-        <hr>
+    </div>
+</div>
+
+<div class="card border-secondary mb-3">
+    <div class="card-header"><h2>Footer</h2></div>
+    <div class="card-body">
         <label class="col-form-label" for="customizationFooterText">Footer Text</label>
         <input id="customizationFooterText" type="text" class="form-control"
                v-model="settings.customization_footer_text"

@@ -17,11 +17,11 @@
     <div class="row mt-3">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3">
-                <h4 class="card-header">
+                <h2 class="card-header">
                     Plugins
                     <button type="button" class="nc-icon-btn far fa-plus-square add-plugin" title="Add plugin"
                             @click="showCreateModal()"></button>
-                </h4>
+                </h2>
                 <div class="list-group">
                     <span v-for="plugin in plugins" :key="plugin.id" class="nc-list-item-wrap"
                           :class="{ active: activePlugin && activePlugin.id === plugin.id }">
@@ -45,11 +45,11 @@
 
         <div v-if="activePlugin" v-cloak class="col-lg-8">
             <div class="card border-secondary mb-3" >
-                <h4 class="card-header">{{ activePlugin.name }}</h4>
+                <h2 class="card-header">{{ activePlugin.name }}</h2>
             </div>
             <div class="card border-secondary mb-3">
                 <div v-cloak class="card-body">
-                    <h5>Configuration</h5>
+                    <h3>Configuration</h3>
 
                     <p class="small">Plugin URL: <a :href="pluginUrl">{{ pluginUrl }}</a></p>
 

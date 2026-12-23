@@ -10,7 +10,7 @@
         <div class="row">
             <div class="col-lg-4 sticky-column">
                 <div class="nc-menu card border-secondary mb-3">
-                    <h4 class="card-header">Corporations</h4>
+                    <h2 class="card-header">Corporations</h2>
                     <div class="list-group">
                         <a v-for="corporation in corporations" :key="corporation.id" class="list-group-item list-group-item-action"
                            :class="{ active: corporationId === corporation.id }"
@@ -22,7 +22,7 @@
             </div>
             <div v-cloak v-if="corporationId" class="col-lg-8">
                 <div class="card border-secondary mb-3" >
-                    <h4 class="card-header">Groups</h4>
+                    <h2 class="card-header">Groups</h2>
                 </div>
 
                 <admin v-cloak v-if="corporationId" ref="admin"

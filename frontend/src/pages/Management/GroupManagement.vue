@@ -9,7 +9,7 @@
     <div class="row">
         <div class="col-lg-4 sticky-column">
             <div class="nc-menu card border-secondary mb-3" >
-                <h4 class="card-header">Groups</h4>
+                <h2 class="card-header">Groups</h2>
                 <div v-cloak v-if="player" class="list-group">
                     <a
                         v-for="group in player.managerGroups"
@@ -29,7 +29,7 @@
         <div class="col-lg-8">
             <div class="card border-secondary mb-3" >
                 <div class="card-header">
-                    <h4>{{ groupName }}</h4>
+                    <h2>{{ groupName }}</h2>
                     <span style="white-space: pre-wrap;">{{ groupDescription }}</span>
                 </div>
             </div>
@@ -120,7 +120,7 @@
             <div v-if="contentType === 'applications'" class="card border-secondary mb-3"
                  v-for="status in ['pending', 'denied', 'accepted']" :key="status">
                 <div class="card-body">
-                    <h5>{{ status }} ({{ groupApplicationsByStatus(status).length }})</h5>
+                    <h3>{{ status }} ({{ groupApplicationsByStatus(status).length }})</h3>
                 </div>
                 <div class="table-responsive">
                     <table v-cloak v-if="groupId" class="table table-hover mb-0"

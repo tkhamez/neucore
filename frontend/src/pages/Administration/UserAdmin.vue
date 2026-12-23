@@ -97,11 +97,11 @@
     <div v-cloak v-if="player" class="row">
         <div class="col-lg-4 sticky-column">
             <div class="card border-secondary mb-3" >
-                <h4 class="card-header">
+                <h2 class="card-header">
                     Characters
                     <button type="button" class="nc-icon-btn far fa-plus-square add-character" title="Add character"
                             @click="openAddCharacter()"></button>
-                </h4>
+                </h2>
                 <div class="card-body">
                     <character-search v-on:result="onSearchResult($event)" :admin="true"></character-search>
                     <span class="text-muted small">
@@ -119,7 +119,7 @@
             </div>
 
             <div class="card border-secondary mb-3" >
-                <h4 class="card-header"><label for="roleList">Players by role</label></h4>
+                <h2 class="card-header"><label for="roleList">Players by role</label></h2>
                 <div class="card-body">
                     <p v-cloak>
                         See
@@ -142,7 +142,7 @@
                 </div>
             </div>
             <div class="nc-menu card border-secondary mb-3" >
-                <h4 class="card-header"><label for="accountList">Player accounts ...</label></h4>
+                <h2 class="card-header"><label for="accountList">Player accounts ...</label></h2>
                 <div class="card-body">
                     <select class="form-select" id="accountList"
                             v-model="activeList" @change="getPlayers(activeList)">
@@ -184,7 +184,7 @@
 
         <div v-cloak v-if="playerEdit" class="col-lg-8">
             <div class="card border-secondary mb-3" >
-                <h3 class="card-header">
+                <h2 class="card-header">
                     Player Account:
                     {{ playerEdit.name }} #{{ playerEdit.id }}
                     <span class="update-account">
@@ -200,10 +200,10 @@
                                 @click="updateServices"
                                 title="Update service accounts"></button>
                     </span>
-                </h3>
+                </h2>
 
                 <div v-cloak v-if="playerEdit" class="card-body">
-                    <h4 id="user_admin_table_roles">Roles</h4>
+                    <h3 id="user_admin_table_roles">Roles</h3>
                     <div class="input-group mb-1">
                         <label class="input-group-text" for="userAdminSelectRole">Add role</label>
                         <select class="form-select" v-model="newRole" id="userAdminSelectRole">
@@ -242,7 +242,7 @@
 
                     <hr>
 
-                    <h4>Account Status</h4>
+                    <h3>Account Status</h3>
                     <p>
                         {{ playerEdit.status === 'standard' ? 'standard' : 'manually managed' }}
                         <span v-if="h.hasRole('user-manager')" class="text-muted">
@@ -253,13 +253,13 @@
 
                     <hr>
 
-                    <h4>
+                    <h3>
                         <span id="user_admin_table_characters">Characters</span>
                         <button type="button" class="nc-icon-btn copy-characters fa-regular fa-copy"
                                 aria-label="Copy character list to clipboard."
                                 title="Copy character list to clipboard."
                                 @click="copyCharacterList"></button>
-                    </h4>
+                    </h3>
                     <div class="table-responsive">
                         <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_characters">
                             <thead>
@@ -323,7 +323,7 @@
                     <p class="small text-muted">* Time is GMT</p>
 
                     <div>
-                        <h4 id="user_admin_table_moved_characters">Moved Characters</h4>
+                        <h3 id="user_admin_table_moved_characters">Moved Characters</h3>
                         <div class="table-responsive">
                             <table class="table table-hover nc-table-sm"
                                    aria-labelledby="user_admin_table_moved_characters">
@@ -367,7 +367,7 @@
                         </div>
                     </div>
 
-                    <h4 id="user_admin_table_group_membership">Group Membership</h4>
+                    <h3 id="user_admin_table_group_membership">Group Membership</h3>
                     <p v-if="playerEditDeactivated.withoutDelay" class="small text-info">
                         <span v-if="playerEditDeactivated.withDelay">
                             Groups for this account <strong>are disabled</strong>
@@ -402,7 +402,7 @@
                         </table>
                     </div>
 
-                    <h4 id="user_admin_table_group_manager">Group Manager</h4>
+                    <h3 id="user_admin_table_group_manager">Group Manager</h3>
                     <div class="table-responsive">
                         <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_group_manager">
                             <thead>
@@ -427,7 +427,7 @@
                         </table>
                     </div>
 
-                    <h4 id="user_admin_table_app_manager">App Manager</h4>
+                    <h3 id="user_admin_table_app_manager">App Manager</h3>
                     <table class="table table-hover nc-table-sm" aria-labelledby="user_admin_table_app_manager">
                         <thead>
                             <tr>
@@ -448,7 +448,7 @@
                         </tbody>
                     </table>
 
-                    <h4><span id="user_admin_table_service_accounts">Service Accounts</span> *</h4>
+                    <h3><span id="user_admin_table_service_accounts">Service Accounts</span> *</h3>
                     <div class="table-responsive">
                         <table class="table table-hover nc-table-sm"
                                aria-labelledby="user_admin_table_service_accounts"
