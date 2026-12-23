@@ -26,7 +26,8 @@ document.getElementById('app-fallback')?.remove();
 /**
  * Fix ARIA attributes on vue3-multiselect elements.
  * The component sets role="combobox" without required aria-expanded/aria-controls,
- * and sets aria-controls="listbox-null" (invalid reference) on the input.
+ * sets aria-controls="listbox-null" (invalid reference) on the input,
+ * and tabindex="1" on tag remove icons.
  * @param {ParentNode} root
  */
 function fixMultiselectAria(root) {
@@ -49,6 +50,11 @@ function fixMultiselectAria(root) {
             // No listbox found, remove the invalid attribute
             input.removeAttribute('aria-controls');
         }
+    });
+
+    // Fix tabindex="1" on tag remove icons (should be 0 for natural tab order)
+    root.querySelectorAll('.multiselect__tag-icon[tabindex="1"]').forEach(icon => {
+        icon.setAttribute('tabindex', '0');
     });
 }
 
