@@ -1,4 +1,6 @@
 <template>
+    <a href="#main-content" class="visually-hidden-focusable btn btn-primary btn-sm skip-link">Skip to main content</a>
+
     <div v-if="loadingCount > 0" v-cloak id="loader" role="status" aria-label="Loading"></div>
 
     <div v-if="messageTxt" v-cloak class="alert alert-dismissible fade show app-alert" :class="[messageType]"
@@ -12,11 +14,13 @@
     <playerModal ref="playerModal"></playerModal>
     <copy-text ref="copyText"></copy-text>
 
-    <component v-if="settingsLoaded" v-cloak v-bind:is="page"
-               :route="route"
-               :auth-char="authChar"
-               :authLoaded="authLoaded"
-    ></component>
+    <main id="main-content" tabindex="-1">
+        <component v-if="settingsLoaded" v-cloak v-bind:is="page"
+                   :route="route"
+                   :auth-char="authChar"
+                   :authLoaded="authLoaded"
+        ></component>
+    </main>
 
     <footer class="footer border-top text-muted small">
         <div class="container-fluid">
@@ -181,7 +185,7 @@ export default {
 
         // route listener
         window.addEventListener('hashchange', () => {
-            this.updateRoute();
+            this.updateRoute(true);
         });
 
         // event listener
@@ -244,7 +248,8 @@ export default {
             }
         },
 
-        updateRoute() {
+        updateRoute(moveFocus) {
+            const oldPage = this.page;
             let hash = window.location.hash;
             if (hash.indexOf('?') !== -1) {
                 hash = hash.substring(0, hash.indexOf('?'));
@@ -272,6 +277,18 @@ export default {
                 this.route[0] = 'Home';
             }
             this.page = this.route[0];
+
+            // On route changes to a different page, move focus to the main content so that
+            // screen readers announce the new page. Stays in the navigation for
+            // master-detail parameter changes within the same page. Not on initial page load.
+            if (moveFocus && oldPage !== this.page) {
+                this.$nextTick(() => {
+                    const main = document.getElementById('main-content');
+                    if (main) {
+                        main.focus();
+                    }
+                });
+            }
 
             /**
              * @param {string} [successMessageType]
