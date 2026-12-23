@@ -27,7 +27,8 @@
                            :href="`#EVELoginAdmin/${login.id}/${contentType}`">
                             {{ login.name }}
                         </a>
-                        <span v-cloak v-if="login.name.indexOf(Data.loginPrefixProtected) === -1"
+                        <span v-cloak v-if="login.name.indexOf(Data.loginPrefixProtected) === -1
+                                    && activeLogin && activeLogin.id === login.id"
                               class="entity-actions">
                             <button type="button" aria-label="Delete" title="Delete"
                                     class="nc-icon-btn danger far fa-trash-alt me-1"

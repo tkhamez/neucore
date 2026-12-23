@@ -246,7 +246,6 @@ body.neucore {
         }
     }
     .entity-actions {
-        display: none;
         position: absolute;
         top: 0.5rem;
         right: 0;
@@ -254,9 +253,6 @@ body.neucore {
         .nc-icon-btn {
             padding: 4px 4px 5px 4px;
         }
-    }
-    &.active .entity-actions {
-        display: inline;
     }
 }
 

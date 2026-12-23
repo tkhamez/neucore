@@ -30,7 +30,7 @@
                            :href="`#PluginAdmin/${plugin.id}`">
                             {{ plugin.name }}
                         </a>
-                        <span class="entity-actions">
+                        <span class="entity-actions" v-if="activePlugin && activePlugin.id === plugin.id">
                             <button type="button" aria-label="Edit" title="Edit"
                                     class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
                                     @click="showEditModal(plugin)"></button>

@@ -27,7 +27,7 @@
                            :class="{ active: currentWatchlist && currentWatchlist.id === watchlist.id }"
                            :href="`#WatchlistAdmin/${watchlist.id}/${contentType}`">{{ watchlist.name }}
                         </a>
-                        <span class="entity-actions">
+                        <span class="entity-actions" v-if="currentWatchlist && currentWatchlist.id === watchlist.id">
                             <button type="button" aria-label="Edit" title="Edit"
                                     class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
                                     @click="showEditWatchlistModal(watchlist)"></button>

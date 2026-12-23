@@ -35,7 +35,7 @@
                                 {{ group.isDefault ? 'default' : '' }}
                             </span>
                         </a>
-                        <span class="entity-actions">
+                        <span class="entity-actions" v-if="groupId === group.id">
                             <button type="button" aria-label="Edit" title="Edit"
                                     class="nc-icon-btn warning fa-regular fa-pen-to-square me-1"
                                     @click="showEditGroupModal(group)"></button>
