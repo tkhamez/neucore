@@ -4,6 +4,7 @@
         <div class="col-lg-12">
             <h1>Watchlist</h1>
             <label class="watchlist-selection ms-3 mb-0">
+                <span class="visually-hidden">Select watchlist</span>
                 <select class="form-select" v-model="selectedId">
                     <option></option>
                     <option v-for="watchlist in watchlists" :key="watchlist.id" v-bind:value="watchlist.id">{{ watchlist.name }}</option>
