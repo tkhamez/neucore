@@ -13,6 +13,7 @@ Modal window to add alliances or corporations to the database.
                 <div class="modal-body">
                     <label class="form-label" for="entityAddSearch">Search {{ addType }}</label>
                     <multiselect v-model="searchSelected" :options="searchResults" id="entityAddSearch"
+                                 :name="`Search ${addType}`"
                                  label="name" track-by="id"
                                  :placeholder="messages.typeToSearch1"
                                  :searchable="true"
@@ -36,7 +37,7 @@ Modal window to add alliances or corporations to the database.
 import {toRef} from "vue";
 import {debounce} from "../classes/Debounce";
 import {openModal} from "../classes/ModalHelper";
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import {apis, callApi} from "../classes/NeucoreApi";
 import Data from "../classes/Data";
 import Helper from "../classes/Helper";

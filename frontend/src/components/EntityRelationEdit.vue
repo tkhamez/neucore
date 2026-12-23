@@ -104,6 +104,8 @@ Select and table to add and remove objects from other objects.
 
             <multiselect v-if="!useCharacterSearch"
                          v-model="newObject" :options="currentSelectContent"
+                         :id="`entityRelationEdit-${type}-${contentType}-${typeId || typeName || 'new'}`"
+                         :name="`${contentType} selector`"
                          v-bind:placeholder="placeholder"
                          label="name" track-by="id"
                          :loading="isLoading"
@@ -221,7 +223,7 @@ Select and table to add and remove objects from other objects.
 <script>
 import {toRef} from "vue";
 import {openModal} from "../classes/ModalHelper";
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import {RELATION_MUTATION, TABLE_CONTENT} from "../classes/EntityRelationApi";
 import {apis, callApi} from "../classes/NeucoreApi";
 import Data from '../classes/Data';

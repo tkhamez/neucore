@@ -175,6 +175,9 @@ body.neucore {
     .multiselect__tag-icon {
         color: #fff;
     }
+    .multiselect__tag-icon::after {
+        color: #fff;
+    }
 }
 [data-bs-theme="light"] {
     .entity-actions {
@@ -232,6 +235,9 @@ body.neucore {
         color: #fff;
     }
     .multiselect__tag-icon {
+        color: #fff;
+    }
+    .multiselect__tag-icon::after {
         color: #fff;
     }
 }

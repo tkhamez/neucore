@@ -28,6 +28,7 @@
         <label class="col-form-label" for="systemSettingsFeaturesAccountDeactivationAlliances">Alliances</label>
         <multiselect v-model="accountDeactivationAlliances" :options="allAlliances"
                      id="systemSettingsFeaturesAccountDeactivationAlliances"
+                     name="Alliances"
                      label="name" track-by="id" :multiple="true"
                      :loading="isLoading" :searchable="true"
                      @search-change="(query) => findAlliancesOrCorporations(query, 'Alliances')"
@@ -36,6 +37,7 @@
         <label class="col-form-label" for="systemSettingsFeaturesAccountDeactivationCorporations">Corporations</label>
         <multiselect v-model="accountDeactivationCorporations" :options="allCorporations"
                      id="systemSettingsFeaturesAccountDeactivationCorporations"
+                     name="Corporations"
                      label="name" track-by="id" :multiple="true"
                      :loading="isLoading" :searchable="true"
                      @search-change="(query) => findAlliancesOrCorporations(query, 'Corporations')"
@@ -151,7 +153,7 @@
 </template>
 
 <script>
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Data from "../../classes/Data";
 import Util from "../../classes/Util";

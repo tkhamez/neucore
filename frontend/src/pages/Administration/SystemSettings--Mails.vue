@@ -37,6 +37,7 @@
         <label class="col-form-label" for="systemSettingsMailsMailInvalidTokenAlliances">Alliances</label>
         <multiselect v-model="mailInvalidTokenAlliances" :options="allAlliances"
                      id="systemSettingsMailsMailInvalidTokenAlliances"
+                     name="Alliances"
                      label="name" track-by="id" :multiple="true"
                      :loading="isLoading" :searchable="true"
                      @search-change="(query) => findAlliancesOrCorporations(query, 'Alliances')"
@@ -45,6 +46,7 @@
         <label class="col-form-label" for="systemSettingsMailsMailInvalidTokenCorporations">Corporations</label>
         <multiselect v-model="mailInvalidTokenCorporations" :options="allCorporations"
                      id="systemSettingsMailsMailInvalidTokenCorporations"
+                     name="Corporations"
                      label="name" track-by="id" :multiple="true"
                      :loading="isLoading" :searchable="true"
                      @search-change="(query) => findAlliancesOrCorporations(query, 'Corporations')"
@@ -88,6 +90,7 @@
             </label>
             <multiselect v-model="mailMissingCharacterCorporations" :options="trackingCorporations"
                          id="systemSettingsMailsMailMissingCharacterCorporations"
+                         name="Corporations"
                          label="name" track-by="id" :multiple="true"
                          :loading="false" :searchable="true"
                          placeholder="Select corporations">
@@ -114,7 +117,7 @@
 </template>
 
 <script>
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Data from "../../classes/Data";
 import Helper from "../../classes/Helper";

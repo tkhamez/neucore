@@ -17,7 +17,6 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.2.0",
     "@popperjs/core": "^2.11.8",
-    "@suadelabs/vue3-multiselect": "^1.0.2",
     "bootstrap": "^5.3.8",
     "datatables.net": "^3.1.2",
     "datatables.net-bs5": "^3.1.2",
@@ -33,7 +32,8 @@
     "nanoevents": "^10.0.0",
     "neucore-js-client": "file:neucore-js-client",
     "swagger-ui-dist": "^5.32.0",
-    "vue": "^3.5.30"
+    "vue": "^3.5.30",
+    "vue-multiselect": "^3.5.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",

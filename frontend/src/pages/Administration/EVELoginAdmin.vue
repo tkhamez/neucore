@@ -91,6 +91,7 @@
                             EVE Roles
                             <multiselect v-model="activeLogin.eveRoles" :options="allEveRoles" :multiple="true"
                                          id="eveLoginAdminRoles"
+                                         name="EVE Roles"
                                          :disabled="disabled" :loading="false" :searchable="true"
                                          placeholder="Select roles">
                             </multiselect>
@@ -188,7 +189,7 @@
 
 <script>
 import {apis, callApi} from "../../classes/NeucoreApi";
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import Data from '../../classes/Data';
 import Helper from "../../classes/Helper";
 import Edit from '../../components/EntityEdit.vue';

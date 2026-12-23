@@ -84,6 +84,8 @@
                     <div class="col-form-label w-100 mb-2">
                         Required Groups
                         <multiselect v-model="requiredGroups" :options="allGroups" label="name" track-by="id"
+                                     id="pluginAdminRequiredGroups"
+                                     name="Required Groups"
                                      :disabled="!formEnabled"
                                      :multiple="true" :loading="false" :searchable="true" placeholder="Select groups">
                         </multiselect>
@@ -198,7 +200,7 @@
 
 <script>
 import {toRef} from "vue";
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Helper from "../../classes/Helper";
 import Edit from '../../components/EntityEdit.vue';

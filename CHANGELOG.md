@@ -49,6 +49,7 @@ dd mm yyyy
 - Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.
 - Changed LIKE escaping to always work with the `NO_BACKSLASH_ESCAPES` SQL mode: the escape character
   is now `!` instead of `\`, which is not affected by this SQL mode.
+- Switched back to shentao/vue-multiselect, from @suadelabs/vue3-multiselect
 
 ## 3.5.0
 

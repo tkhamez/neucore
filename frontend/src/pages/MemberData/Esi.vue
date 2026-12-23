@@ -8,6 +8,7 @@
                 <label for="selectedCharacter">EVE Character</label>
                 <multiselect v-model="selectedCharacter" :options="charSearchResult"
                              id="selectedCharacter"
+                             name="EVE Character"
                              label="characterName" track-by="characterId"
                              :placeholder="messages.typeToSearch1"
                              :searchable="true"
@@ -35,6 +36,7 @@
                 </small>
                 <multiselect v-model="selectedPath" :options="paths" :loading="false"
                              label="name" track-by="name" id="esiRoute"
+                             name="ESI route"
                              placeholder="Select route"></multiselect>
                 <br>
                 <label for="httpMethod">HTTP Method</label><br>
@@ -95,7 +97,7 @@
 
 <script>
 import {debounce} from "../../classes/Debounce";
-import Multiselect from '@suadelabs/vue3-multiselect';
+import Multiselect from 'vue-multiselect';
 import {apis, callApi, callApiWithResponse} from "../../classes/NeucoreApi";
 import Data from "../../classes/Data";
 import Helper from "../../classes/Helper";
