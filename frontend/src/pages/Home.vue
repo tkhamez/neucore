@@ -2,7 +2,7 @@
 
 <esi-tokens :eveLogins="eveLogins" :page="'Home'" ref="esiTokensModal"></esi-tokens>
 
-<div v-cloak class="modal" id="passwordLoginModal" aria-labelledby="passwordLoginModalTitle">
+<div v-cloak class="modal" id="passwordLoginModal" tabindex="-1" aria-labelledby="passwordLoginModalTitle">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -35,7 +35,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="eveLoginsModal" aria-labelledby="eveLoginsModalTitle">
+<div class="modal fade" id="eveLoginsModal" tabindex="-1" aria-labelledby="eveLoginsModalTitle">
     <div v-cloak v-if="eveLogins" class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
@@ -87,7 +87,7 @@
     </div>
 </div>
 
-<div v-cloak v-if="authChar" class="modal fade" id="deleteCharModal" aria-labelledby="deleteCharModalTitle">
+<div v-cloak v-if="authChar" class="modal fade" id="deleteCharModal" tabindex="-1" aria-labelledby="deleteCharModalTitle">
     <div class="modal-dialog">
         <div v-if="charToDelete" class="modal-content">
             <div class="modal-header">
@@ -260,7 +260,7 @@
 
 <script>
 import {toRef} from "vue";
-import {Modal} from "bootstrap";
+import {openModal} from '../classes/ModalHelper';
 import markdownIt from 'markdown-it';
 import {light as mdEmoji} from 'markdown-it-emoji'
 import mdSup from 'markdown-it-sup';
@@ -376,8 +376,7 @@ export default {
                 id: characterId,
                 name: characterName,
             };
-            this.deleteCharModal = new Modal('#deleteCharModal');
-            this.deleteCharModal.show();
+            this.deleteCharModal = openModal('#deleteCharModal');
         },
 
         deleteChar() {
@@ -402,13 +401,10 @@ export default {
         },
 
         passwordLoginShow() {
-            if (!this.passwordLoginModal) {
-                this.passwordLoginModal = new Modal('#passwordLoginModal');
-            }
             this.passwordLoginMessage = '';
             this.passwordLoginAccountId = '';
             this.passwordLoginPassword = '';
-            this.passwordLoginModal.show();
+            this.passwordLoginModal = openModal('#passwordLoginModal');
         },
 
         async passwordLoginSubmit() {

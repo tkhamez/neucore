@@ -1,6 +1,6 @@
 <!--suppress HtmlUnknownAnchorTarget -->
 <template>
-<div v-cloak v-if="authChar" class="modal" id="setupPasswordLoginModal" aria-labelledby="setupPasswordLoginModalTitle">
+<div v-cloak v-if="authChar" class="modal" id="setupPasswordLoginModal" tabindex="-1" aria-labelledby="setupPasswordLoginModalTitle">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -112,7 +112,8 @@
 
 <script>
 import {toRef} from "vue";
-import {Collapse, Dropdown, Modal} from 'bootstrap';
+import {Collapse, Dropdown} from 'bootstrap';
+import {openModal} from '../classes/ModalHelper';
 import {apis, callApi} from '../classes/NeucoreApi';
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
@@ -279,10 +280,7 @@ export default {
         showPasswordLoginModal() {
             this.newPassword = '';
             this.passwordError = '';
-            if (!this.setupPasswordLoginModal) {
-                this.setupPasswordLoginModal = new Modal('#setupPasswordLoginModal');
-            }
-            this.setupPasswordLoginModal.show();
+            this.setupPasswordLoginModal = openModal('#setupPasswordLoginModal');
         },
 
         async generatePassword() {

@@ -2,7 +2,7 @@
 
 <esi-tokens :eveLogins="eveLogins" :page="'UserAdmin'" ref="esiTokensModal"></esi-tokens>
 
-<div v-cloak class="modal fade" id="deleteCharModal" aria-labelledby="deleteCharModalTitle">
+<div v-cloak class="modal fade" id="deleteCharModal" tabindex="-1" aria-labelledby="deleteCharModalTitle">
     <div class="modal-dialog">
         <div v-cloak v-if="charToDelete" class="modal-content">
             <div class="modal-header">
@@ -61,7 +61,7 @@
     </div>
 </div>
 
-<div v-cloak class="modal fade" id="addCharModal" aria-labelledby="addCharModalTitle">
+<div v-cloak class="modal fade" id="addCharModal" tabindex="-1" aria-labelledby="addCharModalTitle">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -493,7 +493,8 @@
 
 <script>
 import {toRef} from "vue";
-import {Modal, Tooltip} from "bootstrap";
+import {Tooltip} from "bootstrap";
+import {openModal} from "../../classes/ModalHelper";
 import {apis, callApi} from "../../classes/NeucoreApi";
 import Character from "../../classes/Character";
 import Data from "../../classes/Data";
@@ -783,8 +784,7 @@ export default {
                 name: characterName,
             };
             this.deleteReason = '';
-            this.deleteCharModal = new Modal('#deleteCharModal');
-            this.deleteCharModal.show();
+            this.deleteCharModal = openModal('#deleteCharModal');
         },
 
         deleteCharacter() {
@@ -805,8 +805,7 @@ export default {
 
         openAddCharacter() {
             this.addCharId = '';
-            this.addCharModal = new Modal('#addCharModal');
-            this.addCharModal.show();
+            this.addCharModal = openModal('#addCharModal');
         },
 
         addCharacter(id) {

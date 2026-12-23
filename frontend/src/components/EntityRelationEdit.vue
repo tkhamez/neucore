@@ -5,7 +5,7 @@ Select and table to add and remove objects from other objects.
 <template>
     <div class="card border-secondary mb-3" :class="cardClass">
 
-        <div v-cloak v-if="showGroupsEntity" class="modal fade" id="showGroupsModal" aria-labelledby="showGroupsModalTitle">
+        <div v-cloak v-if="showGroupsEntity" class="modal fade" id="showGroupsModal" tabindex="-1" aria-labelledby="showGroupsModalTitle">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -220,7 +220,7 @@ Select and table to add and remove objects from other objects.
 
 <script>
 import {toRef} from "vue";
-import {Modal} from "bootstrap";
+import {openModal} from "../classes/ModalHelper";
 import Multiselect from '@suadelabs/vue3-multiselect';
 import {RELATION_MUTATION, TABLE_CONTENT} from "../classes/EntityRelationApi";
 import {apis, callApi} from "../classes/NeucoreApi";
@@ -550,7 +550,7 @@ export default {
                 }
             }
             window.setTimeout(() => {
-                new Modal('#showGroupsModal').show();
+                openModal('#showGroupsModal');
             }, 10);
         },
 

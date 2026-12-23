@@ -10,7 +10,7 @@ const externalLink = '[Neucore](https://github.com/tkhamez/neucore)'
 </script>
 
 <template>
-<div class="modal fade" id="markdownHelpModal" aria-labelledby="markdownHelpModalTitle">
+<div class="modal fade" id="markdownHelpModal" tabindex="-1" aria-labelledby="markdownHelpModalTitle">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">

@@ -3,7 +3,7 @@ Modal window to add alliances or corporations to the database.
  -->
 
 <template>
-    <div v-cloak class="modal" id="addAlliCorpModal" aria-labelledby="addAlliCorpModalTitle">
+    <div v-cloak class="modal" id="addAlliCorpModal" tabindex="-1" aria-labelledby="addAlliCorpModalTitle">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -35,7 +35,7 @@ Modal window to add alliances or corporations to the database.
 <script>
 import {toRef} from "vue";
 import {debounce} from "../classes/Debounce";
-import {Modal} from "bootstrap";
+import {openModal} from "../classes/ModalHelper";
 import Multiselect from '@suadelabs/vue3-multiselect';
 import {apis, callApi} from "../classes/NeucoreApi";
 import Data from "../classes/Data";
@@ -72,8 +72,7 @@ export default {
             this.addType = addType;
             this.searchResults = [];
             this.searchSelected = null;
-            this.addAlliCorpModal = new Modal('#addAlliCorpModal');
-            this.addAlliCorpModal.show();
+            this.addAlliCorpModal = openModal('#addAlliCorpModal');
         },
 
         searchAlliCorp(query) {

@@ -3,7 +3,7 @@ Modal window with all characters of one player.
  -->
 
 <template>
-<div class="modal fade" id="playerModal" aria-labelledby="playerModalTitle">
+<div class="modal fade" id="playerModal" tabindex="-1" aria-labelledby="playerModalTitle">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
@@ -184,7 +184,8 @@ Modal window with all characters of one player.
 </template>
 
 <script>
-import {Tooltip, Modal} from 'bootstrap';
+import {Tooltip} from 'bootstrap';
+import {openModal} from '../classes/ModalHelper';
 import {apis, callApi} from '../classes/NeucoreApi';
 import Player from "../classes/Player";
 import Character from "../classes/Character";
@@ -236,8 +237,7 @@ export default {
         },
 
         showCharacters(playerId) {
-            const modalElement = document.getElementById('playerModal');
-            Modal.getOrCreateInstance(modalElement).show();
+            openModal('#playerModal');
             void this.fetchCharacters(playerId);
         },
 

@@ -1,5 +1,5 @@
 <template>
-<div v-cloak class="modal fade" id="esiTokensModal" aria-labelledby="esi_tokens_table_character_tokens">
+<div v-cloak class="modal fade" id="esiTokensModal" tabindex="-1" aria-labelledby="esi_tokens_table_character_tokens">
     <div class="modal-dialog modal-lg">
         <div v-cloak v-if="character && eveLogins" class="modal-content">
             <div class="modal-header">
@@ -74,7 +74,7 @@
 </template>
 
 <script>
-import {Modal} from "bootstrap";
+import {openModal} from "../classes/ModalHelper";
 import Data from "../classes/Data";
 import Util from "../classes/Util";
 import Helper from "../classes/Helper";
@@ -109,8 +109,7 @@ export default {
         showModal(character, showInvalid) {
             this.showInvalid = !!showInvalid;
             this.character = character;
-            this.esiTokensModal = new Modal('#esiTokensModal');
-            this.esiTokensModal.show();
+            this.esiTokensModal = openModal('#esiTokensModal');
         },
 
         showEveLogin(id) {

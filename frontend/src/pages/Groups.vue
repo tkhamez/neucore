@@ -1,7 +1,7 @@
 <template>
     <div class="container-fluid">
 
-        <div v-cloak class="modal fade" id="leaveGroupModal" aria-labelledby="leaveGroupModalTitle">
+        <div v-cloak class="modal fade" id="leaveGroupModal" tabindex="-1" aria-labelledby="leaveGroupModalTitle">
             <div class="modal-dialog">
                 <div v-cloak v-if="groupToLeave" class="modal-content">
                     <div class="modal-header">
@@ -71,7 +71,7 @@
 
 <script>
 import {toRef} from "vue";
-import {Modal} from "bootstrap";
+import {openModal} from '../classes/ModalHelper';
 import {apis, callApi} from '../classes/NeucoreApi';
 
 export default {
@@ -135,8 +135,7 @@ export default {
             if (autoAccept) {
                 this.leave();
             } else {
-                this.leaveGroupModal = new Modal('#leaveGroupModal');
-                this.leaveGroupModal.show();
+                this.leaveGroupModal = openModal('#leaveGroupModal');
             }
         },
 

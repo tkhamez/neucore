@@ -4,7 +4,7 @@ Modal windows to create, delete and edit entities
 
 <template>
 <div>
-    <div v-cloak class="modal" id="createModal" aria-labelledby="createModalTitle">
+    <div v-cloak class="modal" id="createModal" tabindex="-1" aria-labelledby="createModalTitle">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -32,7 +32,7 @@ Modal windows to create, delete and edit entities
         </div>
     </div>
 
-    <div class="modal" id="deleteModal" aria-labelledby="deleteModalTitle">
+    <div class="modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle">
         <div class="modal-dialog">
             <div v-cloak v-if="item" class="modal-content">
                 <div class="modal-header">
@@ -57,7 +57,7 @@ Modal windows to create, delete and edit entities
         </div>
     </div>
 
-    <div class="modal" id="editModal" aria-labelledby="editModalTitle">
+    <div class="modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle">
         <div class="modal-dialog">
             <div v-cloak v-if="item" class="modal-content">
                 <div class="modal-header">
@@ -120,7 +120,7 @@ Modal windows to create, delete and edit entities
 </template>
 
 <script>
-import {Modal} from 'bootstrap';
+import {openModal} from '../classes/ModalHelper';
 import {apis, callApi} from '../classes/NeucoreApi';
 import Data from '../classes/Data';
 import Helper from "../classes/Helper";
@@ -151,8 +151,7 @@ export default {
     methods: {
         showCreateModal() {
             this.newName = '';
-            this.createModal = new Modal('#createModal');
-            this.createModal.show();
+            this.createModal = openModal('#createModal');
         },
 
         /**
@@ -163,8 +162,7 @@ export default {
                 id: item.id,
                 name: item.name,
             };
-            this.deleteModal = new Modal('#deleteModal');
-            this.deleteModal.show();
+            this.deleteModal = openModal('#deleteModal');
         },
 
         showEditModal(item) {
@@ -177,8 +175,7 @@ export default {
                 this.groupAutoAccept = item.autoAccept;
                 this.groupIsDefault = item.isDefault;
             }
-            this.editModal = new Modal('#editModal');
-            this.editModal.show();
+            this.editModal = openModal('#editModal');
         },
 
         hideModal() {

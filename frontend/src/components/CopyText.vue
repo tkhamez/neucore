@@ -1,6 +1,6 @@
 
 <template>
-    <div v-cloak class="modal" id="copyText" aria-labelledby="copyTextModalTitle">
+    <div v-cloak class="modal" id="copyText" tabindex="-1" aria-labelledby="copyTextModalTitle">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -20,7 +20,7 @@
 </template>
 
 <script>
-import {Modal} from "bootstrap";
+import {openModal} from "../classes/ModalHelper";
 import Helper from "../classes/Helper";
 
 export default {
@@ -40,11 +40,8 @@ export default {
         exec(text) {
             this.text = text;
 
-            const openModal = () => {
-                if (!this.modal) {
-                    this.modal = new Modal('#copyText');
-                }
-                this.modal.show();
+            const showCopyModal = () => {
+                this.modal = openModal('#copyText');
             };
 
             if (navigator.clipboard) { // Needs secure context (HTTPS or localhost).
@@ -53,11 +50,11 @@ export default {
                         this.h.message('Successfully copied character list to clipboard.', 'success', 2500);
                     },
                     () => { // fail
-                        openModal();
+                        showCopyModal();
                     }
                 );
             } else {
-                openModal();
+                showCopyModal();
             }
         },
     }
