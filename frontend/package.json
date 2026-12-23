@@ -33,7 +33,7 @@
     "neucore-js-client": "file:neucore-js-client",
     "swagger-ui-dist": "^5.32.0",
     "vue": "^3.5.30",
-    "vue-multiselect": "^3.5.0"
+    "vue-multiselect": "github:tkhamez/vue-multiselect#a11y-aria-fixes"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",

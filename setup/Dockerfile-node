@@ -1,2 +1,2 @@
 FROM node:24-alpine
-RUN apk add --no-cache openjdk17-jre-headless
+RUN apk add --no-cache openjdk17-jre-headless git
