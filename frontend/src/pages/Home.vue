@@ -24,7 +24,7 @@
                     <p class="mt-2">
                         <button type="submit" class="btn btn-primary"
                                 @click.prevent="passwordLoginSubmit">Login</button>
-                        {{ passwordLoginMessage }}
+                        <span role="status">{{ passwordLoginMessage }}</span>
                     </p>
             </form>
             </div>

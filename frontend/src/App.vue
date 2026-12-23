@@ -1,7 +1,8 @@
 <template>
-    <div v-if="loadingCount > 0" v-cloak id="loader"></div>
+    <div v-if="loadingCount > 0" v-cloak id="loader" role="status" aria-label="Loading"></div>
 
-    <div v-if="messageTxt" v-cloak class="alert alert-dismissible fade show app-alert" :class="[messageType]">
+    <div v-if="messageTxt" v-cloak class="alert alert-dismissible fade show app-alert" :class="[messageType]"
+         :role="messageType === 'alert-error' || messageType === 'alert-danger' ? 'alert' : 'status'">
         {{ messageTxt }}
         <button type="button" class="btn-close" v-on:click="messageTxt = ''" aria-label="Close"></button>
     </div>

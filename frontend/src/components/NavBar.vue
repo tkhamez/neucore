@@ -18,12 +18,12 @@
                 <div v-else-if="player.id" class="alert alert-secondary mb-0">
                     You do not have a password yet.
                 </div>
-                <div v-if="newPassword" class="alert alert-success mt-3">
+                <div v-if="newPassword" class="alert alert-success mt-3" role="status">
                     New password:
                     <code>{{ newPassword }}</code><br>
                     <small>Make a note of the password, it will not be displayed again!</small>
                 </div>
-                <div v-if="passwordError" class="alert alert-warning mt-3">
+                <div v-if="passwordError" class="alert alert-warning mt-3" role="alert">
                     {{ passwordError }}
                 </div>
             </div>

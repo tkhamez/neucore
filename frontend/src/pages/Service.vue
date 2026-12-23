@@ -8,7 +8,7 @@
 
     <div class="card mb-3">
         <div class="card-body pb-0">
-            <div v-if="failedToLoadAccounts" class="alert alert-danger">
+            <div v-if="failedToLoadAccounts" class="alert alert-danger" role="alert">
                 Failed to load Accounts. Please try again.
             </div>
             <p v-if="service && !service.configurationFile.oneAccount">
@@ -48,7 +48,7 @@
 
             <!-- new password -->
             <div v-if="!service.configurationFile.showPassword && newPassword[account.characterId]"
-                 class="alert alert-success">
+                 class="alert alert-success" role="status">
                 New password:
                 <strong>{{ newPassword[account.characterId] }}</strong><br>
                 <small>Make a note of the password, it will not be displayed again!</small>
