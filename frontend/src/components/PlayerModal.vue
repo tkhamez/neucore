@@ -3,11 +3,11 @@ Modal window with all characters of one player.
  -->
 
 <template>
-<div class="modal fade" id="playerModal">
+<div class="modal fade" id="playerModal" aria-labelledby="playerModalTitle">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 v-cloak class="modal-title">
+                <h5 v-cloak class="modal-title" id="playerModalTitle">
                     <span v-if="selectedPlayer">{{ selectedPlayer.name }} #{{ selectedPlayer.id }}</span>
                     <span v-if="unauthorized" class="text-warning">Unauthorized.</span>
                 </h5>

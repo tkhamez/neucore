@@ -1,11 +1,11 @@
 <template>
     <div class="container-fluid">
 
-        <div v-cloak class="modal fade" id="leaveGroupModal">
+        <div v-cloak class="modal fade" id="leaveGroupModal" aria-labelledby="leaveGroupModalTitle">
             <div class="modal-dialog">
                 <div v-cloak v-if="groupToLeave" class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Leave Group</h5>
+                        <h5 class="modal-title" id="leaveGroupModalTitle">Leave Group</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">

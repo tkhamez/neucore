@@ -3,11 +3,11 @@ Modal window to add alliances or corporations to the database.
  -->
 
 <template>
-    <div v-cloak class="modal" id="addAlliCorpModal">
+    <div v-cloak class="modal" id="addAlliCorpModal" aria-labelledby="addAlliCorpModalTitle">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Add {{ addType }} from ESI to local database</h5>
+                    <h5 class="modal-title" id="addAlliCorpModalTitle">Add {{ addType }} from ESI to local database</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">

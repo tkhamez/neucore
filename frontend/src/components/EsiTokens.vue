@@ -1,9 +1,9 @@
 <template>
-<div v-cloak class="modal fade" id="esiTokensModal">
+<div v-cloak class="modal fade" id="esiTokensModal" aria-labelledby="esi_tokens_table_character_tokens">
     <div class="modal-dialog modal-lg">
         <div v-cloak v-if="character && eveLogins" class="modal-content">
             <div class="modal-header">
-                <span id="esi_tokens_table_character_tokens">{{ character.name }} - ESI Tokens</span>
+                <h5 id="esi_tokens_table_character_tokens">{{ character.name }} - ESI Tokens</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">

@@ -1,10 +1,10 @@
 
 <template>
-    <div v-cloak class="modal" id="copyText">
+    <div v-cloak class="modal" id="copyText" aria-labelledby="copyTextModalTitle">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Copy Text</h5>
+                    <h5 class="modal-title" id="copyTextModalTitle">Copy Text</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">

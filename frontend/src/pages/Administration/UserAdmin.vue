@@ -2,11 +2,11 @@
 
 <esi-tokens :eveLogins="eveLogins" :page="'UserAdmin'" ref="esiTokensModal"></esi-tokens>
 
-<div v-cloak class="modal fade" id="deleteCharModal">
+<div v-cloak class="modal fade" id="deleteCharModal" aria-labelledby="deleteCharModalTitle">
     <div class="modal-dialog">
         <div v-cloak v-if="charToDelete" class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Delete Character</h5>
+                <h5 class="modal-title" id="deleteCharModalTitle">Delete Character</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -61,11 +61,11 @@
     </div>
 </div>
 
-<div v-cloak class="modal fade" id="addCharModal">
+<div v-cloak class="modal fade" id="addCharModal" aria-labelledby="addCharModalTitle">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Add character to a new account</h5>
+                <h5 class="modal-title" id="addCharModalTitle">Add character to a new account</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

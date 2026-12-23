@@ -5,11 +5,11 @@ Select and table to add and remove objects from other objects.
 <template>
     <div class="card border-secondary mb-3" :class="cardClass">
 
-        <div v-cloak v-if="showGroupsEntity" class="modal fade" id="showGroupsModal">
+        <div v-cloak v-if="showGroupsEntity" class="modal fade" id="showGroupsModal" aria-labelledby="showGroupsModalTitle">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">
+                        <h5 class="modal-title" id="showGroupsModalTitle">
                             [{{ showGroupsEntity.ticker }}]
                             {{ showGroupsEntity.name }}
                         </h5>

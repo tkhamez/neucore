@@ -4,11 +4,11 @@ Modal windows to create, delete and edit entities
 
 <template>
 <div>
-    <div v-cloak class="modal" id="createModal">
+    <div v-cloak class="modal" id="createModal" aria-labelledby="createModalTitle">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Create {{ type }}</h5>
+                    <h5 class="modal-title" id="createModalTitle">Create {{ type }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -32,11 +32,11 @@ Modal windows to create, delete and edit entities
         </div>
     </div>
 
-    <div class="modal" id="deleteModal">
+    <div class="modal" id="deleteModal" aria-labelledby="deleteModalTitle">
         <div class="modal-dialog">
             <div v-cloak v-if="item" class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Delete {{ type }}</h5>
+                    <h5 class="modal-title" id="deleteModalTitle">Delete {{ type }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -57,11 +57,11 @@ Modal windows to create, delete and edit entities
         </div>
     </div>
 
-    <div class="modal" id="editModal">
+    <div class="modal" id="editModal" aria-labelledby="editModalTitle">
         <div class="modal-dialog">
             <div v-cloak v-if="item" class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit {{ type }}</h5>
+                    <h5 class="modal-title" id="editModalTitle">Edit {{ type }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

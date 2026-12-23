@@ -2,11 +2,11 @@
 
 <esi-tokens :eveLogins="eveLogins" :page="'Home'" ref="esiTokensModal"></esi-tokens>
 
-<div v-cloak class="modal" id="passwordLoginModal">
+<div v-cloak class="modal" id="passwordLoginModal" aria-labelledby="passwordLoginModalTitle">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Login</h5>
+                <h5 class="modal-title" id="passwordLoginModalTitle">Login</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body form-group">
@@ -35,11 +35,11 @@
     </div>
 </div>
 
-<div class="modal fade" id="eveLoginsModal">
+<div class="modal fade" id="eveLoginsModal" aria-labelledby="eveLoginsModalTitle">
     <div v-cloak v-if="eveLogins" class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Add additional ESI Tokens</h5>
+                <h5 class="modal-title" id="eveLoginsModalTitle">Add additional ESI Tokens</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
@@ -87,11 +87,11 @@
     </div>
 </div>
 
-<div v-cloak v-if="authChar" class="modal fade" id="deleteCharModal">
+<div v-cloak v-if="authChar" class="modal fade" id="deleteCharModal" aria-labelledby="deleteCharModalTitle">
     <div class="modal-dialog">
         <div v-if="charToDelete" class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Delete Character</h5>
+                <h5 class="modal-title" id="deleteCharModalTitle">Delete Character</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
