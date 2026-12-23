@@ -13,7 +13,7 @@ Select and table to add and remove objects from other objects.
                             [{{ showGroupsEntity.ticker }}]
                             {{ showGroupsEntity.name }}
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <p>Other groups that use this alliance/corporation:</p>

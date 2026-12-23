@@ -11,7 +11,7 @@ Modal window with all characters of one player.
                     <span v-if="selectedPlayer">{{ selectedPlayer.name }} #{{ selectedPlayer.id }}</span>
                     <span v-if="unauthorized" class="text-warning">Unauthorized.</span>
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div v-cloak v-if="selectedPlayer" class="modal-body">
                 <div class="container-fluid">

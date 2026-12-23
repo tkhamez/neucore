@@ -8,7 +8,7 @@ Modal window to add alliances or corporations to the database.
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="addAlliCorpModalTitle">Add {{ addType }} from ESI to local database</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <label class="form-label" for="entityAddSearch">Search {{ addType }}</label>

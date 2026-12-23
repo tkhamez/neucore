@@ -9,7 +9,7 @@ Modal windows to create, delete and edit entities
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="createModalTitle">Create {{ type }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <label class="form-label" for="entityEditCreateName">{{ type }} name</label>
