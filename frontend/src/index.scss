@@ -220,6 +220,13 @@ body.neucore {
     padding: 0;
     cursor: pointer;
 
+    // WCAG 2.2 Target Size (Minimum): at least 24x24 CSS pixels
+    min-width: 24px;
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
     &:hover,
     &:focus-visible {
         color: var(--nc-icon-btn-hover);
