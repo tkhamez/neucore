@@ -123,7 +123,7 @@ jobs:
           -Dsonar.projectKey=tkhamez_neucore
           -Dsonar.organization=tkhamez
           -Dsonar.sources=backend/src,frontend/src
-          -Dsonar.tests=backend/tests
+          -Dsonar.tests=backend/tests,frontend/tests
           -Dsonar.php.coverage.reportPaths=backend/var/logs/clover.xml
           -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
           -Dsonar.coverage.exclusions=backend/src/Migrations/*,**/vite-env.d.ts
