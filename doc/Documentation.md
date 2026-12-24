@@ -313,7 +313,7 @@ the rate limits).
 
 (partial representation)
  
-![Entity–relationship model](er-model.png)
+![Entity–relationship model](img/er-model.png)
 
 - `players` identifies EVE players. Each player account can have one or more `characters`. One
   character is marked as the "Main" character, the rest are "Alts".
