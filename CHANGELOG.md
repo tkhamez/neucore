@@ -18,6 +18,8 @@ dd mm yyyy
 - New console command `encrypt-tokens` to encrypt all existing plain text ESI tokens in the database
   (including the mail token). Requires `NEUCORE_TOKEN_ENCRYPTION_KEY` to be set; already encrypted
   tokens are skipped, so the command can be executed multiple times.
+- For plugins, the new `themes.css` file has been added, with a minimal light and dark theme with
+  the same colours and fonts that Neucore uses.
 
 **Breaking Changes**
 

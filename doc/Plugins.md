@@ -53,6 +53,9 @@ Note: A plugin with a frontend can access the user's browser session.
 They can have their own frontend, add items to the navigation menu that point to their own URL and
 implement console commands via Neucore (`backend/bin/console plugin {plugin_id} [args] [--opts]`).
 
+The frontend should use [themes.css](../web/plugin/themes.css); it provides a minimal light and
+dark theme with the same colours and fonts that Neucore uses.
+
 See this [example plugin](https://github.com/tkhamez/neucore-example-plugin) for a simple demo.
 
 
