@@ -42,27 +42,30 @@ Main features:
 * **Player accounts** with multiple characters
 * **Groups** and **apps** with managers
 * **Automatic group assignment** for players based on corporations and alliances from all of their characters
-* An **[API](API.md) for applications** to query group membership of characters, ESI data and more
-* An **[MCP server](MCP-Server.md) for AI assistants** with tools to query data, including from ESI
-* General purpose [plugins](Plugins.md) with their own frontend and 
-  plugins for **service registration** (e.g. Discord, Mumble)
+* **Member applications for groups**, optionally approved automatically
+* An **[API](API.md) for applications** to query group membership of characters and more
+* An **[MCP server](MCP-Server.md) for AI assistants** with tools to query data
+* An **[ESI](https://developers.eveonline.com/api-explorer) proxy** for all characters and their tokens,
+  available for apps and the MCP server, compatible with the ESI OpenAPI definition file, 
+  see also [api-examples](api-examples)
+* General purpose **[plugins](Plugins.md)** with their own frontend and 
+  plugins for service registration (e.g. Discord, Mumble, see also 
+  [README.md](../README.md#plugins-and-related-software))
 * Configurable **watchlists** with accounts that have characters in other alliances or corporations
 * Corporation **member tracking**
 
 and more:
 
-* Customisation of texts, links and images specific to your organisation, including themes
+* Customisation of texts, links and images specific to your organisation
 * Role-based permission system
 * Optional alternative login that does not require any ESI scopes (e.g. for a guest account)
 * Ability to add additional ESI tokens per character with configurable OAuth scopes
 * Advanced group configuration: private, public, default, required and forbidden groups
-* Member applications for groups, optionally automatically acceptable
 * Optional automatic temporary removal of groups if an ESI token is invalid
 * Optional EVE mail notifications for invalid ESI tokens and missing characters (via member tracking)
-* An [ESI](https://developers.eveonline.com/api-explorer) proxy for all characters and their tokens,
-  available for apps, compatible with the ESI OpenAPI definition file, see also [api-examples](api-examples)
 * Configurable rate limits for apps or IP-based for all requests to the backend
 * CLI commands for data updates from ESI
+* Partially accessible
 * Usable on small touch screens
 
 ## Installation and Configuration
