@@ -85,6 +85,8 @@ Plugins:
 
 Software that uses the Neucore API:
 
+- [Neucore AnarTEL](https://github.com/Doturn/neucore-anartel) - Anarchy Telemetry & Sovereignty 
+  Early Warning Dispatcher
 - [EVE Recruitment](https://github.com/bravecollective/eve-recruitment) - EVE Online Recruitment application.
 - [EVE-SRP](https://github.com/tkhamez/eve-srp) A ship replacement programme application with a provider for Neucore.
 - [Eve Overseer](https://github.com/1adog1/eve-overseer) A fleet participation tracking application.
