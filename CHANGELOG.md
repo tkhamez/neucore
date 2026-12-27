@@ -28,10 +28,11 @@ dd mm yyyy
 
 **Improvements**
 
-- Accessibility has been improved, with a focus on keyboard navigation, screen readers, structure and contrast.
-- The "Update Characters" and "Update Services" buttons now have different icons.
+- Accessibility has been improved, with a focus on keyboard navigation, screen readers, structure and contrast - 
+  but there's still more work to be done on this; see [accessibility-analysis.md](doc/accessibility-analysis.md).
 - The “Player accounts ...” lists on the “User Administration” page are now paginated.
 - Search results for players, characters, corporations and alliances are now limited to a maximum of 800 entries.
+- The "Update Characters" and "Update Services" buttons now have different icons.
 - Failed app requests are no longer included in the statistics.
 
 **Fixes**
@@ -49,9 +50,9 @@ dd mm yyyy
 **Development**
 
 - Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.
+- Switched back to shentao/vue-multiselect, from @suadelabs/vue3-multiselect
 - Changed LIKE escaping to always work with the `NO_BACKSLASH_ESCAPES` SQL mode: the escape character
   is now `!` instead of `\`, which is not affected by this SQL mode.
-- Switched back to shentao/vue-multiselect, from @suadelabs/vue3-multiselect
 
 ## 3.5.0
 
