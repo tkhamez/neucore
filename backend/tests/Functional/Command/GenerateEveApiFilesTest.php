@@ -8,6 +8,7 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Neucore\Application;
+use Neucore\Command\GenerateEveApiFiles;
 use Neucore\Factory\HttpClientFactoryInterface;
 use Neucore\Service\Config;
 use Psr\Log\LoggerInterface;
@@ -101,7 +102,7 @@ class GenerateEveApiFilesTest extends ConsoleTestCase
             ],
         ]);
 
-        $this->client->setResponse(new Response(200, [], (string) $openApiSpec));
+        $this->setOpenApiResponses([(string) $openApiSpec]);
 
         $output = $this->runConsoleApp('generate-eve-api-files', [], [
             HttpClientFactoryInterface::class => $this->clientFactory,
@@ -155,6 +156,72 @@ class GenerateEveApiFilesTest extends ConsoleTestCase
             'maxTokens' => 30,
             'windowSize' => 60,
         ], $rateLimitsContent['/universe/killmails/[0-9]+/[0-9a-fA-F]+/']['get']);
+    }
+
+    public function testExecute_PublicPathsFromAllVersions(): void
+    {
+        $currentSpec = (string) json_encode([
+            'paths' => [
+                '/current/{character_id}/' => ['get' => []],
+                '/mixed/{character_id}/' => [
+                    'get' => ['security' => [['evesso' => []]]],
+                ],
+                '/secured/{character_id}/' => [
+                    'get' => ['security' => [['evesso' => []]]],
+                ],
+            ],
+        ]);
+        $oldSpec = (string) json_encode([
+            'paths' => [
+                '/current/{character_id}/' => ['get' => []],
+                '/mixed/{character_id}/' => ['get' => []],
+                '/old/{alliance_id}/' => ['get' => []],
+            ],
+        ]);
+        $this->setOpenApiResponses([$currentSpec, $oldSpec]);
+
+        $output = $this->runConsoleApp('generate-eve-api-files', [], [
+            HttpClientFactoryInterface::class => $this->clientFactory,
+            LoggerInterface::class => $this->log,
+            Config::class => $this->config,
+        ]);
+
+        $this->assertStringContainsString('All done.', $output);
+
+        $publicContent = require $this->config['esi']['files']['esi_paths_public'];
+        $this->assertIsArray($publicContent);
+        $this->assertContains('/current/[0-9]+/', $publicContent);
+        $this->assertContains('/mixed/[0-9]+/', $publicContent);
+        $this->assertContains('/old/[0-9]+/', $publicContent);
+        $this->assertNotContains('/secured/[0-9]+/', $publicContent);
+        $this->assertSame($publicContent, array_values(array_unique($publicContent)));
+
+        $sortedPublicContent = $publicContent;
+        sort($sortedPublicContent);
+        $this->assertSame($sortedPublicContent, $publicContent);
+
+        // The other files still use only the configured compatibility date.
+        $getJson = json_decode(
+            (string) file_get_contents($this->config['esi']['files']['esi_paths_http_get']),
+            true,
+        );
+        $this->assertIsArray($getJson);
+        $this->assertContains('/current/{character_id}/', $getJson);
+        $this->assertNotContains('/old/{alliance_id}/', $getJson);
+    }
+
+    public function testExecute_VersionErrorDoesNotWritePublicPaths(): void
+    {
+        $this->setOpenApiResponses(['{"paths":[]}', null]);
+
+        $output = $this->runConsoleApp('generate-eve-api-files', [], [
+            HttpClientFactoryInterface::class => $this->clientFactory,
+            LoggerInterface::class => $this->log,
+            Config::class => $this->config,
+        ]);
+
+        $this->assertStringContainsString('HTTP 500', $output);
+        $this->assertFileDoesNotExist($this->config['esi']['files']['esi_paths_public']);
     }
 
     public function testExecute_InvalidJson(): void
@@ -214,5 +281,33 @@ class GenerateEveApiFilesTest extends ConsoleTestCase
         ]);
 
         $this->assertStringContainsString('Error reading openapi.json', $output);
+    }
+
+    /**
+     * A null spec simulates an HTTP 500 response.
+     *
+     * @param array<string|null> $specs
+     */
+    private function setOpenApiResponses(array $specs): void
+    {
+        $constant = new \ReflectionClassConstant(GenerateEveApiFiles::class, 'API_VERSIONS');
+        /** @var string[] $apiVersions */
+        $apiVersions = $constant->getValue();
+        $requiredResponses = count($apiVersions);
+        $configuredDate = (string) $this->config['eve']['esi_compatibility_date'];
+        if (!in_array($configuredDate, $apiVersions, true)) {
+            $requiredResponses++;
+        }
+        while (count($specs) < $requiredResponses) {
+            $specs[] = '{"paths":[]}';
+        }
+
+        $responses = array_map(
+            static fn(?string $spec): Response => $spec === null
+                ? new Response(500, [], 'Not Found')
+                : new Response(200, [], $spec),
+            $specs,
+        );
+        $this->client->setResponse(...$responses);
     }
 }

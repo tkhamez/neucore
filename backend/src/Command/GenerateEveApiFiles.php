@@ -12,6 +12,17 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class GenerateEveApiFiles extends Command
 {
+    private const API_VERSIONS = [
+        '2026-11-19',
+        '2026-08-18',
+        '2026-08-04',
+        '2026-07-21',
+        '2026-07-17',
+        '2026-06-09',
+        '2026-05-19',
+        '2025-12-16',
+    ];
+
     private OutputInterface $output;
 
     private \stdClass $definition;
@@ -82,38 +93,28 @@ class GenerateEveApiFiles extends Command
     {
         $this->output = $output;
 
-        $esiHost = $this->config['eve']['esi_host'];
-        $esiCompatibilityDate = $this->config['eve']['esi_compatibility_date'];
-        $url = "$esiHost/meta/openapi.json?compatibility_date=$esiCompatibilityDate";
-
-        $request = $this->clientFactory->createRequest('GET', $url);
-        $client = $this->clientFactory->get();
-        try {
-            $response = $client->sendRequest($request);
-        } catch (\Throwable $e) {
-            $this->output->writeln('Error reading openapi.json: ' . $e->getMessage());
-            return 1;
-        }
-
-        if ($response->getStatusCode() !== 200) {
-            $this->output->writeln('Error reading openapi.json: HTTP ' . $response->getStatusCode());
-            return 1;
-        }
-
-        $openapi = (string) $response->getBody();
-        if (!$openapi) {
-            $this->output->writeln('Error reading openapi.json.');
-            return 1;
-        }
-
-        $definition = json_decode($openapi);
-        if (!$definition instanceof \stdClass) {
-            $this->output->writeln('Error decoding openapi.json.');
+        $esiCompatibilityDate = (string) $this->config['eve']['esi_compatibility_date'];
+        $definition = $this->loadDefinition($esiCompatibilityDate);
+        if ($definition === null) {
             return 1;
         }
         $this->definition = $definition;
 
-        $this->generatePublicPaths();
+        /** @var array<string, \stdClass> $definitions */
+        $definitions = [$esiCompatibilityDate => $definition];
+        foreach (self::API_VERSIONS as $version) {
+            if (isset($definitions[$version])) {
+                continue;
+            }
+
+            $definition = $this->loadDefinition($version);
+            if ($definition === null) {
+                return 1;
+            }
+            $definitions[$version] = $definition;
+        }
+
+        $this->generatePublicPaths($definitions);
         $this->generateGetPostPaths();
         $this->generateRateLimits();
 
@@ -122,20 +123,66 @@ class GenerateEveApiFiles extends Command
         return 0;
     }
 
-    private function generatePublicPaths(): void
+    private function loadDefinition(string $compatibilityDate): ?\stdClass
+    {
+        $esiHost = $this->config['eve']['esi_host'];
+        $url = "$esiHost/meta/openapi.json?compatibility_date=$compatibilityDate";
+
+        try {
+            $request = $this->clientFactory->createRequest('GET', $url);
+            $client = $this->clientFactory->get();
+            $response = $client->sendRequest($request);
+        } catch (\Throwable $e) {
+            $this->output->writeln(
+                "Error reading openapi.json for $compatibilityDate: " . $e->getMessage(),
+            );
+            return null;
+        }
+
+        if ($response->getStatusCode() !== 200) {
+            $this->output->writeln(
+                "Error reading openapi.json for $compatibilityDate: HTTP " . $response->getStatusCode(),
+            );
+            return null;
+        }
+
+        $openapi = (string) $response->getBody();
+        if (!$openapi) {
+            $this->output->writeln("Error reading openapi.json for $compatibilityDate.");
+            return null;
+        }
+
+        $definition = json_decode($openapi);
+        if (!$definition instanceof \stdClass) {
+            $this->output->writeln("Error decoding openapi.json for $compatibilityDate.");
+            return null;
+        }
+
+        return $definition;
+    }
+
+    /**
+     * @param array<string, \stdClass> $definitions
+     */
+    private function generatePublicPaths(array $definitions): void
     {
         $public = [];
-        foreach ($this->definition->paths as $path => $data) {
-            if (
-                (!isset($data->get) && !isset($data->post))
-                || (isset($data->get->security))
-                || (isset($data->post->security))
-            ) {
-                continue;
-            }
+        foreach ($definitions as $definition) {
+            foreach ($definition->paths as $path => $data) {
+                if (
+                    (!isset($data->get) && !isset($data->post))
+                    || (isset($data->get->security))
+                    || (isset($data->post->security))
+                ) {
+                    continue;
+                }
 
-            $public[] = $this->replacePlaceholders($path);
+                $public[] = $this->replacePlaceholders($path);
+            }
         }
+
+        $public = array_values(array_unique($public));
+        sort($public);
 
         $this->writeFile(
             $this->config['esi']['files']['esi_paths_public'],

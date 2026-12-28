@@ -37,6 +37,9 @@ dd mm yyyy
 
 **Fixes**
 
+- *Security*: `generate-eve-api-files` now includes public ESI paths from all supported
+  compatibility dates in `esi-paths-public.php`, so the app API rejects public endpoints even
+  when apps select an older `X-Compatibility-Date`.
 - MCP: `find_players` and `find_characters` now escape LIKE wildcards in the search term
   (`%`, `_` and `\` are treated literally).
 - *Security*: API responses now send `Cache-Control: no-store` for the frontend API

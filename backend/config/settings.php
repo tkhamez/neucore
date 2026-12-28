@@ -83,7 +83,9 @@ return [
         'oauth_urls'             => [], // only used for tests
         'oauth_verify_signature' => true,
         'use_mail_token_for_unauthenticated_requests' => '${NEUCORE_USE_MAIL_TOKEN_FOR_UNAUTHENTICATED_REQUESTS}',
-        'esi_compatibility_date' => '2026-11-19', // tkhamez/eve-api must use the same date.
+        // The API client tkhamez/eve-api must use the same date.
+        // Also make sure that all compatibility dates are included in GenerateEveApiFiles::API_VERSIONS.
+        'esi_compatibility_date' => '2026-11-19',
         'esi_header_storage'     => '${NEUCORE_ESI_HEADER_STORAGE}',
     ],
 
