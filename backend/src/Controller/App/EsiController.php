@@ -43,6 +43,163 @@ use Psr\Log\LoggerInterface;
         new OA\Property(property: 'expires', type: 'integer'),
     ],
 )]
+#[OA\Components(
+    responses: [
+        new OA\Response(response: 'esiV1Response400', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(response: 'esiV1Response401', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(response: 'esiV1Response403', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(response: 'esiV1Response420', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(
+            response: 'esiV1Response429',
+            description: 'Too many errors, see reason phrase for more.',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(response: 'esiV1Response500', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(response: 'esiV1Response503', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(response: 'esiV1Response504', description: '', content: new OA\JsonContent(type: 'string')),
+        new OA\Response(
+            response: 'esiResponse200',
+            description: 'The data from ESI.<br> Please note that the JSON schema type can be an object, '
+            . 'array or number etc., unfortunately, there is no way to document this.',
+            headers: [
+                new OA\Header(
+                    header: 'Expires',
+                    description: 'RFC7231 formatted datetime string',
+                    schema: new OA\Schema(type: 'string'),
+                ),
+            ],
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiResponse304',
+            description: 'Not modified',
+            headers: [
+                new OA\Header(
+                    header: 'Expires',
+                    description: 'RFC7231 formatted datetime string',
+                    schema: new OA\Schema(type: 'string'),
+                ),
+            ],
+        ),
+        new OA\Response(
+            response: 'esiV2Response400',
+            description: 'Bad request, see reason phrase and/or body for more.',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response401',
+            description: 'Unauthorized',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response403',
+            description: 'Forbidden',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response420',
+            description: 'Error limited',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response429',
+            description: 'An ESI limit was reached, see body for details. The minimum of seconds to try again.',
+            headers: [
+                new OA\Header(
+                    header: EsiClient::HEADER_RETRY_AFTER,
+                    description: 'Delay in seconds.',
+                    schema: new OA\Schema(type: 'string'),
+                ),
+            ],
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response500',
+            description: 'Internal server error',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response503',
+            description: 'Service unavailable',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+        new OA\Response(
+            response: 'esiV2Response504',
+            description: 'Gateway timeout',
+            content: new OA\JsonContent(type: 'string'),
+        ),
+    ],
+    parameters: [
+        new OA\Parameter(
+            parameter: 'esiCharacter',
+            name: self::HEADER_NEUCORE_EVE_CHARACTER,
+            description: "The EVE character ID those token should be used. Has priority over the query "
+            . "parameter 'datasource'",
+            in: 'header',
+            schema: new OA\Schema(type: 'string'),
+        ),
+        new OA\Parameter(
+            parameter: 'esiLogin',
+            name: self::HEADER_NEUCORE_EVE_LOGIN,
+            description: 'The EVE login name from which the token should be used, defaults to core.default.',
+            in: 'header',
+            schema: new OA\Schema(type: 'string'),
+        ),
+        new OA\Parameter(
+            parameter: 'esiCompatibilityDate',
+            name: EsiClient::HEADER_COMPATIBILITY_DATE,
+            description: 'The ESI compatibility date. '
+            . 'If omitted, the date that Neucore uses for all other purposes is used by default.',
+            in: 'header',
+            schema: new OA\Schema(type: 'string'),
+        ),
+        new OA\Parameter(
+            parameter: 'esiAcceptLanguage',
+            name: 'Accept-Language',
+            in: 'header',
+            schema: new OA\Schema(type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ru', 'zh', 'ko', 'es']),
+        ),
+        new OA\Parameter(
+            parameter: 'esiPathQuery',
+            name: 'esi-path-query',
+            description: 'The ESI path and query string (without the datasource parameter).',
+            in: 'query',
+            required: true,
+            schema: new OA\Schema(type: 'string'),
+        ),
+        new OA\Parameter(
+            parameter: 'esiDatasource',
+            name: 'datasource',
+            description: 'The EVE character ID those token should be used from the default login to '
+            . 'make the ESI request. Optionally followed by a colon and the name of an EVE login to '
+            . 'use an alternative ESI token.',
+            in: 'query',
+            schema: new OA\Schema(type: 'string'),
+        ),
+    ],
+)]
+#[OA\PathItem(
+    path: '/app/v1/esi',
+    parameters: [
+        new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
+        new OA\Parameter(ref: '#/components/parameters/esiLogin'),
+        new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
+        new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
+        new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
+        new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
+    ],
+)]
+#[OA\PathItem(
+    path: '/app/v2/esi',
+    parameters: [
+        new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
+        new OA\Parameter(ref: '#/components/parameters/esiLogin'),
+        new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
+        new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
+        new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
+        new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
+    ],
+)]
 class EsiController extends BaseController
 {
     public const HEADER_NEUCORE_EVE_LOGIN = 'Neucore-EveLogin';
@@ -302,61 +459,17 @@ class EsiController extends BaseController
         summary: 'See GET /app/v2/esi. The only difference are the return values in case of errors.',
         security: [['BearerAuth' => []]],
         tags: ['Application - ESI'],
-        parameters: [
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_CHARACTER,
-                description: "The EVE character ID those token should be used. Has priority over the query "
-                    . "parameter 'datasource'",
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_LOGIN,
-                description: 'The EVE login name from which the token should be used, defaults to core.default.',
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'esi-path-query',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'datasource',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-        ],
         responses: [
-            new OA\Response(
-                response: '200',
-                description: '',
-                headers: [
-                    new OA\Header(header: 'Expires', schema: new OA\Schema(type: 'string')),
-                ],
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '304',
-                description: '',
-                headers: [
-                    new OA\Header(header: 'Expires', schema: new OA\Schema(type: 'string')),
-                ],
-            ),
-            new OA\Response(response: '400', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '401', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '403', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '420', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(
-                response: '429',
-                description: 'Too many errors, see reason phrase for more.',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '503', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '504', description: '', content: new OA\JsonContent(type: 'string')),
+            new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
+            new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
+            new OA\Response(ref: '#/components/responses/esiV1Response400', response: '400'),
+            new OA\Response(ref: '#/components/responses/esiV1Response401', response: '401'),
+            new OA\Response(ref: '#/components/responses/esiV1Response403', response: '403'),
+            new OA\Response(ref: '#/components/responses/esiV1Response420', response: '420'),
+            new OA\Response(ref: '#/components/responses/esiV1Response429', response: '429'),
+            new OA\Response(ref: '#/components/responses/esiV1Response500', response: '500'),
+            new OA\Response(ref: '#/components/responses/esiV1Response503', response: '503'),
+            new OA\Response(ref: '#/components/responses/esiV1Response504', response: '504'),
         ],
         deprecated: true,
     )]
@@ -390,119 +503,17 @@ class EsiController extends BaseController
         summary: 'Makes an ESI GET request on behalf on an EVE character and returns the result.',
         security: [['BearerAuth' => []]],
         tags: ['Application - ESI'],
-        parameters: [
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_CHARACTER,
-                description: "The EVE character ID those token should be used. Has priority over the query "
-                    . "parameter 'datasource'",
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_LOGIN,
-                description: 'The EVE login name from which the token should be used, defaults to core.default.',
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: EsiClient::HEADER_COMPATIBILITY_DATE,
-                description: "The ESI compatibility date.",
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'Accept-Language',
-                in: 'header',
-                schema: new OA\Schema(type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ru', 'zh', 'ko', 'es']),
-            ),
-            new OA\Parameter(
-                name: 'esi-path-query',
-                description: 'The ESI path and query string (without the datasource parameter).',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'datasource',
-                description: 'The EVE character ID those token should be used from the default login to '
-                    . 'make the ESI request. Optionally followed by a colon and the name of an EVE login to '
-                    . 'use an alternative ESI token.',
-                in: 'query',
-                schema: new OA\Schema(type: 'string'),
-            ),
-        ],
         responses: [
-            new OA\Response(
-                response: '200',
-                description: 'The data from ESI.<br> Please note that the JSON schema type can be an object, '
-                    . 'array or number etc., unfortunately, there is no way to document this.',
-                headers: [
-                    new OA\Header(
-                        header: 'Expires',
-                        description: 'RFC7231 formatted datetime string',
-                        schema: new OA\Schema(type: 'string'),
-                    ),
-                ],
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '304',
-                description: 'Not modified',
-                headers: [
-                    new OA\Header(
-                        header: 'Expires',
-                        description: 'RFC7231 formatted datetime string',
-                        schema: new OA\Schema(type: 'string'),
-                    ),
-                ],
-            ),
-            new OA\Response(
-                response: '400',
-                description: 'Bad request, see reason phrase and/or body for more.',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '401',
-                description: 'Unauthorized',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '403',
-                description: 'Forbidden',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '420',
-                description: 'Error limited',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '429',
-                description: 'An ESI limit was reached, see body for details. The minimum of seconds to try again.',
-                headers: [
-                    new OA\Header(
-                        header: EsiClient::HEADER_RETRY_AFTER,
-                        description: 'Delay in seconds.',
-                        schema: new OA\Schema(type: 'string'),
-                    ),
-                ],
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '500',
-                description: 'Internal server error',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '503',
-                description: 'Service unavailable',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '504',
-                description: 'Gateway timeout',
-                content: new OA\JsonContent(type: 'string'),
-            ),
+            new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
+            new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
+            new OA\Response(ref: '#/components/responses/esiV2Response400', response: '400'),
+            new OA\Response(ref: '#/components/responses/esiV2Response401', response: '401'),
+            new OA\Response(ref: '#/components/responses/esiV2Response403', response: '403'),
+            new OA\Response(ref: '#/components/responses/esiV2Response420', response: '420'),
+            new OA\Response(ref: '#/components/responses/esiV2Response429', response: '429'),
+            new OA\Response(ref: '#/components/responses/esiV2Response500', response: '500'),
+            new OA\Response(ref: '#/components/responses/esiV2Response503', response: '503'),
+            new OA\Response(ref: '#/components/responses/esiV2Response504', response: '504'),
         ],
     )]
     public function esiV2(ServerRequestInterface $request, ?string $path = null): ResponseInterface
@@ -521,61 +532,17 @@ class EsiController extends BaseController
             content: new OA\MediaType(mediaType: 'text/plain', schema: new OA\Schema(type: 'string')),
         ),
         tags: ['Application - ESI'],
-        parameters: [
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_CHARACTER,
-                description: "The EVE character ID those token should be used. Has priority over the query "
-                    . "parameter 'datasource'",
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_LOGIN,
-                description: 'The EVE login name from which the token should be used, defaults to core.default.',
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'esi-path-query',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'datasource',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-        ],
         responses: [
-            new OA\Response(
-                response: '200',
-                description: '',
-                headers: [
-                    new OA\Header(header: 'Expires', schema: new OA\Schema(type: 'string')),
-                ],
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '304',
-                description: '',
-                headers: [
-                    new OA\Header(header: 'Expires', schema: new OA\Schema(type: 'string')),
-                ],
-            ),
-            new OA\Response(response: '400', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '401', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '403', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '420', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(
-                response: '429',
-                description: 'Too many errors, see reason phrase for more.',
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '503', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '504', description: '', content: new OA\JsonContent(type: 'string')),
+            new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
+            new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
+            new OA\Response(ref: '#/components/responses/esiV1Response400', response: '400'),
+            new OA\Response(ref: '#/components/responses/esiV1Response401', response: '401'),
+            new OA\Response(ref: '#/components/responses/esiV1Response403', response: '403'),
+            new OA\Response(ref: '#/components/responses/esiV1Response420', response: '420'),
+            new OA\Response(ref: '#/components/responses/esiV1Response429', response: '429'),
+            new OA\Response(ref: '#/components/responses/esiV1Response500', response: '500'),
+            new OA\Response(ref: '#/components/responses/esiV1Response503', response: '503'),
+            new OA\Response(ref: '#/components/responses/esiV1Response504', response: '504'),
         ],
         deprecated: true,
     )]
@@ -595,79 +562,17 @@ class EsiController extends BaseController
             content: new OA\MediaType(mediaType: 'text/plain', schema: new OA\Schema(type: 'string')),
         ),
         tags: ['Application - ESI'],
-        parameters: [
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_CHARACTER,
-                description: "The EVE character ID those token should be used. Has priority over the query "
-                    . "parameter 'datasource'",
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: self::HEADER_NEUCORE_EVE_LOGIN,
-                description: 'The EVE login name from which the token should be used, defaults to core.default.',
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: EsiClient::HEADER_COMPATIBILITY_DATE,
-                description: "The ESI compatibility date.",
-                in: 'header',
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'Accept-Language',
-                in: 'header',
-                schema: new OA\Schema(type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ru', 'zh', 'ko', 'es']),
-            ),
-            new OA\Parameter(
-                name: 'esi-path-query',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-            new OA\Parameter(
-                name: 'datasource',
-                in: 'query',
-                required: true,
-                schema: new OA\Schema(type: 'string'),
-            ),
-        ],
         responses: [
-            new OA\Response(
-                response: '200',
-                description: '',
-                headers: [
-                    new OA\Header(header: 'Expires', schema: new OA\Schema(type: 'string')),
-                ],
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(
-                response: '304',
-                description: '',
-                headers: [
-                    new OA\Header(header: 'Expires', schema: new OA\Schema(type: 'string')),
-                ],
-            ),
-            new OA\Response(response: '400', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '401', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '403', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '420', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(
-                response: '429',
-                description: '',
-                headers: [
-                    new OA\Header(
-                        header: EsiClient::HEADER_RETRY_AFTER,
-                        description: 'Delay in seconds.',
-                        schema: new OA\Schema(type: 'string'),
-                    ),
-                ],
-                content: new OA\JsonContent(type: 'string'),
-            ),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '503', description: '', content: new OA\JsonContent(type: 'string')),
-            new OA\Response(response: '504', description: '', content: new OA\JsonContent(type: 'string')),
+            new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
+            new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
+            new OA\Response(ref: '#/components/responses/esiV2Response400', response: '400'),
+            new OA\Response(ref: '#/components/responses/esiV2Response401', response: '401'),
+            new OA\Response(ref: '#/components/responses/esiV2Response403', response: '403'),
+            new OA\Response(ref: '#/components/responses/esiV2Response420', response: '420'),
+            new OA\Response(ref: '#/components/responses/esiV2Response429', response: '429'),
+            new OA\Response(ref: '#/components/responses/esiV2Response500', response: '500'),
+            new OA\Response(ref: '#/components/responses/esiV2Response503', response: '503'),
+            new OA\Response(ref: '#/components/responses/esiV2Response504', response: '504'),
         ],
     )]
     public function esiPostV2(ServerRequestInterface $request, ?string $path = null): ResponseInterface
