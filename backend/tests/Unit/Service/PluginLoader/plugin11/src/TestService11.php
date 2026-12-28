@@ -57,9 +57,7 @@ class TestService11 implements ServiceInterface
         throw new Exception();
     }
 
-    public function updateAccount(CoreCharacter $character, array $groups, ?CoreCharacter $mainCharacter): void
-    {
-    }
+    public function updateAccount(CoreCharacter $character, array $groups, ?CoreCharacter $mainCharacter): void {}
 
     public function updatePlayerAccount(CoreCharacter $mainCharacter, array $groups): void {}
 

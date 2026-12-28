@@ -53,8 +53,7 @@ class Account
         private readonly OAuthToken $tokenService,
         private readonly PluginService $pluginService,
         private readonly TokenCrypt $tokenCrypt,
-    ) {
-    }
+    ) {}
 
     /**
      * Creates Player and Character objects.

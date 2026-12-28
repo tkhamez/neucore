@@ -519,7 +519,7 @@ class PlayerController extends BaseController
         [$limit, $offset] = $this->getListPagination($request);
 
         return $this->playerList(
-            $this->repositoryFactory->getPlayerRepository()->findWithCharacters($limit, $offset)
+            $this->repositoryFactory->getPlayerRepository()->findWithCharacters($limit, $offset),
         );
     }
 
@@ -562,7 +562,7 @@ class PlayerController extends BaseController
         [$limit, $offset] = $this->getListPagination($request);
 
         return $this->playerList(
-            $this->repositoryFactory->getPlayerRepository()->findWithoutCharacters($limit, $offset)
+            $this->repositoryFactory->getPlayerRepository()->findWithoutCharacters($limit, $offset),
         );
     }
 

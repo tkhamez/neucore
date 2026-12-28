@@ -48,8 +48,7 @@ class OAuthToken
         private readonly ObjectManager $objectManager,
         private readonly LoggerInterface $log,
         private readonly TokenCrypt $tokenCrypt,
-    ) {
-    }
+    ) {}
 
     public function createAccessToken(EsiToken $esiToken): ?AccessTokenInterface
     {
