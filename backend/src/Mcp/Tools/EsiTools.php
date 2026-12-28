@@ -40,24 +40,8 @@ class EsiTools
         name: 'esi_request',
         description: "Make an authenticated EVE API (ESI) request using the character's ESI token. "
             . 'Quick rule: Auth required? → `esi_request`. Public endpoint? → `https://esi.evetech.net` directly. '
-            . 'Some static data now requires the SDE instead of ESI; see neucore://doc/sde. '
-            . 'SDE base URL: https://sde.evetech.net/tranquility/latest (redirects to a versioned release). '
-            . 'Endpoints with a "security" entry in the ESI OpenAPI spec require authentication, '
-            . 'all other endpoints are public. '
-            . 'To get the OpenAPI spec with the latest compatibility date: '
-            . '1) GET https://esi.evetech.net/meta/compatibility-dates '
-            . '2) Read .compatibility_dates[0] '
-            . '3) Use this value as compatibility_date in: '
-            . 'https://esi.evetech.net/meta/openapi.json?compatibility_date=<DATE>. '
-            . 'For information about rate limits and pagination see neucore://doc/esi-rate-limits '
-            . 'and neucore://doc/esi-pagination. '
-            . 'For an asset build & parse guide see neucore://doc/esi-assets. '
-            . 'Key ESI endpoints include: '
-            . 'POST /universe/names; body: array[integer<int64>]; '
-            . 'public; Resolve a set of IDs to names and categories. '
-            . 'POST /universe/ids; body: array[string]; public; Resolve a set of names to IDs. '
-            . 'POST /characters/affiliation; body: array[integer<int64>]; public; Bulk lookup of character '
-            . 'IDs to corporation, alliance and faction.',
+            . 'For ESI usage and OpenAPI compatibility dates see neucore://doc/esi or the doc_esi tool. '
+            . 'Some static data now requires the SDE instead of ESI; see neucore://doc/sde or the doc_sde tool.',
         annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true, openWorldHint: true),
     )]
     public function esiRequest(

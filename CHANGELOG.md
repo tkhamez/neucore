@@ -34,27 +34,29 @@ dd mm yyyy
 - Search results for players, characters, corporations and alliances are now limited to a maximum of 800 entries.
 - The "Update Characters" and "Update Services" buttons now have different icons.
 - Failed app requests are no longer included in the statistics.
+- MCP server: The documentation has been updated to cover the new SDE and the `/universe/`
+  endpoints that were removed from ESI.
 
 **Fixes**
 
 - MCP: `find_players` and `find_characters` now escape LIKE wildcards in the search term
   (`%`, `_` and `\` are treated literally).
-- *Security*: `generate-eve-api-files` now includes public ESI paths from all supported
+- `generate-eve-api-files` now includes public ESI paths from all supported
   compatibility dates in `esi-paths-public.php`, so the app API rejects public endpoints even
   when apps select an older `X-Compatibility-Date`.
-- *Security*: API responses now send `Cache-Control: no-store` for the frontend API
+- API responses now send `Cache-Control: no-store` for the frontend API
   (`/api/user/*`), so session-bound JSON responses cannot end up in browser or shared caches.
   The user ESI proxy (`/api/user/esi/request`) keeps its own ESI cache headers. For the app API
   (`/api/app/*`), only the token endpoints `GET /api/app/v1/esi/access-token/{characterId}` and
   `GET /api/app/v1/esi/eve-login/{name}/token-data` send `no-store`; all other app API responses
   may be cached.
-- *Security*: Measures to protect against timing attacks have been added.
 - Added missing ID placeholders to generated EVE API files (rate limits and public paths). 
+- *Security*: Measures to protect against timing attacks have been added.
 
 **Development**
 
 - Frontend: Added missing `key` attributes to all `v-for` lists for correct DOM reuse when lists change.
-- Switched back to shentao/vue-multiselect, from @suadelabs/vue3-multiselect
+- Switched back to `shentao/vue-multiselect`, from `@suadelabs/vue3-multiselect`
 - Changed LIKE escaping to always work with the `NO_BACKSLASH_ESCAPES` SQL mode: the escape character
   is now `!` instead of `\`, which is not affected by this SQL mode.
 - The `generate-eve-api-files` command now issues a warning if there are missing placeholders that need to be replaced.

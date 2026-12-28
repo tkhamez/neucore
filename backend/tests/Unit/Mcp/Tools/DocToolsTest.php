@@ -19,6 +19,11 @@ class DocToolsTest extends TestCase
         $this->docResources = new DocResources();
     }
 
+    public function testEsiDelegatesToResource(): void
+    {
+        self::assertSame($this->docResources->esi(), $this->docTools->esi());
+    }
+
     public function testGlobalRateLimitsDelegatesToResource(): void
     {
         $toolData = $this->docTools->globalRateLimits();

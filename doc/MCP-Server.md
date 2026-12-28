@@ -46,6 +46,7 @@ missing character mail count, belongs to a player account.
 | Resource                           | Purpose                              |
 |------------------------------------|--------------------------------------|
 | `neucore://doc/global-rate-limits` | Global Rate Limits documentation     |
+| `neucore://doc/esi`                | ESI Overview and usage documentation |
 | `neucore://doc/esi-rate-limits`    | ESI Rate Limits documentation        |
 | `neucore://doc/esi-pagination`     | ESI Pagination documentation         |
 | `neucore://doc/esi-assets`         | ESI Asset List — build & parse guide |

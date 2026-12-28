@@ -30,10 +30,70 @@ class DocResources
     public const DESC_ESI_ASSETS = 'How to fetch, parse and classify /characters/{id}/assets: chain-walk '
         . 'algorithm, location_flag decoding, ship classification, terminal structure/station resolution.';
 
+    public const TITLE_ESI = 'ESI Overview';
+
+    public const DESC_ESI = 'How to use ESI requests, authentication, OpenAPI compatibility dates '
+        . 'and related documentation.';
+
     public const TITLE_SDE = 'Static Data Export (SDE)';
 
     public const DESC_SDE = 'How to fetch static EVE data from the SDE over HTTP, including '
         . 'versioned Tranquility URLs and replacements for removed ESI endpoints.';
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[McpResource(
+        uri: 'neucore://doc/esi',
+        title: self::TITLE_ESI,
+        description: self::DESC_ESI,
+    )]
+    public function esi(): array
+    {
+        return [
+            'documentation' => 'https://developers.eveonline.com/docs/services/esi/overview/',
+            'summary' => 'ESI provides the EVE Online API. Use the official '
+                . 'overview for endpoint and compatibility information.',
+            'tool_usage' => [
+                'tool' => 'esi_request',
+                'required_arguments' => ['characterId', 'path'],
+                'optional_arguments' => [
+                    'method' => 'HTTP method; defaults to GET',
+                    'body' => 'Optional request body for POST/PUT requests',
+                    'compatibilityDate' => 'Optional YYYY-MM-DD date; defaults to the current date in '
+                        . 'UTC-11 and may not be in the future',
+                ],
+            ],
+            'authentication' => 'Endpoints with a "security" entry in the ESI OpenAPI spec require '
+                . 'authentication; all other endpoints are public. Required scopes are listed in '
+                . 'the endpoint documentation.',
+            'public_endpoints' => 'Call public endpoints directly at https://esi.evetech.net instead '
+                . 'of using esi_request.',
+            'openapi' => [
+                'compatibility_dates' => 'GET https://esi.evetech.net/meta/compatibility-dates',
+                'steps' => [
+                    '1) GET https://esi.evetech.net/meta/compatibility-dates',
+                    '2) Read .compatibility_dates[0]',
+                    '3) Use this value as compatibility_date in the OpenAPI spec URL below.',
+                ],
+                'spec_url' => 'https://esi.evetech.net/meta/openapi.json?compatibility_date=<DATE>',
+            ],
+            'related_documentation' => [
+                'rate_limits' => 'neucore://doc/esi-rate-limits',
+                'pagination' => 'neucore://doc/esi-pagination',
+                'assets' => 'neucore://doc/esi-assets',
+                'sde' => 'neucore://doc/sde',
+            ],
+            'key_endpoints' => [
+                'resolve_ids_to_names' => 'POST /universe/names; body: array[integer<int64>]; public; '
+                    . 'Resolve a set of IDs to names and categories.',
+                'resolve_names_to_ids' => 'POST /universe/ids; body: array[string]; public; '
+                    . 'Resolve a set of names to IDs.',
+                'character_affiliation' => 'POST /characters/affiliation; body: array[integer<int64>]; '
+                    . 'public; Bulk lookup of character IDs to corporation, alliance and faction.',
+            ],
+        ];
+    }
 
     /**
      * @return array<string, mixed>

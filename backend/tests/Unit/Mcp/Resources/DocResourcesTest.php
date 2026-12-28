@@ -16,6 +16,17 @@ class DocResourcesTest extends TestCase
         $this->docResources = new DocResources();
     }
 
+    public function testEsi(): void
+    {
+        $data = $this->docResources->esi();
+
+        self::assertSame('https://developers.eveonline.com/docs/services/esi/overview/', $data['documentation']);
+        self::assertArrayHasKey('authentication', $data);
+        self::assertArrayHasKey('openapi', $data);
+        self::assertArrayHasKey('related_documentation', $data);
+        self::assertSame('neucore://doc/sde', $data['related_documentation']['sde']);
+    }
+
     public function testGlobalRateLimits(): void
     {
         $data = $this->docResources->globalRateLimits();

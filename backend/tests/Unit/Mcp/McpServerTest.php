@@ -159,6 +159,7 @@ class McpServerTest extends TestCase
         sort($resourceUris);
 
         self::assertSame([
+            'doc_esi',
             'doc_esi_assets',
             'doc_esi_pagination',
             'doc_esi_rate_limits',
@@ -179,6 +180,7 @@ class McpServerTest extends TestCase
         ], $toolNames);
 
         self::assertSame([
+            'neucore://doc/esi',
             'neucore://doc/esi-assets',
             'neucore://doc/esi-pagination',
             'neucore://doc/esi-rate-limits',
@@ -203,6 +205,7 @@ class McpServerTest extends TestCase
         sort($toolNames);
 
         self::assertSame([
+            'doc_esi',
             'doc_esi_assets',
             'doc_esi_pagination',
             'doc_esi_rate_limits',
@@ -220,6 +223,7 @@ class McpServerTest extends TestCase
         sort($resourceUris);
 
         self::assertSame([
+            'neucore://doc/esi',
             'neucore://doc/esi-assets',
             'neucore://doc/esi-pagination',
             'neucore://doc/esi-rate-limits',
@@ -245,6 +249,7 @@ class McpServerTest extends TestCase
         sort($toolNames);
 
         self::assertSame([
+            'doc_esi',
             'doc_esi_assets',
             'doc_esi_pagination',
             'doc_esi_rate_limits',

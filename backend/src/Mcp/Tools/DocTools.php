@@ -21,6 +21,20 @@ class DocTools
      * @return array<string, mixed>
      */
     #[McpTool(
+        name: 'doc_esi',
+        title: DocResources::TITLE_ESI,
+        description: DocResources::DESC_ESI,
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+    )]
+    public function esi(): array
+    {
+        return $this->resources->esi();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[McpTool(
         name: 'doc_global_rate_limits',
         title: DocResources::TITLE_GLOBAL_RATE_LIMITS,
         description: DocResources::DESC_GLOBAL_RATE_LIMITS,
