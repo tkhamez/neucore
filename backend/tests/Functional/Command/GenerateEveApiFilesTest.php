@@ -210,6 +210,31 @@ class GenerateEveApiFilesTest extends ConsoleTestCase
         $this->assertNotContains('/old/{alliance_id}/', $getJson);
     }
 
+    public function testExecute_UnknownPlaceholderWarning(): void
+    {
+        $openApiSpec = (string) json_encode([
+            'paths' => [
+                '/unknown/{new_id}/' => ['get' => []],
+                '/known/{character_id}/' => ['get' => []],
+            ],
+        ]);
+        $this->setOpenApiResponses([$openApiSpec]);
+
+        $output = $this->runConsoleApp('generate-eve-api-files', [], [
+            HttpClientFactoryInterface::class => $this->clientFactory,
+            LoggerInterface::class => $this->log,
+            Config::class => $this->config,
+        ]);
+
+        $this->assertStringContainsString('Warning: Unknown placeholder(s)', $output);
+        $this->assertStringContainsString('{new_id}', $output);
+        $this->assertStringNotContainsString('{character_id}', $output);
+
+        $publicContent = require $this->config['esi']['files']['esi_paths_public'];
+        $this->assertContains('/unknown/{new_id}/', $publicContent);
+        $this->assertContains('/known/[0-9]+/', $publicContent);
+    }
+
     public function testExecute_VersionErrorDoesNotWritePublicPaths(): void
     {
         $this->setOpenApiResponses(['{"paths":[]}', null]);

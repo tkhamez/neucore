@@ -114,6 +114,7 @@ class GenerateEveApiFiles extends Command
             $definitions[$version] = $definition;
         }
 
+        $this->warnAboutUnknownPlaceholders($definitions);
         $this->generatePublicPaths($definitions);
         $this->generateGetPostPaths();
         $this->generateRateLimits();
@@ -159,6 +160,33 @@ class GenerateEveApiFiles extends Command
         }
 
         return $definition;
+    }
+
+    /**
+     * @param array<string, \stdClass> $definitions
+     */
+    private function warnAboutUnknownPlaceholders(array $definitions): void
+    {
+        $reported = [];
+        foreach ($definitions as $definition) {
+            foreach ($definition->paths as $path => $data) {
+                if (isset($reported[$path])) {
+                    continue;
+                }
+
+                preg_match_all('/\{[^{}]+}/', $path, $matches);
+                $unknown = array_diff($matches[0], $this->pathsInteger, $this->pathsHex);
+                if ($unknown === []) {
+                    continue;
+                }
+
+                $this->output->writeln(
+                    'Warning: Unknown placeholder(s) in ESI path ' . $path . ': '
+                    . implode(', ', $unknown) . '. Check $pathsInteger and $pathsHex.',
+                );
+                $reported[$path] = true;
+            }
+        }
     }
 
     /**

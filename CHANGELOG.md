@@ -56,6 +56,7 @@ dd mm yyyy
 - Switched back to shentao/vue-multiselect, from @suadelabs/vue3-multiselect
 - Changed LIKE escaping to always work with the `NO_BACKSLASH_ESCAPES` SQL mode: the escape character
   is now `!` instead of `\`, which is not affected by this SQL mode.
+- The `generate-eve-api-files` command now issues a warning if there are missing placeholders that need to be replaced.
 
 ## 3.5.0
 
