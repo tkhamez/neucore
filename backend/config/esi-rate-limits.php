@@ -27,7 +27,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/access-lists/{access_list_id}' => 
+  '/characters/[0-9]+/access-lists/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -99,7 +99,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/calendar/{event_id}' => 
+  '/characters/[0-9]+/calendar/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -114,7 +114,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/calendar/{event_id}/attendees' => 
+  '/characters/[0-9]+/calendar/[0-9]+/attendees' => 
   array (
     'get' => 
     array (
@@ -273,7 +273,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/freelance-jobs/{job_id}/participation' => 
+  '/characters/[0-9]+/freelance-jobs/[0-9]+/participation' => 
   array (
     'get' => 
     array (
@@ -366,7 +366,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/mail/labels/{label_id}' => 
+  '/characters/[0-9]+/mail/labels/[0-9]+' => 
   array (
     'delete' => 
     array (
@@ -384,7 +384,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/mail/{mail_id}' => 
+  '/characters/[0-9]+/mail/[0-9]+' => 
   array (
     'delete' => 
     array (
@@ -423,7 +423,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/mercenary-tactical-operations/{operation_id}' => 
+  '/characters/[0-9]+/mercenary-tactical-operations/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -441,7 +441,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/military-campaigns/objectives/{objective_id}' => 
+  '/characters/[0-9]+/military-campaigns/objectives/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -576,7 +576,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/characters/[0-9]+/structures/mercenary-dens/{mercenary_den_id}' => 
+  '/characters/[0-9]+/structures/mercenary-dens/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -639,7 +639,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporation/[0-9]+/mining/observers/{observer_id}' => 
+  '/corporation/[0-9]+/mining/observers/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -774,7 +774,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/freelance-jobs/{job_id}/participants' => 
+  '/corporations/[0-9]+/freelance-jobs/[0-9]+/participants' => 
   array (
     'get' => 
     array (
@@ -873,7 +873,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/projects/{project_id}' => 
+  '/corporations/[0-9]+/projects/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -882,7 +882,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/projects/{project_id}/contribution/[0-9]+' => 
+  '/corporations/[0-9]+/projects/[0-9]+/contribution/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -891,7 +891,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/projects/{project_id}/contributors' => 
+  '/corporations/[0-9]+/projects/[0-9]+/contributors' => 
   array (
     'get' => 
     array (
@@ -945,7 +945,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/starbases/{starbase_id}' => 
+  '/corporations/[0-9]+/starbases/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -972,7 +972,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/structures/skyhooks/{skyhook_id}' => 
+  '/corporations/[0-9]+/structures/skyhooks/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -990,7 +990,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/structures/sovereignty-hubs/{sovereignty_hub_id}' => 
+  '/corporations/[0-9]+/structures/sovereignty-hubs/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -1017,7 +1017,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/wallets/{division}/journal' => 
+  '/corporations/[0-9]+/wallets/[0-9]+/journal' => 
   array (
     'get' => 
     array (
@@ -1026,7 +1026,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/corporations/[0-9]+/wallets/{division}/transactions' => 
+  '/corporations/[0-9]+/wallets/[0-9]+/transactions' => 
   array (
     'get' => 
     array (
@@ -1035,7 +1035,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/cosmetics/skinr/{skinr_id}' => 
+  '/cosmetics/skinr/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -1152,7 +1152,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/freelance-jobs/{job_id}' => 
+  '/freelance-jobs/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -1314,7 +1314,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/military-campaigns/{campaign_id}' => 
+  '/military-campaigns/[0-9]+' => 
   array (
     'get' => 
     array (
@@ -1323,7 +1323,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/military-campaigns/{campaign_id}/objectives' => 
+  '/military-campaigns/[0-9]+/objectives' => 
   array (
     'get' => 
     array (
@@ -1332,7 +1332,7 @@ return array (
       'windowSize' => '15m',
     ),
   ),
-  '/military-campaigns/{campaign_id}/objectives/{objective_id}' => 
+  '/military-campaigns/[0-9]+/objectives/[0-9]+' => 
   array (
     'get' => 
     array (

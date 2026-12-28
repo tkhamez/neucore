@@ -37,11 +37,11 @@ dd mm yyyy
 
 **Fixes**
 
+- MCP: `find_players` and `find_characters` now escape LIKE wildcards in the search term
+  (`%`, `_` and `\` are treated literally).
 - *Security*: `generate-eve-api-files` now includes public ESI paths from all supported
   compatibility dates in `esi-paths-public.php`, so the app API rejects public endpoints even
   when apps select an older `X-Compatibility-Date`.
-- MCP: `find_players` and `find_characters` now escape LIKE wildcards in the search term
-  (`%`, `_` and `\` are treated literally).
 - *Security*: API responses now send `Cache-Control: no-store` for the frontend API
   (`/api/user/*`), so session-bound JSON responses cannot end up in browser or shared caches.
   The user ESI proxy (`/api/user/esi/request`) keeps its own ESI cache headers. For the app API
@@ -49,6 +49,7 @@ dd mm yyyy
   `GET /api/app/v1/esi/eve-login/{name}/token-data` send `no-store`; all other app API responses
   may be cached.
 - *Security*: Measures to protect against timing attacks have been added.
+- Added missing ID placeholders to generated EVE API files (rate limits and public paths). 
 
 **Development**
 
