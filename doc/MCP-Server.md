@@ -49,6 +49,7 @@ missing character mail count, belongs to a player account.
 | `neucore://doc/esi-rate-limits`    | ESI Rate Limits documentation        |
 | `neucore://doc/esi-pagination`     | ESI Pagination documentation         |
 | `neucore://doc/esi-assets`         | ESI Asset List — build & parse guide |
+| `neucore://doc/sde`                | Static Data Export (SDE) documentation |
 
 For clients that do not support resources, the documentation is also available as tools.
 

@@ -30,6 +30,11 @@ class DocResources
     public const DESC_ESI_ASSETS = 'How to fetch, parse and classify /characters/{id}/assets: chain-walk '
         . 'algorithm, location_flag decoding, ship classification, terminal structure/station resolution.';
 
+    public const TITLE_SDE = 'Static Data Export (SDE)';
+
+    public const DESC_SDE = 'How to fetch static EVE data from the SDE over HTTP, including '
+        . 'versioned Tranquility URLs and replacements for removed ESI endpoints.';
+
     /**
      * @return array<string, mixed>
      */
@@ -174,6 +179,35 @@ class DocResources
      * @return array<string, mixed>
      */
     #[McpResource(
+        uri: 'neucore://doc/sde',
+        title: self::TITLE_SDE,
+        description: self::DESC_SDE,
+    )]
+    public function sde(): array
+    {
+        return [
+            'description' => 'The Static Data Export (SDE) is a separate public HTTP API for static '
+                . 'EVE Online data. It is not ESI and does not use a character token.',
+            'base_url' => 'https://sde.evetech.net/tranquility/latest',
+            'versioning' => 'The latest URL redirects to the current release, for example '
+                . 'https://sde.evetech.net/tranquility/20261217T111834Z. Follow the redirect and '
+                . 'use the versioned base URL when a consistent data snapshot is required.',
+            'request' => 'Fetch JSON documents directly from the SDE; do not pass SDE URLs or paths '
+                . 'to esi_request.',
+            'schema_note' => 'SDE JSON field names can differ from ESI; inspect each document instead '
+                . 'of assuming the ESI field names.',
+            'url_format' => 'Append the table and ID to the base URL, for example '
+                . 'https://sde.evetech.net/tranquility/latest/types/34.json.',
+            'asset_guide' => 'See neucore://doc/esi-assets for using these replacements in asset '
+                . 'location and ship classification.',
+            'documentation' => 'https://developers.eveonline.com/docs/services/static-data/',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[McpResource(
         uri: 'neucore://doc/esi-assets',
         title: self::TITLE_ESI_ASSETS,
         description: self::DESC_ESI_ASSETS,
@@ -190,6 +224,12 @@ class DocResources
                     . 'frequently exceed one page',
                 'note' => 'large responses are frequently offloaded to a file by the client — parse '
                     . 'the file, not a truncated in-memory copy',
+            ],
+            'static_data' => [
+                'resource' => 'neucore://doc/sde',
+                'base_url' => 'https://sde.evetech.net/tranquility/latest',
+                'note' => 'Station, type and group lookups must be fetched from '
+                    . 'SDE instead of through esi_request. SDE is public and uses JSON documents.',
             ],
             'response_schema' => [
                 'type' => 'list of asset entries',
@@ -242,8 +282,8 @@ class DocResources
                         . 'tokenless/public request returns 401, not 404): 200 = name + owner_id + system_id; '
                         . '403 = the character lost access (stranded assets — items remain in the list but are '
                         . 'unreachable); 404 = structure deleted',
-                        "4. Station: GET /universe/stations/{id} -> 200 = name + owner; NPC stations are "
-                        . "open to all",
+                        '4. NPC station: fetch SDE /npcStations/{id}.json (see neucore://doc/sde); '
+                        . '200 = station data; public, no ESI token',
                     ],
                 ],
             ],
@@ -284,12 +324,12 @@ class DocResources
                     . 'never claimed.',
                 'forms' => [
                     'station_form' => 'location_type "station" + location_id = a station id: the wrap is '
-                        . 'tied to that station (resolve /universe/stations/{id} for context; several wraps '
-                        . 'can sit at one station).',
+                        . 'tied to that station (resolve SDE /npcStations/{id}.json for context; several '
+                        . 'wraps can sit at one station).',
                     'other_form' => 'location_type "other" + location_id 2004: a special asset-safety '
-                        . 'location. 2004 is NOT a station (/universe/stations/2004 -> 404). NEVER send 2004 '
-                        . 'to POST /universe/names either — that ID collides with an unrelated inventory type '
-                        . 'id (resolves to "ECCM - Gravimetric I") and produces garbage labels.',
+                        . 'location. 2004 is NOT an NPC station (SDE /npcStations/2004.json -> 404). NEVER '
+                        . 'send 2004 to POST /universe/names either — that ID collides with an unrelated '
+                        . 'inventory type id (resolves to "ECCM - Gravimetric I") and produces garbage labels.',
                 ],
                 'children' => 'Items inside a wrap keep their ORIGINAL location_flag (Hangar, Deliveries, ...) '
                     . 'and point at the wrap item_id. The chain walk ends AT the wrap (it is in the item map); '
@@ -298,8 +338,8 @@ class DocResources
             'classification' => [
                 'nesting_rule' => 'classify ship types across ALL entries, not just top-level ones — a Titan '
                     . 'in a hangar with full bays can carry an entire fitted fleet',
-                'recipe' => 'unique type_id -> GET /universe/types/{id} (name + group_id) -> '
-                    . 'GET /universe/groups/{id} (group name)',
+                'recipe' => 'unique type_id -> SDE /types/{id}.json (typeName + groupID) -> '
+                    . 'SDE /groups/{id}.json (groupName); see neucore://doc/sde',
             ],
             'final_locations' => [
                 'system' => 'ship in flight — where the player actually operates',
@@ -308,7 +348,8 @@ class DocResources
                     . 'that structure (removed / kicked / changed corps) and the asset is stranded there — '
                     . 'identify the structure from the character notifications (structure join/leave/ACL texts) '
                     . 'or the zKillboard structure page, then use the last known owning corp',
-                'station' => 'name only (station constellation = where the fleet is kept)',
+                'station' => 'NPC station context from SDE /npcStations/{id}.json; inspect the JSON '
+                    . 'because SDE fields can differ from ESI (see neucore://doc/sde)',
             ],
             'related_endpoints' => [
                 'current_ship' => 'GET /characters/{id}/ship -> ship_item_id + ship_type_id (sanity '
@@ -322,8 +363,8 @@ class DocResources
                     . 'name, owner_id, position, solar_system_id, type_id (NOTE: solar_system_id, NOT '
                     . 'system_id). 403 body {"error":"Forbidden"} = character lost access; '
                     . '404 = deleted/unknown. Save the raw body to raw/authed-{char}-structure-{id}.json',
-                'universe_stations' => 'GET /universe/stations/{id} — object: station_id, name, '
-                    . 'owner, type_id',
+                'sde_npc_stations' => 'GET /npcStations/{id}.json — public SDE NPC station JSON; '
+                    . 'use the versioned SDE base URL from neucore://doc/sde',
             ],
         ];
     }

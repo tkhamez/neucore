@@ -40,4 +40,9 @@ class DocToolsTest extends TestCase
     {
         self::assertSame($this->docResources->esiAssets(), $this->docTools->esiAssets());
     }
+
+    public function testSdeDelegatesToResource(): void
+    {
+        self::assertSame($this->docResources->sde(), $this->docTools->sde());
+    }
 }

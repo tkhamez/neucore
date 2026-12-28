@@ -40,6 +40,8 @@ class EsiTools
         name: 'esi_request',
         description: "Make an authenticated EVE API (ESI) request using the character's ESI token. "
             . 'Quick rule: Auth required? → `esi_request`. Public endpoint? → `https://esi.evetech.net` directly. '
+            . 'Some static data now requires the SDE instead of ESI; see neucore://doc/sde. '
+            . 'SDE base URL: https://sde.evetech.net/tranquility/latest (redirects to a versioned release). '
             . 'Endpoints with a "security" entry in the ESI OpenAPI spec require authentication, '
             . 'all other endpoints are public. '
             . 'To get the OpenAPI spec with the latest compatibility date: '

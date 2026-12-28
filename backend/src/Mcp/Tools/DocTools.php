@@ -72,4 +72,18 @@ class DocTools
     {
         return $this->resources->esiAssets();
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[McpTool(
+        name: 'doc_sde',
+        title: DocResources::TITLE_SDE,
+        description: DocResources::DESC_SDE,
+        annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+    )]
+    public function sde(): array
+    {
+        return $this->resources->sde();
+    }
 }

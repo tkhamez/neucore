@@ -163,6 +163,7 @@ class McpServerTest extends TestCase
             'doc_esi_pagination',
             'doc_esi_rate_limits',
             'doc_global_rate_limits',
+            'doc_sde',
             'esi_request',
             'find_characters',
             'find_players',
@@ -182,6 +183,7 @@ class McpServerTest extends TestCase
             'neucore://doc/esi-pagination',
             'neucore://doc/esi-rate-limits',
             'neucore://doc/global-rate-limits',
+            'neucore://doc/sde',
         ], $resourceUris);
     }
 
@@ -205,6 +207,7 @@ class McpServerTest extends TestCase
             'doc_esi_pagination',
             'doc_esi_rate_limits',
             'doc_global_rate_limits',
+            'doc_sde',
             'get_alliance',
             'get_corporation',
             'get_rate_limits',
@@ -221,6 +224,7 @@ class McpServerTest extends TestCase
             'neucore://doc/esi-pagination',
             'neucore://doc/esi-rate-limits',
             'neucore://doc/global-rate-limits',
+            'neucore://doc/sde',
         ], $resourceUris);
     }
 
@@ -245,6 +249,7 @@ class McpServerTest extends TestCase
             'doc_esi_pagination',
             'doc_esi_rate_limits',
             'doc_global_rate_limits',
+            'doc_sde',
             'find_characters',
             'find_players',
             'get_alliance',

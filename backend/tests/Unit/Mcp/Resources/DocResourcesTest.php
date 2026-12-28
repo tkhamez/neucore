@@ -44,10 +44,18 @@ class DocResourcesTest extends TestCase
         self::assertArrayHasKey('token_based', $data);
     }
 
+    public function testSde(): void
+    {
+        $data = $this->docResources->sde();
+
+        self::assertSame('https://sde.evetech.net/tranquility/latest', $data['base_url']);
+    }
+
     public function testEsiAssets(): void
     {
         $data = $this->docResources->esiAssets();
 
+        self::assertArrayHasKey('static_data', $data);
         self::assertArrayHasKey('endpoint', $data);
         self::assertArrayHasKey('response_schema', $data);
         self::assertArrayHasKey('build_algorithm', $data);
