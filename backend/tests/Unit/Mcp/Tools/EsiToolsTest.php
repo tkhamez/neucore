@@ -77,7 +77,7 @@ class EsiToolsTest extends TestCase
             ->expects(self::once())
             ->method('request')
             ->with(
-                '/universe/stations/1',
+                '/characters/12345',
                 'GET',
                 null,
                 12345,
@@ -87,7 +87,7 @@ class EsiToolsTest extends TestCase
             )
             ->willReturn($response);
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
+        $result = $this->tools->esiRequest(12345, '/characters/12345');
 
         self::assertSame(['result' => 'data'], $result);
         self::assertArrayNotHasKey('x-pages', $result);
@@ -145,10 +145,10 @@ class EsiToolsTest extends TestCase
         $this->esiClient
             ->expects(self::once())
             ->method('request')
-            ->with('/universe/stations/1', 'GET', null, 12345, EveLogin::NAME_DEFAULT, false, '2025-06-15')
+            ->with('/characters/12345', 'GET', null, 12345, EveLogin::NAME_DEFAULT, false, '2025-06-15')
             ->willReturn($response);
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1', 'GET', null, '2025-06-15');
+        $result = $this->tools->esiRequest(12345, '/characters/12345', 'GET', null, '2025-06-15');
 
         self::assertSame([], $result);
     }
@@ -174,7 +174,7 @@ class EsiToolsTest extends TestCase
             ->method('request')
             ->willReturn($response);
 
-        $result = $this->tools->esiRequest(12345, '/universe/stations/1');
+        $result = $this->tools->esiRequest(12345, '/characters/12345');
 
         self::assertSame([
             'result' => 'data',
@@ -239,7 +239,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Character ID must be a positive integer');
 
-        $this->tools->esiRequest(0, '/universe/stations/1');
+        $this->tools->esiRequest(0, '/characters/12345');
     }
 
     #[Test]
@@ -248,7 +248,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Character ID must be a positive integer');
 
-        $this->tools->esiRequest(-1, '/universe/stations/1');
+        $this->tools->esiRequest(-1, '/characters/12345');
     }
 
     #[Test]
@@ -261,7 +261,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Character not found');
 
-        $this->tools->esiRequest(99999, '/universe/stations/1');
+        $this->tools->esiRequest(99999, '/characters/12345');
     }
 
     #[Test]
@@ -301,7 +301,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage(EsiClientInterface::ERROR_CHARACTER_NOT_FOUND);
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -328,7 +328,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Forbidden');
 
-        $tools->esiRequest(12345, '/universe/stations/1');
+        $tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -354,7 +354,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Maximum permissible ESI error limit reached. Retry after ');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -398,7 +398,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Character has no valid ESI token for the default login');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -418,7 +418,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Character has no valid ESI token for the default login');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -440,7 +440,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('ESI request failed: Connection refused');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -466,7 +466,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('ESI error (500): Internal Server Error');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -492,7 +492,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('ESI error (404): Not found');
 
-        $this->tools->esiRequest(12345, '/universe/stations/99999');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -519,7 +519,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('ESI error (429): Too many requests Retry After 60 seconds.');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -545,7 +545,7 @@ class EsiToolsTest extends TestCase
         self::expectException(ToolCallException::class);
         self::expectExceptionMessage('Failed to decode body.');
 
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     #[Test]
@@ -572,7 +572,7 @@ class EsiToolsTest extends TestCase
         self::expectExceptionMessage('Failed to decode body.');
 
         // Empty body should fail to decode
-        $this->tools->esiRequest(12345, '/universe/stations/1');
+        $this->tools->esiRequest(12345, '/characters/12345');
     }
 
     private function createCharacterWithToken(bool $valid): Character

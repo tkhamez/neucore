@@ -29,7 +29,7 @@ class EsiTools
 
     /**
      * @param int $characterId The EVE character ID to use for authentication
-     * @param string $path The ESI API endpoint path (e.g. '/universe/stations/{station_id}')
+     * @param string $path The ESI API endpoint path (e.g. '/characters/{character_id}/titles')
      * @param string $method The HTTP method (default: 'GET')
      * @param string|null $body Optional request body for POST/PUT requests
      * @param string|null $compatibilityDate ESI compatibility date in YYYY-MM-DD format,
