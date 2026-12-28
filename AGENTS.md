@@ -8,7 +8,7 @@ Compact guide for AI coding agent sessions working in this repo.
 
 - **Backend**: PHP 8.1–8.5, Slim 4 + PHP-DI + Doctrine ORM/Migrations. Lives in `backend/`.
 - **MCP server** (end-user feature, see `doc/MCP-Server.md`): `POST /api/app/v1/mcp`, implemented with the
-  `mcp/sdk` library in `backend/src/Mcp/` (tools/resources are auto-discovered from that directory).
+  `mcp/sdk` library in `backend/src/Mcp/`.
   Character/player data and access restrictions apply to both the REST API and the MCP tools — keep them in sync.
 - **Frontend**: Node.js 24 with npm 11, Vue 3 + Bootstrap. Lives in `frontend/`.
 - **Document root**: `web/` (`web/app.php` is the web entrypoint).
