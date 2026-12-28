@@ -33,6 +33,7 @@ those are listed in the table below.
 | `get_member_tracking`    | app-mcp-tracking  | Get corporation member tracking data, with filters (2)                |
 | `esi_request`            | app-mcp-esi-proxy | Make authenticated ESI API requests using a character's ESI token.    |
 | `get_rate_limits`        |                   | Get remaining Neucore API rate limit quota and reset countdown        |
+| `get_documentation`      |                   | Documentation overview and full docs by topic (alternative to resources) |
 
 (1) `find_players` and `find_characters` are paginated. Each call returns `items` (up to `limit` entries,
 default 20, maximum 100) and `nextCursor`. To fetch the next page, pass the `nextCursor` value as the
@@ -52,7 +53,10 @@ missing character mail count, belongs to a player account.
 | `neucore://doc/esi-assets`         | ESI Asset List — build & parse guide |
 | `neucore://doc/sde`                | Static Data Export (SDE) documentation |
 
-For clients that do not support resources, the documentation is also available as tools.
+For clients that do not support resources, the same documentation is available through the
+`get_documentation` tool: call it without a `topic` for an overview of all topics, or with a `topic` key
+(`esi`, `esi-rate-limits`, `esi-pagination`, `esi-assets`, `sde`, `global-rate-limits`) for the full
+documentation of that topic.
 
 ## Usage
 

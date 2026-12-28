@@ -159,18 +159,13 @@ class McpServerTest extends TestCase
         sort($resourceUris);
 
         self::assertSame([
-            'doc_esi',
-            'doc_esi_assets',
-            'doc_esi_pagination',
-            'doc_esi_rate_limits',
-            'doc_global_rate_limits',
-            'doc_sde',
             'esi_request',
             'find_characters',
             'find_players',
             'get_alliance',
             'get_character',
             'get_corporation',
+            'get_documentation',
             'get_group_members',
             'get_groups',
             'get_member_tracking',
@@ -205,14 +200,9 @@ class McpServerTest extends TestCase
         sort($toolNames);
 
         self::assertSame([
-            'doc_esi',
-            'doc_esi_assets',
-            'doc_esi_pagination',
-            'doc_esi_rate_limits',
-            'doc_global_rate_limits',
-            'doc_sde',
             'get_alliance',
             'get_corporation',
+            'get_documentation',
             'get_rate_limits',
         ], $toolNames);
 
@@ -249,17 +239,12 @@ class McpServerTest extends TestCase
         sort($toolNames);
 
         self::assertSame([
-            'doc_esi',
-            'doc_esi_assets',
-            'doc_esi_pagination',
-            'doc_esi_rate_limits',
-            'doc_global_rate_limits',
-            'doc_sde',
             'find_characters',
             'find_players',
             'get_alliance',
             'get_character',
             'get_corporation',
+            'get_documentation',
             'get_member_tracking',
             'get_player',
             'get_rate_limits',

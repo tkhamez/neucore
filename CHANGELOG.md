@@ -25,6 +25,11 @@ dd mm yyyy
 
 - MCP: `find_players` and `find_characters` are now paginated (cursor-based).
   The tools no longer return a flat list of results; instead, each call returns `items` and `nextCursor`.
+- MCP: The six documentation tools (`doc_esi`, `doc_esi_rate_limits`, `doc_esi_pagination`,
+  `doc_esi_assets`, `doc_sde`, `doc_global_rate_limits`) have been replaced by a single tool
+  `get_documentation` to avoid confusing agents. Call it without a `topic` for an overview of all
+  documentation topics, or with a `topic` key for the full documentation of that topic.
+  The documentation resources (`neucore://doc/*`) are unchanged.
 
 **Improvements**
 

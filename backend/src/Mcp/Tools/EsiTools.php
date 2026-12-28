@@ -40,8 +40,10 @@ class EsiTools
         name: 'esi_request',
         description: "Make an authenticated EVE API (ESI) request using the character's ESI token. "
             . 'Quick rule: Auth required? → `esi_request`. Public endpoint? → `https://esi.evetech.net` directly. '
-            . 'For ESI usage and OpenAPI compatibility dates see neucore://doc/esi or the doc_esi tool. '
-            . 'Some static data now requires the SDE instead of ESI; see neucore://doc/sde or the doc_sde tool.',
+            . 'For ESI usage and OpenAPI compatibility dates see neucore://doc/esi or the get_documentation tool '
+            . '(topic: esi). '
+            . 'Some static data now requires the SDE instead of ESI; see neucore://doc/sde or the '
+            . 'get_documentation tool (topic: sde).',
         annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true, openWorldHint: true),
     )]
     public function esiRequest(

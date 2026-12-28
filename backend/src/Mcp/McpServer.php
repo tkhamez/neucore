@@ -86,9 +86,9 @@ class McpServer
             )
             ->setContainer($this->container)
             ->setInstructions(
-                'This server provides additional guidance on using its tools as resources. '
-                . 'For clients that do not support MCP resources, these are also available as tools. '
-                . 'For global rate limits see neucore://doc/global-rate-limits.',
+                'This server provides additional guidance on using its tools as resources (neucore://doc/*). '
+                . 'For clients that do not support MCP resources, the same documentation is available via the '
+                . 'get_documentation tool.',
             )
             ->setCapabilities(
                 (new ServerCapabilities(
@@ -198,37 +198,46 @@ class McpServer
                     $this->inner = $inner;
                 }
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function emergency(\Stringable|string $message, array $context = []): void
                 {
                     $this->inner->emergency($message, $context);
                 }
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function alert(\Stringable|string $message, array $context = []): void
                 {
                     $this->inner->alert($message, $context);
                 }
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function critical(\Stringable|string $message, array $context = []): void
                 {
                     $this->inner->critical($message, $context);
                 }
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function error(\Stringable|string $message, array $context = []): void
                 {
                     $this->inner->error($message, $context);
                 }
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function warning(\Stringable|string $message, array $context = []): void
                 {
                     $this->inner->warning($message, $context);
                 }
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function notice(\Stringable|string $message, array $context = []): void {}
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function info(\Stringable|string $message, array $context = []): void {}
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function debug(\Stringable|string $message, array $context = []): void {}
 
+                /** @noinspection PhpMultipleClassDeclarationsInspection */
                 public function log($level, \Stringable|string $message, array $context = []): void
                 {
                     $levels = [
