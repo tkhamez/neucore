@@ -50,7 +50,7 @@
         "symfony/http-foundation": "^6.0",
         "symfony/polyfill-php84": "^1.43",
         "symfony/yaml": "^6.0",
-        "tkhamez/eve-api": "^16.20260818",
+        "tkhamez/eve-api": "^17.20261119",
         "tkhamez/eve-sso": "^6.2",
         "tkhamez/neucore-plugin": "^6.3",
         "tkhamez/slim-role-auth": "^6.1",
@@ -125,6 +125,7 @@
             "cooldown": {
                 "period": "7 days",
                 "ignore": [
+                  "tkhamez/eve-api",
                   "tkhamez/eve-sso",
                   "tkhamez/neucore-plugin",
                   "tkhamez/slim-role-auth"
