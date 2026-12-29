@@ -9,32 +9,73 @@ RUN apk add --no-cache \
         gmp \
         libzip \
         icu-libs \
+    # linux-headers is for xdebug \
+    # libtool is for php-memcached since PHP 8.6 \
+    # oniguruma-dev is for mbstring since PHP 8.6 \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
+        libtool \
         linux-headers \
         gmp-dev \
         libzip-dev \
         icu-dev \
-        libmemcached-dev
+        libmemcached-dev \
+        oniguruma-dev
 
-RUN docker-php-ext-install \
-    pdo_mysql \
-    bcmath \
-    gmp \
-    zip \
-    intl \
-    mysqli
-
-# opcache is not installable as a separate extension in PHP 8.5
-RUN if [ "${PHP_MAJOR_VERSION}" != "8.5" ]; then  \
-        docker-php-ext-install opcache;  \
+RUN \
+    if [ "${PHP_MAJOR_VERSION}" == "8.6" ]; then \
+        # PHP >= 8.6.0 \
+        # not opcache, additionally mbstring \
+        docker-php-ext-install \
+            pdo_mysql \
+            bcmath \
+            gmp \
+            zip \
+            intl \
+            mysqli \
+            mbstring; \
+    elif [ "${PHP_MAJOR_VERSION}" == "8.5" ]; then \
+        # PHP 8.5 \
+        # not opcache \
+        docker-php-ext-install \
+            pdo_mysql \
+            bcmath \
+            gmp \
+            zip \
+            intl \
+            mysqli; \
+    else \
+        # < PHP 8.5 \
+        docker-php-ext-install \
+            pdo_mysql \
+            bcmath \
+            gmp \
+            zip \
+            intl \
+            mysqli \
+            opcache; \
     fi
 
 RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
-    pie install --no-cache \
-        apcu/apcu \
-        xdebug/xdebug \
-        php-memcached/php-memcached
+    if [ "${PHP_MAJOR_VERSION}" == "8.6" ]; then \
+        # PHP >= 8.6.0 \
+        # not xdebug \
+        if pie install --no-cache \
+            apcu/apcu \
+            php-memcached/php-memcached; then \
+            :; \
+        else \
+            status=$?; \
+            cat /tmp/pie_make_output_* 2>/dev/null; \
+            exit "$status"; \
+        fi; \
+    else \
+        # < PHP 8.6 \
+        pie install --no-cache \
+            apcu/apcu \
+            php-memcached/php-memcached \
+            xdebug/xdebug; \
+    fi
 
 RUN apk del .build-deps
 
