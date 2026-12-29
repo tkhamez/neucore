@@ -43,7 +43,7 @@
     "dotenv": "^18.0.10",
     "dotenv-expand": "^1000.0.0",
     "happy-dom": "^21.0.4",
-    "license-checker-rseidelsohn": "^4.4.2",
+    "license-checker-rseidelsohn": "^5.0.1",
     "markdown-toc": "^1.2.0",
     "rollup-plugin-license": "^3.7.2",
     "sass": "^1.98.0",

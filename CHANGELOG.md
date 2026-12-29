@@ -71,6 +71,7 @@ dd mm yyyy
 - Changed LIKE escaping to always work with the `NO_BACKSLASH_ESCAPES` SQL mode: the escape character
   is now `!` instead of `\`, which is not affected by this SQL mode.
 - The `generate-eve-api-files` command now issues a warning if there are missing placeholders that need to be replaced.
+- Updated dependencies
 
 ## 3.5.0
 
