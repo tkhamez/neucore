@@ -80,7 +80,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -132,7 +132,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -173,7 +173,8 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of characters (id, name and corporation properties only) with groups.',
+                description: 'List of characters (id, name and corporation properties only) with groups '
+                    . '(id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/CharacterGroups'),
@@ -208,7 +209,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -244,7 +245,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -320,7 +321,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -356,7 +357,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -446,7 +447,7 @@ class GroupController extends BaseController
         responses: [
             new OA\Response(
                 response: '200',
-                description: 'List of groups.',
+                description: 'List of groups (id and name properties only).',
                 content: new OA\JsonContent(
                     type: 'array',
                     items: new OA\Items(ref: '#/components/schemas/Group'),
@@ -643,7 +644,7 @@ class GroupController extends BaseController
         foreach ($appGroups as $appGroup) {
             foreach ($char->getPlayer()->getGroups() as $playerGroup) {
                 if ($appGroup->getId() === $playerGroup->getId()) {
-                    $result[self::KEY_GROUPS][] = $playerGroup;
+                    $result[self::KEY_GROUPS][] = $playerGroup->jsonSerialize(true);
                 }
             }
         }
@@ -685,7 +686,7 @@ class GroupController extends BaseController
         foreach ($appGroups as $appGroup) {
             foreach ($entity->getGroups() as $corpGroup) {
                 if ($appGroup->getId() === $corpGroup->getId()) {
-                    $result[self::KEY_GROUPS][] = $corpGroup->jsonSerialize();
+                    $result[self::KEY_GROUPS][] = $corpGroup->jsonSerialize(true);
                 }
             }
         }

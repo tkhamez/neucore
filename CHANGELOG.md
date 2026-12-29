@@ -23,6 +23,9 @@ dd mm yyyy
 
 **Breaking Changes**
 
+- App API and MCP tools: All endpoints and tools with group data now return only `id` and `name` for
+  each group instead of the full group data, so `description`, `visibility`, `autoAccept`, `isDefault`
+  and `isAutoManaged` were removed. All these properties were already optional.
 - MCP: `esi_request` now always contains the result of ESI under the key `body`; previously, the key 
   `result` was used for scalar values, while all other values were returned at the top level.
 - MCP: `find_players` and `find_characters` are now paginated (cursor-based).

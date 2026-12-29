@@ -178,6 +178,7 @@ class Player implements \JsonSerializable
         bool $withNameChanges = false,
         bool $withEsiTokens = false,
         bool $withoutInternalInfo = false,
+        bool $minimalGroupInfo = false,
     ): array {
         if ($minimum) {
             return [
@@ -192,7 +193,7 @@ class Player implements \JsonSerializable
             'characters' => array_map(function (Character $character) use ($withNameChanges, $withEsiTokens) {
                 return $character->jsonSerialize(false, true, $withNameChanges, $withEsiTokens);
             }, $this->getCharacters()),
-            'groups' => $this->getGroups(),
+            'groups' => array_map(fn(Group $group) => $group->jsonSerialize($minimalGroupInfo), $this->getGroups()),
         ];
 
         if (!$withoutInternalInfo) {

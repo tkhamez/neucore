@@ -73,11 +73,6 @@ class CharacterTools
                         'properties' => [
                             'id' => ['type' => 'integer'],
                             'name' => ['type' => 'string'],
-                            'description' => ['type' => ['string', 'null']],
-                            'visibility' => ['type' => 'integer'],
-                            'autoAccept' => ['type' => 'boolean'],
-                            'isDefault' => ['type' => 'boolean'],
-                            'isAutoManaged' => ['type' => 'boolean'],
                         ],
                         'required' => ['id', 'name'],
                     ],

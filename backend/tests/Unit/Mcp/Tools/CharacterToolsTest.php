@@ -421,8 +421,8 @@ class CharacterToolsTest extends TestCase
         $player->method('jsonSerialize')->willReturn([
             'id' => 1,
             'name' => 'Test Player',
-            'characters' => [],
-            'groups' => [],
+            'characters' => [['id' => 100, 'name' => 'Test Char', 'main' => true]],
+            'groups' => [['id' => 1, 'name' => 'Test Group']],
         ]);
 
         $this->repositoryFactory

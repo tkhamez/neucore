@@ -100,9 +100,7 @@ class GroupControllerTest extends WebTestCase
         $this->assertSame($body1, $body2);
 
         $this->assertSame([
-            ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group1Id, 'name' => 'g1'],
         ], $body1);
     }
 
@@ -140,9 +138,7 @@ class GroupControllerTest extends WebTestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertSame([
-            ['id' => $this->group0Id, 'name' => 'g0', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group0Id, 'name' => 'g0'],
         ], $this->parseJsonBody($response));
     }
 
@@ -185,9 +181,7 @@ class GroupControllerTest extends WebTestCase
         $expected = [[
             'character' => ['id' => 123, 'name' => 'C1', 'corporation' => null],
             'groups' => [
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group1Id, 'name' => 'g1'],
             ],
             'deactivated' => 'no',
         ], [
@@ -197,12 +191,8 @@ class GroupControllerTest extends WebTestCase
                 ],
             ]],
             'groups' => [
-                ['id' => $this->group0Id, 'name' => 'g0', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group0Id, 'name' => 'g0'],
+                ['id' => $this->group1Id, 'name' => 'g1'],
             ],
             'deactivated' => 'no',
         ]];
@@ -235,9 +225,7 @@ class GroupControllerTest extends WebTestCase
         $expected = [[
             'character' => ['id' => 123, 'name' => 'C1', 'corporation' => null],
             'groups' => [
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group1Id, 'name' => 'g1'],
             ],
             'deactivated' => 'no',
         ], [
@@ -282,9 +270,7 @@ class GroupControllerTest extends WebTestCase
         $expected = [[
             'character' => ['id' => 123, 'name' => 'C1', 'corporation' => null],
             'groups' => [
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group1Id, 'name' => 'g1'],
             ],
             'deactivated' => 'no',
         ], [
@@ -294,12 +280,8 @@ class GroupControllerTest extends WebTestCase
                 ],
             ]],
             'groups' => [
-                ['id' => $this->group0Id, 'name' => 'g0', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group0Id, 'name' => 'g0'],
+                ['id' => $this->group1Id, 'name' => 'g1'],
             ],
             'deactivated' => 'soon',
         ]];
@@ -362,12 +344,8 @@ class GroupControllerTest extends WebTestCase
         $this->assertEquals(200, $response->getStatusCode());
 
         $this->assertSame([
-            ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
-            ['id' => $this->group4Id, 'name' => 'g4', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group1Id, 'name' => 'g1'],
+            ['id' => $this->group4Id, 'name' => 'g4'],
         ], $this->parseJsonBody($response));
     }
 
@@ -409,21 +387,13 @@ class GroupControllerTest extends WebTestCase
 
         $expected = [[
             'id' => 500, 'name' => 'five', 'ticker' => '-5-', 'groups' => [
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
-                ['id' => $this->group4Id, 'name' => 'g4', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group1Id, 'name' => 'g1'],
+                ['id' => $this->group4Id, 'name' => 'g4'],
             ],
         ], [
             'id' => 501, 'name' => 'f1', 'ticker' => '-51-', 'groups' => [
-                ['id' => $this->group0Id, 'name' => 'g0', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
-                ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group0Id, 'name' => 'g0'],
+                ['id' => $this->group1Id, 'name' => 'g1'],
             ],
         ]];
         $this->assertSame($expected, $body);
@@ -485,12 +455,8 @@ class GroupControllerTest extends WebTestCase
         $this->assertEquals(200, $response->getStatusCode());
 
         $this->assertSame([
-            ['id' => $this->group4Id, 'name' => 'g4', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
-            ['id' => $this->group5Id, 'name' => 'g5', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group4Id, 'name' => 'g4'],
+            ['id' => $this->group5Id, 'name' => 'g5'],
         ], $this->parseJsonBody($response));
     }
 
@@ -532,21 +498,13 @@ class GroupControllerTest extends WebTestCase
 
         $expected = [[
             'id' => 100, 'name' => 'one', 'ticker' => '-1-', 'groups' => [
-                ['id' => $this->group4Id, 'name' => 'g4', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
-                ['id' => $this->group5Id, 'name' => 'g5', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group4Id, 'name' => 'g4'],
+                ['id' => $this->group5Id, 'name' => 'g5'],
             ],
         ], [
             'id' => 101, 'name' => 'o1', 'ticker' => '-11-', 'groups' => [
-                ['id' => $this->group0Id, 'name' => 'g0', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
-                ['id' => $this->group4Id, 'name' => 'g4', 'description' => null,
-                    'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                    'isDefault' => false, 'isAutoManaged' => null],
+                ['id' => $this->group0Id, 'name' => 'g0'],
+                ['id' => $this->group4Id, 'name' => 'g4'],
             ],
         ]];
         $this->assertSame($expected, $body);
@@ -583,9 +541,7 @@ class GroupControllerTest extends WebTestCase
 
         $body = $this->parseJsonBody($response);
         $this->assertSame([
-            ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group1Id, 'name' => 'g1'],
         ], $body);
     }
 
@@ -609,15 +565,9 @@ class GroupControllerTest extends WebTestCase
 
         $body = $this->parseJsonBody($response);
         $this->assertSame([
-            ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
-            ['id' => $this->group4Id, 'name' => 'g4', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
-            ['id' => $this->group5Id, 'name' => 'g5', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group1Id, 'name' => 'g1'],
+            ['id' => $this->group4Id, 'name' => 'g4'],
+            ['id' => $this->group5Id, 'name' => 'g5'],
         ], $body);
     }
 
@@ -761,12 +711,8 @@ class GroupControllerTest extends WebTestCase
         $response2 = $this->runApp('GET', '/api/app/v1/groups/789', null, $headers);
         $this->assertEquals(200, $response2->getStatusCode());
         $this->assertSame([
-            ['id' => $this->group0Id, 'name' => 'g0', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
-            ['id' => $this->group1Id, 'name' => 'g1', 'description' => null,
-                'visibility' => Group::VISIBILITY_PRIVATE, 'autoAccept' => false,
-                'isDefault' => false, 'isAutoManaged' => null],
+            ['id' => $this->group0Id, 'name' => 'g0'],
+            ['id' => $this->group1Id, 'name' => 'g1'],
         ], $this->parseJsonBody($response2));
     }
 

@@ -143,10 +143,21 @@ class PlayerTest extends TestCase
             json_decode((string) json_encode($play->jsonSerialize(withoutInternalInfo: true)), true),
         );
 
-        $play->setPassword('123456');
         $expected5 = $expected1;
-        $expected5['hasPassword'] = true;
-        $this->assertSame($expected5, json_decode((string) json_encode($play), true));
+        unset($expected5['groups'][0]['description']);
+        unset($expected5['groups'][0]['visibility']);
+        unset($expected5['groups'][0]['autoAccept']);
+        unset($expected5['groups'][0]['isDefault']);
+        unset($expected5['groups'][0]['isAutoManaged']);
+        $this->assertSame(
+            $expected5,
+            json_decode((string) json_encode($play->jsonSerialize(minimalGroupInfo: true)), true),
+        );
+
+        $play->setPassword('123456');
+        $expected6 = $expected1;
+        $expected6['hasPassword'] = true;
+        $this->assertSame($expected6, json_decode((string) json_encode($play), true));
     }
 
     public function testToString()
