@@ -21,7 +21,7 @@ class TrackingTools
 
     /**
      * @param int $corporationId The corporation ID
-     * @param array<string, mixed> $filter Filter criteria for corporation member tracking
+     * @param array<string, mixed> $filter
      * @return array<string, mixed>[]
      */
     #[McpTool(
@@ -35,6 +35,7 @@ class TrackingTools
         #[Schema(
             definition: [
                 'type' => 'object',
+                'description' => 'Filter criteria for corporation member tracking',
                 'properties' => [
                     'active' => ['type' => 'integer', 'description' => 'Maximum age of active members in days'],
                     'inactive' => ['type' => 'integer', 'description' => 'Maximum age of inactive members in days'],
@@ -48,7 +49,6 @@ class TrackingTools
                     'mailCount' => ['type' => 'integer', 'description' => 'Minimum number of missing character mails'],
                 ],
             ],
-            description: 'Filter criteria for corporation member tracking',
         )]
         array $filter = [],
     ): array {
