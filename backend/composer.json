@@ -33,7 +33,7 @@
         "mcp/sdk": "^0.9.0",
         "monolog/monolog": "^3.8",
         "paragonie/sodium_compat": "^2.0",
-        "php-di/php-di": "^7.0",
+        "php-di/php-di": "^7.1",
         "php-di/slim-bridge": "^3.0",
         "psr/container": "^2.0",
         "psr/http-client": "^1.0",
@@ -54,7 +54,7 @@
         "tkhamez/eve-sso": "^6.2",
         "tkhamez/neucore-plugin": "^6.3",
         "tkhamez/slim-role-auth": "^6.1",
-        "zircote/swagger-php": "^5.0"
+        "zircote/swagger-php": "^5.8"
     },
     "require-dev": {
         "arokettu/composer-license-manager": "^1.2",
@@ -130,6 +130,9 @@
                   "tkhamez/neucore-plugin",
                   "tkhamez/slim-role-auth"
                 ]
+            },
+            "advisories": {
+                "ignore": ["web-token/jwt-library"]
             }
         }
     },
