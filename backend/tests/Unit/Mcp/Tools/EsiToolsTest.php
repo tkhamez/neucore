@@ -6,7 +6,16 @@ namespace Tests\Unit\Mcp\Tools;
 
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
+use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\ReferenceHandler;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\JsonRpc\Response;
+use Mcp\Schema\Request\CallToolRequest;
+use Mcp\Schema\Result\CallToolResult;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\CallToolHandler;
+use Mcp\Server\Session\SessionInterface;
 use Neucore\Data\EsiErrorLimit;
 use Neucore\Data\EsiRateLimit;
 use Neucore\Entity\Character;
@@ -27,6 +36,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
+use Psr\Log\NullLogger;
+use Symfony\Component\Uid\Uuid;
 
 class EsiToolsTest extends TestCase
 {
@@ -89,7 +100,7 @@ class EsiToolsTest extends TestCase
 
         $result = $this->tools->esiRequest(12345, '/characters/12345');
 
-        self::assertSame(['result' => 'data'], $result);
+        self::assertSame(['body' => ['result' => 'data']], $result);
         self::assertArrayNotHasKey('x-pages', $result);
     }
 
@@ -124,7 +135,7 @@ class EsiToolsTest extends TestCase
 
         $result = $this->tools->esiRequest(12345, '/corporations/1/blueprints', 'POST', (string) json_encode(['count' => 5]));
 
-        self::assertSame(['created' => true], $result);
+        self::assertSame(['body' => ['created' => true]], $result);
     }
 
     #[Test]
@@ -150,7 +161,31 @@ class EsiToolsTest extends TestCase
 
         $result = $this->tools->esiRequest(12345, '/characters/12345', 'GET', null, '2025-06-15');
 
-        self::assertSame([], $result);
+        self::assertSame(['body' => []], $result);
+    }
+
+    #[Test]
+    public function testEsiRequest_success_withArrayResponse(): void
+    {
+        $character = $this->createCharacterWithToken(valid: true);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getContents')->willReturn(json_encode([1, 2, 3]));
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')->willReturn([]);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->esiClient
+            ->method('request')
+            ->willReturn($response);
+
+        $result = $this->tools->esiRequest(12345, '/characters/12345/assets');
+
+        self::assertSame(['body' => [1, 2, 3]], $result);
     }
 
     #[Test]
@@ -177,8 +212,8 @@ class EsiToolsTest extends TestCase
         $result = $this->tools->esiRequest(12345, '/characters/12345');
 
         self::assertSame([
-            'result' => 'data',
-            'x-pages' => '5',
+            'body' => ['result' => 'data'],
+            'x-pages' => 5,
         ], $result);
     }
 
@@ -204,7 +239,7 @@ class EsiToolsTest extends TestCase
 
         $result = $this->tools->esiRequest(12345, '/characters/12345/wallet');
 
-        self::assertSame(['result' => 1234567.89], $result);
+        self::assertSame(['body' => 1234567.89], $result);
     }
 
     #[Test]
@@ -230,7 +265,7 @@ class EsiToolsTest extends TestCase
 
         $result = $this->tools->esiRequest(12345, '/characters/12345/wallet');
 
-        self::assertSame(['result' => null], $result);
+        self::assertSame(['body' => null], $result);
     }
 
     #[Test]
@@ -573,6 +608,69 @@ class EsiToolsTest extends TestCase
 
         // Empty body should fail to decode
         $this->tools->esiRequest(12345, '/characters/12345');
+    }
+
+    #[Test]
+    public function testEsiRequest_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $character = $this->createCharacterWithToken(valid: true);
+        $response = $this->createMock(ResponseInterface::class);
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getContents')->willReturn(json_encode(['result' => 'data']));
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+        $response->method('getHeader')->willReturn([]);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->esiClient
+            ->method('request')
+            ->willReturn($response);
+
+        // Extract outputSchema from the McpTool attribute
+        $reflection = new \ReflectionMethod(EsiTools::class, 'esiRequest');
+        $attributes = $reflection->getAttributes(McpTool::class);
+        self::assertNotEmpty($attributes, 'esiRequest has no McpTool attribute');
+        $toolAttribute = $attributes[0]->newInstance();
+        self::assertNotNull($toolAttribute->outputSchema, 'esiRequest has no outputSchema');
+
+        // Build a registry with the tool registered
+        $registry = new Registry(logger: new NullLogger());
+        $tool = new Tool(
+            name: 'esi_request',
+            title: null,
+            inputSchema: ['type' => 'object', 'properties' => []],
+            description: null,
+            annotations: null,
+            outputSchema: $toolAttribute->outputSchema,
+        );
+        $registry->registerTool($tool, [$this->tools, 'esiRequest']);
+
+        // Create the CallToolHandler and invoke it
+        $handler = new CallToolHandler(
+            registry: $registry,
+            referenceHandler: new ReferenceHandler(),
+            logger: new NullLogger(),
+        );
+
+        $request = (new CallToolRequest('esi_request', [
+            'characterId' => 12345,
+            'path' => '/characters/12345',
+        ]))
+            ->withId(1)
+            ->withMeta(['io.modelcontextprotocol/protocolVersion' => '2026-07-28']);
+        $session = $this->createMock(SessionInterface::class);
+        $session->method('getId')->willReturn(Uuid::v4());
+
+        $response = $handler->handle($request, $session);
+
+        // If output validation fails, the SDK returns an error CallToolResult
+        self::assertInstanceOf(Response::class, $response);
+        $result = $response->result;
+        self::assertInstanceOf(CallToolResult::class, $result);
+        self::assertFalse($result->isError, 'Tool call should not be an error. Content: ' . json_encode($result->content));
     }
 
     private function createCharacterWithToken(bool $valid): Character

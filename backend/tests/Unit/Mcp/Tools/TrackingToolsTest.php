@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp\Tools;
 
+use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\ReferenceHandler;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\JsonRpc\Response;
+use Mcp\Schema\Request\CallToolRequest;
+use Mcp\Schema\Result\CallToolResult;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\CallToolHandler;
+use Mcp\Server\Session\SessionInterface;
 use Neucore\Entity\Corporation;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
@@ -15,6 +24,8 @@ use Neucore\Service\AppAuth;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Uid\Uuid;
 
 class TrackingToolsTest extends TestCase
 {
@@ -497,6 +508,65 @@ class TrackingToolsTest extends TestCase
             ['id' => 1, 'name' => 'Member 1'],
             ['id' => 2, 'name' => 'Member 2'],
         ], $result);
+    }
+
+    #[Test]
+    public function testGetMemberTracking_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $corporation = $this->createMock(Corporation::class);
+        $member = $this->createMock(CorporationMember::class);
+        $member->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'Member 1']);
+
+        $repository = $this->createMock(CorporationMemberRepository::class);
+        $repository->method('resetCriteria');
+        $repository->method('findMatching')->willReturn([$member]);
+
+        $this->repositoryFactory
+            ->method('getCorporationRepository')
+            ->willReturn($this->createCorporationRepository($corporation));
+        $this->repositoryFactory
+            ->method('getCorporationMemberRepository')
+            ->willReturn($repository);
+
+        // Extract outputSchema from the McpTool attribute
+        $reflection = new \ReflectionMethod(TrackingTools::class, 'getMemberTracking');
+        $attributes = $reflection->getAttributes(McpTool::class);
+        self::assertNotEmpty($attributes, 'getMemberTracking has no McpTool attribute');
+        $toolAttribute = $attributes[0]->newInstance();
+        self::assertNotNull($toolAttribute->outputSchema, 'getMemberTracking has no outputSchema');
+
+        // Build a registry with the tool registered
+        $registry = new Registry(logger: new NullLogger());
+        $tool = new Tool(
+            name: 'get_member_tracking',
+            title: null,
+            inputSchema: ['type' => 'object', 'properties' => []],
+            description: null,
+            annotations: null,
+            outputSchema: $toolAttribute->outputSchema,
+        );
+        $registry->registerTool($tool, [$this->tools, 'getMemberTracking']);
+
+        // Create the CallToolHandler and invoke it
+        $handler = new CallToolHandler(
+            registry: $registry,
+            referenceHandler: new ReferenceHandler(),
+            logger: new NullLogger(),
+        );
+
+        $request = (new CallToolRequest('get_member_tracking', ['corporationId' => 100]))
+            ->withId(1)
+            ->withMeta(['io.modelcontextprotocol/protocolVersion' => '2026-07-28']);
+        $session = $this->createMock(SessionInterface::class);
+        $session->method('getId')->willReturn(Uuid::v4());
+
+        $response = $handler->handle($request, $session);
+
+        // If output validation fails, the SDK returns an error CallToolResult
+        self::assertInstanceOf(Response::class, $response);
+        $result = $response->result;
+        self::assertInstanceOf(CallToolResult::class, $result);
+        self::assertFalse($result->isError, 'Tool call should not be an error. Content: ' . json_encode($result->content));
     }
 
     private function createCorporationRepository(?Corporation $corporation): CorporationRepository

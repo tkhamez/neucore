@@ -6,7 +6,16 @@ namespace Tests\Unit\Mcp\Tools;
 
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\ReferenceHandler;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\JsonRpc\Response;
+use Mcp\Schema\Request\CallToolRequest;
+use Mcp\Schema\Result\CallToolResult;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\CallToolHandler;
+use Mcp\Server\Session\SessionInterface;
 use Neucore\Entity\App;
 use Neucore\Entity\Character;
 use Neucore\Entity\Player;
@@ -19,6 +28,8 @@ use Neucore\Service\CursorPager;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Uid\Uuid;
 
 class CharacterToolsTest extends TestCase
 {
@@ -398,6 +409,109 @@ class CharacterToolsTest extends TestCase
         self::expectExceptionMessage('Forbidden');
 
         $tools->getCharacter(12345);
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testGetPlayer_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $player = $this->createPlayer(1, ['id' => 1, 'name' => 'Test Player']);
+
+        $this->repositoryFactory
+            ->method('getPlayerRepository')
+            ->willReturn($this->createPlayerRepository($player));
+
+        $this->assertOutputSchemaValid('getPlayer', 'get_player', ['playerId' => 1]);
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testFindPlayers_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $player = $this->createPlayer(1, ['id' => 1, 'name' => 'Test Player']);
+        $this->mockPlayerSearch([$player]);
+
+        $this->assertOutputSchemaValid('findPlayers', 'find_players', ['name' => 'Test']);
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testFindCharacters_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $character = $this->createCharacter(12345, ['id' => 12345, 'name' => 'Test Character']);
+        $this->mockCharacterSearch([$character]);
+
+        $this->assertOutputSchemaValid('findCharacters', 'find_characters', ['name' => 'Test']);
+    }
+
+    /**
+     * @throws \ReflectionException
+     */
+    #[Test]
+    public function testGetCharacter_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $character = $this->createMock(Character::class);
+        $character->method('getPlayer')->willReturn($this->createPlayer(1));
+        $character->method('jsonSerialize')->willReturn(['id' => 12345, 'name' => 'Test Character']);
+
+        $this->repositoryFactory
+            ->method('getCharacterRepository')
+            ->willReturn($this->createCharacterRepository($character));
+
+        $this->assertOutputSchemaValid('getCharacter', 'get_character', ['characterId' => 12345]);
+    }
+
+    /**
+     * @param array<string, mixed> $arguments
+     * @throws \ReflectionException
+     */
+    private function assertOutputSchemaValid(string $methodName, string $toolName, array $arguments): void
+    {
+        // Extract outputSchema from the McpTool attribute
+        $reflection = new \ReflectionMethod(CharacterTools::class, $methodName);
+        $attributes = $reflection->getAttributes(McpTool::class);
+        self::assertNotEmpty($attributes, "$methodName has no McpTool attribute");
+        $toolAttribute = $attributes[0]->newInstance();
+        self::assertNotNull($toolAttribute->outputSchema, "$methodName has no outputSchema");
+
+        // Build a registry with the tool registered
+        $registry = new Registry(logger: new NullLogger());
+        $tool = new Tool(
+            name: $toolName,
+            title: null,
+            inputSchema: ['type' => 'object', 'properties' => []],
+            description: null,
+            annotations: null,
+            outputSchema: $toolAttribute->outputSchema,
+        );
+        $registry->registerTool($tool, [$this->tools, $methodName]);
+
+        // Create the CallToolHandler and invoke it
+        $handler = new CallToolHandler(
+            registry: $registry,
+            referenceHandler: new ReferenceHandler(),
+            logger: new NullLogger(),
+        );
+
+        $request = (new CallToolRequest($toolName, $arguments))
+            ->withId(1)
+            ->withMeta(['io.modelcontextprotocol/protocolVersion' => '2026-07-28']);
+        $session = $this->createMock(SessionInterface::class);
+        $session->method('getId')->willReturn(Uuid::v4());
+
+        $response = $handler->handle($request, $session);
+
+        // If output validation fails, the SDK returns an error CallToolResult
+        self::assertInstanceOf(Response::class, $response);
+        $result = $response->result;
+        self::assertInstanceOf(CallToolResult::class, $result);
+        self::assertFalse($result->isError, "Tool call should not be an error. Content: " . json_encode($result->content));
     }
 
     private function createTools(AppAuth $appAuth): CharacterTools

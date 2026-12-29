@@ -28,6 +28,7 @@ class TrackingTools
         name: 'get_member_tracking',
         description: 'Get member tracking data for a corporation, if it is available on Neucore.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'array', 'items' => ['type' => 'object']],
     )]
     public function getMemberTracking(
         int $corporationId,

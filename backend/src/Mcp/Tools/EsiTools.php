@@ -45,6 +45,14 @@ class EsiTools
             . 'Some static data now requires the SDE instead of ESI; see neucore://doc/sde or the '
             . 'get_documentation tool (topic: sde).',
         annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: true, openWorldHint: true),
+        outputSchema: [
+            'type' => 'object',
+            'properties' => [
+                'body' => ['type' => ['object', 'array', 'string', 'number', 'boolean', 'null']],
+                'x-pages' => ['type' => ['integer']],
+            ],
+            'required' => ['body'],
+        ],
     )]
     public function esiRequest(
         int $characterId,
@@ -138,19 +146,17 @@ class EsiTools
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new ToolCallException('Failed to decode body.');
         }
-        if (!is_array($decoded)) {
-            $decoded = ['result' => $decoded];
-        }
+
+        $result = ['body' => $decoded];
 
         // Add value from X-Pages header to the result.
         // Note: The new cursor based pagination already includes the
         // before and after tokens in the body.
-        $content = $decoded;
         $page = $response->getHeader(EsiClient::HEADER_PAGES)[0] ?? '';
         if ($page !== '') {
-            $content = array_merge($content, ['x-pages' => $page]);
+            $result['x-pages'] = (int) $page;
         }
 
-        return $content;
+        return $result;
     }
 }

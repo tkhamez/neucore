@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp\Tools;
 
+use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\ReferenceHandler;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\JsonRpc\Response;
+use Mcp\Schema\Request\CallToolRequest;
+use Mcp\Schema\Result\CallToolResult;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\CallToolHandler;
+use Mcp\Server\Session\SessionInterface;
 use Neucore\Data\ServiceAccount;
 use Neucore\Entity\App;
 use Neucore\Entity\Player;
@@ -16,6 +25,8 @@ use Neucore\Service\PluginLoader;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Uid\Uuid;
 
 class ServiceToolsTest extends TestCase
 {
@@ -114,6 +125,61 @@ class ServiceToolsTest extends TestCase
         self::expectExceptionMessage('Player not found');
 
         $this->tools->getServiceAccounts(99999);
+    }
+
+    #[Test]
+    public function testGetServiceAccounts_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $player = $this->createMock(Player::class);
+        $account = new ServiceAccount(1, 'S1', 4, 101, 'u1', 'Active', 'Account 1');
+
+        $this->pluginService
+            ->method('getActiveServiceAccounts')
+            ->willReturn([$account]);
+
+        $this->repositoryFactory
+            ->method('getPlayerRepository')
+            ->willReturn($this->createPlayerRepository($player));
+
+        // Extract outputSchema from the McpTool attribute
+        $reflection = new \ReflectionMethod(ServiceTools::class, 'getServiceAccounts');
+        $attributes = $reflection->getAttributes(McpTool::class);
+        self::assertNotEmpty($attributes, 'getServiceAccounts has no McpTool attribute');
+        $toolAttribute = $attributes[0]->newInstance();
+        self::assertNotNull($toolAttribute->outputSchema, 'getServiceAccounts has no outputSchema');
+
+        // Build a registry with the tool registered
+        $registry = new Registry(logger: new NullLogger());
+        $tool = new Tool(
+            name: 'get_service_accounts',
+            title: null,
+            inputSchema: ['type' => 'object', 'properties' => []],
+            description: null,
+            annotations: null,
+            outputSchema: $toolAttribute->outputSchema,
+        );
+        $registry->registerTool($tool, [$this->tools, 'getServiceAccounts']);
+
+        // Create the CallToolHandler and invoke it
+        $handler = new CallToolHandler(
+            registry: $registry,
+            referenceHandler: new ReferenceHandler(),
+            logger: new NullLogger(),
+        );
+
+        $request = (new CallToolRequest('get_service_accounts', ['playerId' => 4]))
+            ->withId(1)
+            ->withMeta(['io.modelcontextprotocol/protocolVersion' => '2026-07-28']);
+        $session = $this->createMock(SessionInterface::class);
+        $session->method('getId')->willReturn(Uuid::v4());
+
+        $response = $handler->handle($request, $session);
+
+        // If output validation fails, the SDK returns an error CallToolResult
+        self::assertInstanceOf(Response::class, $response);
+        $result = $response->result;
+        self::assertInstanceOf(CallToolResult::class, $result);
+        self::assertFalse($result->isError, 'Tool call should not be an error. Content: ' . json_encode($result->content));
     }
 
     private function createTools(AppAuth $appAuth): ServiceTools

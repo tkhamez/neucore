@@ -23,6 +23,7 @@ class AffiliationTools
         name: 'get_corporation',
         description: 'Get a corporation with its alliance, if it is available on Neucore.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'object'],
     )]
     public function getCorporation(int $corporationId): array
     {
@@ -42,6 +43,7 @@ class AffiliationTools
         name: 'get_alliance',
         description: 'Get an alliance, if it is available on Neucore.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'object'],
     )]
     public function getAlliance(int $allianceId): array
     {

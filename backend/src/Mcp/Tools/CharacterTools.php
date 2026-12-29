@@ -32,6 +32,7 @@ class CharacterTools
         description: 'Get a player (Neucore account) with all characters that they added '
             . '(including their corporation and its alliance) and Neucore their groups.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'object'],
     )]
     public function getPlayer(int $playerId): array
     {
@@ -61,6 +62,13 @@ class CharacterTools
             . 'The result is paginated: pass the returned nextCursor as cursor '
             . 'to get the next page. nextCursor is null when there are no more results.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: [
+            'type' => 'object',
+            'properties' => [
+                'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+                'nextCursor' => ['type' => ['string', 'null']],
+            ],
+        ],
     )]
     public function findPlayers(
         string $name,
@@ -102,6 +110,13 @@ class CharacterTools
             . 'The result is paginated: pass the returned nextCursor as cursor '
             . 'to get the next page. nextCursor is null when there are no more results.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: [
+            'type' => 'object',
+            'properties' => [
+                'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+                'nextCursor' => ['type' => ['string', 'null']],
+            ],
+        ],
     )]
     public function findCharacters(
         string $name,
@@ -143,6 +158,7 @@ class CharacterTools
             . 'their corporation and its alliance and the Neucore player ID, '
             . 'if it is available on Neucore.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'object'],
     )]
     public function getCharacter(int $characterId): array
     {

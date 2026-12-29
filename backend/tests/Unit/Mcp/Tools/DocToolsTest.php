@@ -4,10 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp\Tools;
 
+use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\ReferenceHandler;
 use Mcp\Exception\ToolCallException;
+use Mcp\Schema\JsonRpc\Response;
+use Mcp\Schema\Request\CallToolRequest;
+use Mcp\Schema\Result\CallToolResult;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\CallToolHandler;
+use Mcp\Server\Session\SessionInterface;
 use Neucore\Mcp\Resources\DocResources;
 use Neucore\Mcp\Tools\DocTools;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Uid\Uuid;
 
 class DocToolsTest extends TestCase
 {
@@ -86,5 +98,49 @@ class DocToolsTest extends TestCase
         $this->expectExceptionMessage('Unknown documentation topic "unknown"');
 
         $this->docTools->getDocumentation('unknown');
+    }
+
+    #[Test]
+    public function testGetDocumentation_outputSchemaValidationViaCallToolHandler(): void
+    {
+        // Extract outputSchema from the McpTool attribute
+        $reflection = new \ReflectionMethod(DocTools::class, 'getDocumentation');
+        $attributes = $reflection->getAttributes(McpTool::class);
+        self::assertNotEmpty($attributes, 'getDocumentation has no McpTool attribute');
+        $toolAttribute = $attributes[0]->newInstance();
+        self::assertNotNull($toolAttribute->outputSchema, 'getDocumentation has no outputSchema');
+
+        // Build a registry with the tool registered
+        $registry = new Registry(logger: new NullLogger());
+        $tool = new Tool(
+            name: 'get_documentation',
+            title: null,
+            inputSchema: ['type' => 'object', 'properties' => []],
+            description: null,
+            annotations: null,
+            outputSchema: $toolAttribute->outputSchema,
+        );
+        $registry->registerTool($tool, [$this->docTools, 'getDocumentation']);
+
+        // Create the CallToolHandler and invoke it
+        $handler = new CallToolHandler(
+            registry: $registry,
+            referenceHandler: new ReferenceHandler(),
+            logger: new NullLogger(),
+        );
+
+        $request = (new CallToolRequest('get_documentation', []))
+            ->withId(1)
+            ->withMeta(['io.modelcontextprotocol/protocolVersion' => '2026-07-28']);
+        $session = $this->createMock(SessionInterface::class);
+        $session->method('getId')->willReturn(Uuid::v4());
+
+        $response = $handler->handle($request, $session);
+
+        // If output validation fails, the SDK returns an error CallToolResult
+        self::assertInstanceOf(Response::class, $response);
+        $result = $response->result;
+        self::assertInstanceOf(CallToolResult::class, $result);
+        self::assertFalse($result->isError, 'Tool call should not be an error. Content: ' . json_encode($result->content));
     }
 }

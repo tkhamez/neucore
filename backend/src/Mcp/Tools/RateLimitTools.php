@@ -31,6 +31,7 @@ class RateLimitTools
             . 'instead of hitting a limit mid-batch. Null means the limit is not configured '
             . 'or not currently tracked.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'object'],
     )]
     public function getRateLimits(): array
     {

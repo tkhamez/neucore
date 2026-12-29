@@ -23,6 +23,8 @@ dd mm yyyy
 
 **Breaking Changes**
 
+- MCP: `esi_request` now always contains the result of ESI under the key `body`; previously, the key 
+  `result` was used for scalar values, while all other values were returned at the top level.
 - MCP: `find_players` and `find_characters` are now paginated (cursor-based).
   The tools no longer return a flat list of results; instead, each call returns `items` and `nextCursor`.
 - MCP: The six documentation tools (`doc_esi`, `doc_esi_rate_limits`, `doc_esi_pagination`,
@@ -33,6 +35,7 @@ dd mm yyyy
 
 **Improvements**
 
+- MCP: All tools now describe the output schema.
 - Accessibility has been improved, with a focus on keyboard navigation, screen readers, structure and contrast - 
   but there's still more work to be done on this; see [accessibility-analysis.md](doc/accessibility-analysis.md).
 - The “Player accounts ...” lists on the “User Administration” page are now paginated.

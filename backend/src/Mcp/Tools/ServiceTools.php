@@ -28,6 +28,7 @@ class ServiceTools
         name: 'get_service_accounts',
         description: 'Get all service accounts from active Neucore plugins for a player.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
+        outputSchema: ['type' => 'array', 'items' => ['type' => 'object']],
     )]
     public function getServiceAccounts(int $playerId): array
     {

@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp\Tools;
 
+use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\ReferenceHandler;
+use Mcp\Schema\JsonRpc\Response;
+use Mcp\Schema\Request\CallToolRequest;
+use Mcp\Schema\Result\CallToolResult;
+use Mcp\Schema\Tool;
+use Mcp\Server\Handler\Request\CallToolHandler;
+use Mcp\Server\Session\SessionInterface;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\Tools\RateLimitTools;
@@ -13,6 +22,8 @@ use Neucore\Service\RateLimitState;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Uid\Uuid;
 
 class RateLimitToolsTest extends TestCase
 {
@@ -199,6 +210,53 @@ class RateLimitToolsTest extends TestCase
 
         self::assertSame(1000, $result['app']['max_requests_per_window']);
         self::assertSame(60, $result['app']['window_seconds']);
+    }
+
+    #[Test]
+    public function testGetRateLimits_outputSchemaValidationViaCallToolHandler(): void
+    {
+        $this->givenConfig('1000', '60', '1');
+        $this->givenState(['remain' => 42, 'reset' => 12.5]);
+
+        // Extract outputSchema from the McpTool attribute
+        $reflection = new \ReflectionMethod(RateLimitTools::class, 'getRateLimits');
+        $attributes = $reflection->getAttributes(McpTool::class);
+        self::assertNotEmpty($attributes, 'getRateLimits has no McpTool attribute');
+        $toolAttribute = $attributes[0]->newInstance();
+        self::assertNotNull($toolAttribute->outputSchema, 'getRateLimits has no outputSchema');
+
+        // Build a registry with the tool registered
+        $registry = new Registry(logger: new NullLogger());
+        $tool = new Tool(
+            name: 'get_rate_limits',
+            title: null,
+            inputSchema: ['type' => 'object', 'properties' => []],
+            description: null,
+            annotations: null,
+            outputSchema: $toolAttribute->outputSchema,
+        );
+        $registry->registerTool($tool, [$this->tools, 'getRateLimits']);
+
+        // Create the CallToolHandler and invoke it
+        $handler = new CallToolHandler(
+            registry: $registry,
+            referenceHandler: new ReferenceHandler(),
+            logger: new NullLogger(),
+        );
+
+        $request = (new CallToolRequest('get_rate_limits', []))
+            ->withId(1)
+            ->withMeta(['io.modelcontextprotocol/protocolVersion' => '2026-07-28']);
+        $session = $this->createMock(SessionInterface::class);
+        $session->method('getId')->willReturn(Uuid::v4());
+
+        $response = $handler->handle($request, $session);
+
+        // If output validation fails, the SDK returns an error CallToolResult
+        self::assertInstanceOf(Response::class, $response);
+        $result = $response->result;
+        self::assertInstanceOf(CallToolResult::class, $result);
+        self::assertFalse($result->isError, 'Tool call should not be an error. Content: ' . json_encode($result->content));
     }
 
     private function givenConfig(string $maxRequests, string $resetTime, string $active): void

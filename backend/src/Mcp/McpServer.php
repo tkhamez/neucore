@@ -150,6 +150,7 @@ class McpServer
                     title: $tool->title,
                     description: $tool->description,
                     annotations: $tool->annotations,
+                    outputSchema: $tool->outputSchema,
                 );
             }
 
