@@ -515,7 +515,20 @@ class TrackingToolsTest extends TestCase
     {
         $corporation = $this->createMock(Corporation::class);
         $member = $this->createMock(CorporationMember::class);
-        $member->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'Member 1']);
+        $member->method('jsonSerialize')->willReturn([
+            'id' => 1,
+            'name' => 'Member 1',
+            'location' => null,
+            'logoffDate' => null,
+            'logonDate' => null,
+            'shipType' => null,
+            'startDate' => null,
+            'missingCharacterMailSentDate' => null,
+            'missingCharacterMailSentResult' => null,
+            'missingCharacterMailSentNumber' => null,
+            'character' => null,
+            'player' => null,
+        ]);
 
         $repository = $this->createMock(CorporationMemberRepository::class);
         $repository->method('resetCriteria');

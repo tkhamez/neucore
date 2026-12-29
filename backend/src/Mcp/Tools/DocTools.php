@@ -72,7 +72,10 @@ class DocTools
         . 'overview of all topics, or with a topic key for the full documentation of that topic. The same '
         . 'documentation is available as MCP resources under neucore://doc/.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'object'],
+        outputSchema: [
+            'type' => 'object',
+            'description' => 'Documentation overview (when called without topic) or full documentation content (when called with a topic). The structure varies depending on the topic.',
+        ],
     )]
     public function getDocumentation(?string $topic = null): array
     {

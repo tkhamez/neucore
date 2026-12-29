@@ -31,7 +31,43 @@ class RateLimitTools
             . 'instead of hitting a limit mid-batch. Null means the limit is not configured '
             . 'or not currently tracked.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'object'],
+        outputSchema: [
+            'type' => 'object',
+            'properties' => [
+                'app' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'configured' => ['type' => 'boolean'],
+                        'active' => ['type' => 'boolean'],
+                        'max_requests_per_window' => ['type' => ['integer', 'null']],
+                        'window_seconds' => ['type' => ['integer', 'null']],
+                        'remain' => ['type' => ['integer', 'null']],
+                        'reset_seconds' => ['type' => ['number', 'null']],
+                    ],
+                    'required' => ['configured', 'active', 'max_requests_per_window', 'window_seconds', 'remain', 'reset_seconds'],
+                ],
+                'ip' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'configured' => ['type' => 'boolean'],
+                        'max_requests_per_window' => ['type' => ['integer', 'null']],
+                        'window_seconds' => ['type' => ['integer', 'null']],
+                        'remain' => ['type' => ['integer', 'null']],
+                        'reset_seconds' => ['type' => ['number', 'null']],
+                    ],
+                    'required' => ['configured', 'max_requests_per_window', 'window_seconds', 'remain', 'reset_seconds'],
+                ],
+                'effective' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'remain' => ['type' => ['integer', 'null']],
+                        'reset_seconds' => ['type' => ['number', 'null']],
+                    ],
+                    'required' => ['remain', 'reset_seconds'],
+                ],
+            ],
+            'required' => ['app', 'ip', 'effective'],
+        ],
     )]
     public function getRateLimits(): array
     {

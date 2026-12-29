@@ -28,7 +28,47 @@ class TrackingTools
         name: 'get_member_tracking',
         description: 'Get member tracking data for a corporation, if it is available on Neucore.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'array', 'items' => ['type' => 'object']],
+        outputSchema: [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'name' => ['type' => ['string', 'null']],
+                    'location' => ['type' => ['string', 'null']],
+                    'logoffDate' => ['type' => ['string', 'null']],
+                    'logonDate' => ['type' => ['string', 'null']],
+                    'shipType' => ['type' => ['string', 'null']],
+                    'startDate' => ['type' => ['string', 'null']],
+                    'missingCharacterMailSentDate' => ['type' => ['string', 'null']],
+                    'missingCharacterMailSentResult' => ['type' => ['string', 'null']],
+                    'missingCharacterMailSentNumber' => ['type' => ['integer', 'null']],
+                    'character' => [
+                        'type' => ['object', 'null'],
+                        'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'name' => ['type' => 'string'],
+                            'main' => ['type' => 'boolean'],
+                            'created' => ['type' => ['string', 'null']],
+                            'lastUpdate' => ['type' => ['string', 'null']],
+                            'validToken' => ['type' => 'boolean'],
+                            'validTokenTime' => ['type' => ['string', 'null']],
+                            'tokenLastChecked' => ['type' => ['string', 'null']],
+                        ],
+                        'required' => ['id', 'name'],
+                    ],
+                    'player' => [
+                        'type' => ['object', 'null'],
+                        'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'name' => ['type' => 'string'],
+                        ],
+                        'required' => ['id', 'name'],
+                    ],
+                ],
+                'required' => ['id', 'name'],
+            ],
+        ],
     )]
     public function getMemberTracking(
         int $corporationId,

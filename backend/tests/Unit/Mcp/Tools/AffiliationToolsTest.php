@@ -110,7 +110,12 @@ class AffiliationToolsTest extends TestCase
     public function testGetCorporation_outputSchemaValidationViaCallToolHandler(): void
     {
         $corporation = $this->createMock(Corporation::class);
-        $corporation->method('jsonSerialize')->willReturn(['id' => 101, 'name' => 'Test Corporation']);
+        $corporation->method('jsonSerialize')->willReturn([
+            'id' => 101,
+            'name' => 'Test Corporation',
+            'ticker' => 'TEST',
+            'alliance' => null,
+        ]);
 
         $this->repositoryFactory
             ->method('getCorporationRepository')
@@ -126,7 +131,11 @@ class AffiliationToolsTest extends TestCase
     public function testGetAlliance_outputSchemaValidationViaCallToolHandler(): void
     {
         $alliance = $this->createMock(Alliance::class);
-        $alliance->method('jsonSerialize')->willReturn(['id' => 201, 'name' => 'Test Alliance']);
+        $alliance->method('jsonSerialize')->willReturn([
+            'id' => 201,
+            'name' => 'Test Alliance',
+            'ticker' => 'TA',
+        ]);
 
         $this->repositoryFactory
             ->method('getAllianceRepository')

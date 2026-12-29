@@ -27,7 +27,17 @@ class GroupTools
         name: 'get_groups',
         description: 'Get groups a player belongs to.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'array', 'items' => ['type' => 'object']],
+        outputSchema: [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'name' => ['type' => 'string'],
+                ],
+                'required' => ['id', 'name'],
+            ],
+        ],
     )]
     public function getGroups(int $playerId): array
     {
@@ -67,7 +77,17 @@ class GroupTools
         name: 'get_group_members',
         description: 'Get all players that belong to a group.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'array', 'items' => ['type' => 'object']],
+        outputSchema: [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'name' => ['type' => 'string'],
+                ],
+                'required' => ['id', 'name'],
+            ],
+        ],
     )]
     public function getGroupMembers(int $groupId): array
     {

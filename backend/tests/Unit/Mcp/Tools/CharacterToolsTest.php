@@ -417,7 +417,13 @@ class CharacterToolsTest extends TestCase
     #[Test]
     public function testGetPlayer_outputSchemaValidationViaCallToolHandler(): void
     {
-        $player = $this->createPlayer(1, ['id' => 1, 'name' => 'Test Player']);
+        $player = $this->createMock(Player::class);
+        $player->method('jsonSerialize')->willReturn([
+            'id' => 1,
+            'name' => 'Test Player',
+            'characters' => [],
+            'groups' => [],
+        ]);
 
         $this->repositoryFactory
             ->method('getPlayerRepository')
@@ -444,7 +450,12 @@ class CharacterToolsTest extends TestCase
     #[Test]
     public function testFindCharacters_outputSchemaValidationViaCallToolHandler(): void
     {
-        $character = $this->createCharacter(12345, ['id' => 12345, 'name' => 'Test Character']);
+        $character = $this->createCharacter(12345, [
+            'id' => 12345,
+            'name' => 'Test Character',
+            'corporation' => null,
+            'playerId' => 1,
+        ]);
         $this->mockCharacterSearch([$character]);
 
         $this->assertOutputSchemaValid('findCharacters', 'find_characters', ['name' => 'Test']);
@@ -458,7 +469,12 @@ class CharacterToolsTest extends TestCase
     {
         $character = $this->createMock(Character::class);
         $character->method('getPlayer')->willReturn($this->createPlayer(1));
-        $character->method('jsonSerialize')->willReturn(['id' => 12345, 'name' => 'Test Character']);
+        $character->method('jsonSerialize')->willReturn([
+            'id' => 12345,
+            'name' => 'Test Character',
+            'corporation' => null,
+            'playerId' => 1,
+        ]);
 
         $this->repositoryFactory
             ->method('getCharacterRepository')

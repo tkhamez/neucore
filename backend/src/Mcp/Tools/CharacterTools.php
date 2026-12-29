@@ -17,6 +17,17 @@ use Neucore\Util\Database;
 
 class CharacterTools
 {
+    private const SCHEMA_CHARACTER_SHORT = [
+        'type' => 'object',
+        'properties' => [
+            'id' => ['type' => 'integer'],
+            'name' => ['type' => 'string'],
+            'corporation' => AffiliationTools::SCHEMA_CORPORATION_NULLABLE,
+            'playerId' => ['type' => 'integer'],
+        ],
+        'required' => ['id', 'name'],
+    ];
+
     public function __construct(
         private readonly RepositoryFactory $repositoryFactory,
         private readonly AppAuth $appAuth,
@@ -32,7 +43,48 @@ class CharacterTools
         description: 'Get a player (Neucore account) with all characters that they added '
             . '(including their corporation and its alliance) and Neucore their groups.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'object'],
+        outputSchema: [
+            'type' => 'object',
+            'properties' => [
+                'id' => ['type' => 'integer'],
+                'name' => ['type' => 'string'],
+                'characters' => [
+                    'type' => 'array',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'name' => ['type' => 'string'],
+                            'main' => ['type' => 'boolean'],
+                            'created' => ['type' => ['string', 'null']],
+                            'lastUpdate' => ['type' => ['string', 'null']],
+                            'validToken' => ['type' => 'boolean'],
+                            'validTokenTime' => ['type' => ['string', 'null']],
+                            'tokenLastChecked' => ['type' => ['string', 'null']],
+                            'corporation' => AffiliationTools::SCHEMA_CORPORATION_NULLABLE,
+                        ],
+                        'required' => ['id', 'name'],
+                    ],
+                ],
+                'groups' => [
+                    'type' => 'array',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'name' => ['type' => 'string'],
+                            'description' => ['type' => ['string', 'null']],
+                            'visibility' => ['type' => 'integer'],
+                            'autoAccept' => ['type' => 'boolean'],
+                            'isDefault' => ['type' => 'boolean'],
+                            'isAutoManaged' => ['type' => 'boolean'],
+                        ],
+                        'required' => ['id', 'name'],
+                    ],
+                ],
+            ],
+            'required' => ['id', 'name'],
+        ],
     )]
     public function getPlayer(int $playerId): array
     {
@@ -65,9 +117,20 @@ class CharacterTools
         outputSchema: [
             'type' => 'object',
             'properties' => [
-                'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+                'items' => [
+                    'type' => 'array',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'name' => ['type' => 'string'],
+                        ],
+                        'required' => ['id', 'name'],
+                    ],
+                ],
                 'nextCursor' => ['type' => ['string', 'null']],
             ],
+            'required' => ['items', 'nextCursor'],
         ],
     )]
     public function findPlayers(
@@ -113,9 +176,13 @@ class CharacterTools
         outputSchema: [
             'type' => 'object',
             'properties' => [
-                'items' => ['type' => 'array', 'items' => ['type' => 'object']],
+                'items' => [
+                    'type' => 'array',
+                    'items' => self::SCHEMA_CHARACTER_SHORT,
+                ],
                 'nextCursor' => ['type' => ['string', 'null']],
             ],
+            'required' => ['items', 'nextCursor'],
         ],
     )]
     public function findCharacters(
@@ -158,7 +225,7 @@ class CharacterTools
             . 'their corporation and its alliance and the Neucore player ID, '
             . 'if it is available on Neucore.',
         annotations: new ToolAnnotations(readOnlyHint: true, idempotentHint: true, openWorldHint: false),
-        outputSchema: ['type' => 'object'],
+        outputSchema: self::SCHEMA_CHARACTER_SHORT,
     )]
     public function getCharacter(int $characterId): array
     {
