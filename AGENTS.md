@@ -112,7 +112,8 @@ Dev server (`npm run dev`) hot-reloads on port 5173, proxies to `VITE_BACKEND_HO
 
 Do not hand-edit these; regenerate via the scripts above:
 
-- `web/openapi-3.yaml`, `web/frontend-api-3.yml`, `web/application-api-3.yml`
+- `web/openapi-3.yaml`, `web/frontend-api-3.yml`, `web/application-api-3.yml`,
+  `web/openapi-3.1.yaml`, `web/frontend-api-3.1.yml`, `web/application-api-3.1.yml`
 - `frontend/neucore-js-client/`
 - `web/dist/`, `web/index.html`
 - `backend/var/cache/`, `backend/var/logs/`

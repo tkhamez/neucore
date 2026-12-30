@@ -1,7 +1,7 @@
 # backend
-/application-api-3.yml
-/frontend-api-3.yml
-/openapi-3.yaml
+/application-api-*.yml
+/frontend-api-*.yml
+/openapi-*.yaml
 
 # frontend
 /dist

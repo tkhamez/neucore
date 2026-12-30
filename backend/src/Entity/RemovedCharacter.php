@@ -112,7 +112,7 @@ class RemovedCharacter implements \JsonSerializable
     private ?string $reason = null;
 
     /**
-     * The player who deleted the character (only set if it was deleted via the API).
+     * The player who deleted the character.
      */
     #[ORM\ManyToOne(targetEntity: Player::class)]
     #[ORM\JoinColumn(name: "deleted_by")]

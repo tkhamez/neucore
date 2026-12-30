@@ -97,8 +97,11 @@
         "db:seed": "bin/console doctrine-fixtures-load",
         "openapi": [
             "openapi src --version 3.0.0 --output ../web/openapi-3.yaml",
+            "openapi src --version 3.1.0 --output ../web/openapi-3.1.yaml",
             "openapi src --version 3.0.0 --output ../web/frontend-api-3.yml --exclude src/Controller/App",
-            "openapi src --version 3.0.0 --output ../web/application-api-3.yml --exclude src/Controller/User"
+            "openapi src --version 3.1.0 --output ../web/frontend-api-3.1.yml --exclude src/Controller/App",
+            "openapi src --version 3.0.0 --output ../web/application-api-3.yml --exclude src/Controller/User",
+            "openapi src --version 3.1.0 --output ../web/application-api-3.1.yml --exclude src/Controller/User"
         ],
         "phpstan": "phpstan analyse --ansi --memory-limit 512M .",
         "test": "phpunit --colors=always",
