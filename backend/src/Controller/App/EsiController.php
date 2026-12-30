@@ -178,28 +178,6 @@ use Psr\Log\LoggerInterface;
         ),
     ],
 )]
-#[OA\PathItem(
-    path: '/app/v1/esi',
-    parameters: [
-        new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
-        new OA\Parameter(ref: '#/components/parameters/esiLogin'),
-        new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
-        new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
-        new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
-        new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
-    ],
-)]
-#[OA\PathItem(
-    path: '/app/v2/esi',
-    parameters: [
-        new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
-        new OA\Parameter(ref: '#/components/parameters/esiLogin'),
-        new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
-        new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
-        new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
-        new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
-    ],
-)]
 class EsiController extends BaseController
 {
     public const HEADER_NEUCORE_EVE_LOGIN = 'Neucore-EveLogin';
@@ -459,6 +437,14 @@ class EsiController extends BaseController
         summary: 'See GET /app/v2/esi. The only difference are the return values in case of errors.',
         security: [['BearerAuth' => []]],
         tags: ['Application - ESI'],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
+            new OA\Parameter(ref: '#/components/parameters/esiLogin'),
+            new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
+            new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
+            new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
+            new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
+        ],
         responses: [
             new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
             new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
@@ -503,6 +489,14 @@ class EsiController extends BaseController
         summary: 'Makes an ESI GET request on behalf on an EVE character and returns the result.',
         security: [['BearerAuth' => []]],
         tags: ['Application - ESI'],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
+            new OA\Parameter(ref: '#/components/parameters/esiLogin'),
+            new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
+            new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
+            new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
+            new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
+        ],
         responses: [
             new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
             new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
@@ -532,6 +526,14 @@ class EsiController extends BaseController
             content: new OA\MediaType(mediaType: 'text/plain', schema: new OA\Schema(type: 'string')),
         ),
         tags: ['Application - ESI'],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
+            new OA\Parameter(ref: '#/components/parameters/esiLogin'),
+            new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
+            new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
+            new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
+            new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
+        ],
         responses: [
             new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
             new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),
@@ -562,6 +564,14 @@ class EsiController extends BaseController
             content: new OA\MediaType(mediaType: 'text/plain', schema: new OA\Schema(type: 'string')),
         ),
         tags: ['Application - ESI'],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/esiCharacter'),
+            new OA\Parameter(ref: '#/components/parameters/esiLogin'),
+            new OA\Parameter(ref: '#/components/parameters/esiCompatibilityDate'),
+            new OA\Parameter(ref: '#/components/parameters/esiAcceptLanguage'),
+            new OA\Parameter(ref: '#/components/parameters/esiPathQuery'),
+            new OA\Parameter(ref: '#/components/parameters/esiDatasource'),
+        ],
         responses: [
             new OA\Response(ref: '#/components/responses/esiResponse200', response: '200'),
             new OA\Response(ref: '#/components/responses/esiResponse304', response: '304'),

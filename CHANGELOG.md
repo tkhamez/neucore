@@ -9,6 +9,7 @@
 dd mm yyyy
 
 - **Breaking Change**: Dropped PHP 8.1 support, the minimum required version is now 8.2.0.
+- Updated backend dependencies
 
 ## 3.6.0
 

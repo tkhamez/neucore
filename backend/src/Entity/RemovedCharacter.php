@@ -73,12 +73,11 @@ class RemovedCharacter implements \JsonSerializable
      */
     #[ORM\ManyToOne(targetEntity: Player::class, inversedBy: "removedCharacters")]
     #[ORM\JoinColumn(nullable: false)]
-    #[OA\Property(ref: '#/components/schemas/Player', description: 'The old player account.', nullable: false)]
+    #[OA\Property(ref: '#/components/schemas/Player', nullable: false)]
     private ?Player $player = null;
 
     /**
      * The new player account.
-     *
      */
     #[ORM\ManyToOne(targetEntity: Player::class, inversedBy: "incomingCharacters")]
     #[ORM\JoinColumn(name: "new_player_id")]

@@ -20,9 +20,9 @@ use Psr\Http\Message\ServerRequestInterface;
     schema: 'PlayerWithCharacterId',
     required: ['id', 'name', 'characterId'],
     properties: [
-        new OA\Property(property: 'id', type: 'int'),
+        new OA\Property(property: 'id', type: 'integer'),
         new OA\Property(property: 'name', type: 'string'),
-        new OA\Property(property: 'characterId', type: 'int'),
+        new OA\Property(property: 'characterId', type: 'integer'),
     ],
 )]
 class CharController extends BaseController
