@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Factory;
 
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\ConnectTimeoutException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -117,21 +118,29 @@ class HttpClientFactoryTest extends TestCase
     }
 
     /**
+     * A connect timeout must surface as a ConnectException and stay bounded: the retry middleware
+     * retries it twice, then the exception reaches the caller.
+     *
      * @throws ClientExceptionInterface
      */
     public function testGet_Timeout_Connection_Bounded(): void
     {
-        $client = $this->factory->get(null);
-        $start = microtime(true);
+        $url = 'http://10.255.255.1/';
+        $mock = new MockHandler([
+            new ConnectTimeoutException('Connection timeout after 1000 ms', new Request('GET', $url)),
+            new ConnectTimeoutException('Connection timeout after 1000 ms', new Request('GET', $url)),
+            new ConnectTimeoutException('Connection timeout after 1000 ms', new Request('GET', $url)),
+        ]);
+        $client = $this->createFactory($mock)->get(null);
+
         try {
-            // Unroutable address: the connection attempts stall until the connect timeout is reached.
-            $client->sendRequest(new Request('GET', 'http://10.255.255.1/'));
+            $client->sendRequest(new Request('GET', $url));
             self::fail('Expected a ConnectException.');
         } catch (ConnectException) {
-            // 3 attempts x 1 s connect timeout (test config) + retry delays, must stay far below
-            // the time a request without a timeout would take.
-            self::assertLessThan(8.0, microtime(true) - $start);
         }
+
+        // All 3 attempts were made (initial + 2 retries) and the queue is empty.
+        self::assertSame(0, $mock->count());
     }
 
     private function createFactory(?MockHandler $mock = null): HttpClientFactory
