@@ -21,14 +21,14 @@ class PlayerLoginsRepository extends EntityRepository
 
     /** @return array<string, int|string>[] */
     #[OAS\Schema(
-        component: 'PlayerLoginStatistics',
-        required: ['unique_logins', 'total_logins', 'year', 'month'],
         properties: [
             new OAS\Property(property: 'unique_logins', schema: new OAS\Schema(type: 'integer')),
             new OAS\Property(property: 'total_logins', schema: new OAS\Schema(type: 'integer')),
             new OAS\Property(property: 'year', schema: new OAS\Schema(type: 'integer')),
             new OAS\Property(property: 'month', schema: new OAS\Schema(type: 'integer')),
         ],
+        required: ['unique_logins', 'total_logins', 'year', 'month'],
+        component: 'PlayerLoginStatistics',
     )]
     public function monthlySummary(int $endDate, int $months): array
     {

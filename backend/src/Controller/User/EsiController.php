@@ -35,37 +35,36 @@ class EsiController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/esi/request',
         operationId: 'requestGet',
+        summary: 'ESI request.',
         description: 'Needs role: esi<br>'
             . 'Example route: /characters/{character_id}/stats/<br>'
             . 'Only for GET request.<br>'
             . '{character_id}, {corporation_id} and {alliance_id} are automatically replaced with the '
             . 'corresponding IDs of the selected character',
-        summary: 'ESI request.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['ESI'],
         parameters: [
             new OAS\Parameter(
                 name: 'character',
-                description: 'EVE character ID.',
                 in: 'query',
+                description: 'EVE character ID.',
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'login',
-                description: 'The EVE login name.',
                 in: 'query',
+                description: 'The EVE login name.',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'route',
-                description: 'The ESI route.',
                 in: 'query',
+                description: 'The ESI route.',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'debug',
-                description: 'Show all headers, do not use cache',
                 in: 'query',
+                description: 'Show all headers, do not use cache',
                 schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
         ],
@@ -82,6 +81,7 @@ class EsiController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function request(ServerRequestInterface $request, string $method = 'GET'): ResponseInterface
     {
@@ -153,7 +153,33 @@ class EsiController extends BaseController
         path: '/user/esi/request',
         operationId: 'requestPost',
         summary: 'Same as GET /user/esi/request, but for POST requests.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        tags: ['ESI'],
+        parameters: [
+            new OAS\Parameter(
+                name: 'character',
+                in: 'query',
+                description: 'EVE character ID.',
+                schema: new OAS\Schema(type: 'integer'),
+            ),
+            new OAS\Parameter(
+                name: 'login',
+                in: 'query',
+                description: 'The EVE login name.',
+                schema: new OAS\Schema(type: 'string'),
+            ),
+            new OAS\Parameter(
+                name: 'route',
+                in: 'query',
+                description: 'The ESI route.',
+                schema: new OAS\Schema(type: 'string'),
+            ),
+            new OAS\Parameter(
+                name: 'debug',
+                in: 'query',
+                description: 'Show all headers, do not use cache',
+                schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
+            ),
+        ],
         requestBody: new OAS\RequestBody(
             description: 'JSON encoded data.',
             required: true,
@@ -162,33 +188,6 @@ class EsiController extends BaseController
                 schema: new OAS\Schema(type: 'string'),
             ),
         ),
-        tags: ['ESI'],
-        parameters: [
-            new OAS\Parameter(
-                name: 'character',
-                description: 'EVE character ID.',
-                in: 'query',
-                schema: new OAS\Schema(type: 'integer'),
-            ),
-            new OAS\Parameter(
-                name: 'login',
-                description: 'The EVE login name.',
-                in: 'query',
-                schema: new OAS\Schema(type: 'string'),
-            ),
-            new OAS\Parameter(
-                name: 'route',
-                description: 'The ESI route.',
-                in: 'query',
-                schema: new OAS\Schema(type: 'string'),
-            ),
-            new OAS\Parameter(
-                name: 'debug',
-                description: 'Show all headers, do not use cache',
-                in: 'query',
-                schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
-            ),
-        ],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -202,6 +201,7 @@ class EsiController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function requestPost(ServerRequestInterface $request): ResponseInterface
     {

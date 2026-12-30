@@ -18,10 +18,10 @@ use OpenApi\Spec as OAS;
 )]
 #[OAS\Schema(
     description: 'The player property contains only id and name, character does not contain corporation.',
-    required: ['id', 'name'],
     properties: [
         new OAS\Property(property: 'player', schema: new OAS\Schema(ref: '#/components/schemas/Player', nullable: false)),
     ],
+    required: ['id', 'name'],
 )]
 class CorporationMember implements \JsonSerializable
 {

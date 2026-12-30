@@ -7,9 +7,9 @@ namespace Neucore;
 use OpenApi\Spec as OAS;
 
 #[OAS\Info(
-    version: NEUCORE_VERSION,
-    description: "Client library of " . NEUCORE_NAME . " API",
     title: NEUCORE_NAME . " API",
+    description: "Client library of " . NEUCORE_NAME . " API",
+    version: NEUCORE_VERSION,
 )]
 #[OAS\Server(url: "https://localhost/api")]
 class Api

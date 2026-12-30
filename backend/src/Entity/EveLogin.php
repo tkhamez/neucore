@@ -67,9 +67,9 @@ class EveLogin implements \JsonSerializable
     #[OAS\Property(
         schema: new OAS\Schema(
             description: "Names starting with 'core.' are reserved for internal use.",
+            nullable: false,
             maxLength: 20,
             pattern: '^[-._a-zA-Z0-9]+$',
-            nullable: false,
         ),
     )]
     private string $name = '';

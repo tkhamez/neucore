@@ -15,21 +15,20 @@ class StatisticsController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/statistics/player-logins',
         operationId: 'statisticsPlayerLogins',
-        description: 'Needs role: statistics',
         summary: 'Returns player login numbers, max. last 13 months.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: statistics',
         tags: ['Statistics'],
         parameters: [
             new OAS\Parameter(
                 name: 'until',
-                description: 'Date: YYYY-MM',
                 in: 'query',
+                description: 'Date: YYYY-MM',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'periods',
-                description: 'Number of periods (months)',
                 in: 'query',
+                description: 'Number of periods (months)',
                 schema: new OAS\Schema(type: 'integer'),
             ),
         ],
@@ -44,6 +43,7 @@ class StatisticsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function playerLogins(ServerRequestInterface $request): ResponseInterface
     {
@@ -61,21 +61,20 @@ class StatisticsController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/statistics/total-monthly-app-requests',
         operationId: 'statisticsTotalMonthlyAppRequests',
-        description: 'Needs role: statistics',
         summary: 'Returns total monthly app request numbers, max. last 13 entries.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: statistics',
         tags: ['Statistics'],
         parameters: [
             new OAS\Parameter(
                 name: 'until',
-                description: 'Date: YYYY-MM',
                 in: 'query',
+                description: 'Date: YYYY-MM',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'periods',
-                description: 'Number of periods (months)',
                 in: 'query',
+                description: 'Number of periods (months)',
                 schema: new OAS\Schema(type: 'integer'),
             ),
         ],
@@ -90,6 +89,7 @@ class StatisticsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function totalMonthlyAppRequests(ServerRequestInterface $request): ResponseInterface
     {
@@ -107,21 +107,20 @@ class StatisticsController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/statistics/monthly-app-requests',
         operationId: 'statisticsMonthlyAppRequests',
-        description: 'Needs role: statistics',
         summary: 'Returns monthly app request numbers.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: statistics',
         tags: ['Statistics'],
         parameters: [
             new OAS\Parameter(
                 name: 'until',
-                description: 'Date: YYYY-MM',
                 in: 'query',
+                description: 'Date: YYYY-MM',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'periods',
-                description: 'Number of periods (months)',
                 in: 'query',
+                description: 'Number of periods (months)',
                 schema: new OAS\Schema(type: 'integer'),
             ),
         ],
@@ -136,6 +135,7 @@ class StatisticsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function monthlyAppRequests(ServerRequestInterface $request): ResponseInterface
     {
@@ -154,21 +154,20 @@ class StatisticsController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/statistics/total-daily-app-requests',
         operationId: 'statisticsTotalDailyAppRequests',
-        description: 'Needs role: statistics',
         summary: 'Returns total daily app request numbers.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: statistics',
         tags: ['Statistics'],
         parameters: [
             new OAS\Parameter(
                 name: 'until',
-                description: 'Date: YYYY-MM-DD',
                 in: 'query',
+                description: 'Date: YYYY-MM-DD',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'periods',
-                description: 'Number of periods (weeks)',
                 in: 'query',
+                description: 'Number of periods (weeks)',
                 schema: new OAS\Schema(type: 'integer'),
             ),
         ],
@@ -183,6 +182,7 @@ class StatisticsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function totalDailyAppRequests(ServerRequestInterface $request): ResponseInterface
     {
@@ -200,21 +200,20 @@ class StatisticsController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/statistics/hourly-app-requests',
         operationId: 'statisticsHourlyAppRequests',
-        description: 'Needs role: statistics',
         summary: 'Returns hourly app request numbers.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: statistics',
         tags: ['Statistics'],
         parameters: [
             new OAS\Parameter(
                 name: 'until',
-                description: 'Date: YYYY-MM-DD HH',
                 in: 'query',
+                description: 'Date: YYYY-MM-DD HH',
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'periods',
-                description: 'Number of periods (days)',
                 in: 'query',
+                description: 'Number of periods (days)',
                 schema: new OAS\Schema(type: 'integer'),
             ),
         ],
@@ -229,6 +228,7 @@ class StatisticsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function hourlyAppRequests(ServerRequestInterface $request): ResponseInterface
     {

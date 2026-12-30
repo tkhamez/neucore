@@ -19,15 +19,14 @@ class SettingsEveLoginController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/settings/eve-login/{name}',
         operationId: 'userSettingsEveLoginCreate',
-        description: 'Needs role: settings',
         summary: 'Create a new login.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: settings',
         tags: ['Settings'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: 'The new login name.',
                 in: 'path',
+                description: 'The new login name.',
                 required: true,
                 schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
@@ -42,6 +41,7 @@ class SettingsEveLoginController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '409', description: 'A login with this ID already exists.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function create(string $name): ResponseInterface
     {
@@ -63,15 +63,14 @@ class SettingsEveLoginController extends BaseController
     #[OAS\Operation\Delete(
         path: '/user/settings/eve-login/{id}',
         operationId: 'userSettingsEveLoginDelete',
-        description: 'Needs role: settings',
         summary: 'Delete login.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: settings',
         tags: ['Settings'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'The login ID.',
                 in: 'path',
+                description: 'The login ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
@@ -82,6 +81,7 @@ class SettingsEveLoginController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Login not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function delete(string $id): ResponseInterface
     {
@@ -102,15 +102,14 @@ class SettingsEveLoginController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/settings/eve-login/{id}/tokens',
         operationId: 'userSettingsEveLoginTokens',
-        description: 'Needs role: settings',
         summary: 'List ESI tokens from an EVE login.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: settings',
         tags: ['Settings'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'The login ID. The default login is not allowed.',
                 in: 'path',
+                description: 'The login ID. The default login is not allowed.',
                 required: true,
                 schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
@@ -127,6 +126,7 @@ class SettingsEveLoginController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Login not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function tokens(string $id): ResponseInterface
     {
@@ -150,9 +150,8 @@ class SettingsEveLoginController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/settings/eve-login/list',
         operationId: 'userSettingsEveLoginList',
-        description: 'Needs role: user',
         summary: 'List all logins.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Settings'],
         responses: [
             new OAS\Response(
@@ -165,6 +164,7 @@ class SettingsEveLoginController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function list(): ResponseInterface
     {
@@ -175,9 +175,9 @@ class SettingsEveLoginController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/settings/eve-login',
         operationId: 'userSettingsEveLoginUpdate',
-        description: 'Needs role: settings',
         summary: 'Update login.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: settings',
+        tags: ['Settings'],
         requestBody: new OAS\RequestBody(
             description: 'JSON encoded data.',
             required: true,
@@ -186,7 +186,6 @@ class SettingsEveLoginController extends BaseController
                 schema: new OAS\Schema(ref: '#/components/schemas/EveLogin'),
             ),
         ),
-        tags: ['Settings'],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -197,6 +196,7 @@ class SettingsEveLoginController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Login not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function update(ServerRequestInterface $request): ResponseInterface
     {
@@ -228,9 +228,8 @@ class SettingsEveLoginController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/settings/eve-login/roles',
         operationId: 'userSettingsEveLoginRoles',
-        description: 'Needs role: settings',
         summary: "List in-game roles (without HQ, base and other 'Hangar Access' and 'Container Access' roles).",
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: settings',
         tags: ['Settings'],
         responses: [
             new OAS\Response(
@@ -239,6 +238,7 @@ class SettingsEveLoginController extends BaseController
                 content: new OAS\MediaType\Json(type: 'array', items: new OAS\Schema\Items(type: 'string')),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function roles(): ResponseInterface
     {

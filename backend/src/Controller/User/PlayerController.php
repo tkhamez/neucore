@@ -25,8 +25,6 @@ use OpenApi\Spec as OAS;
 
 #[OAS\Tag(name: 'Player', description: 'Player management.')]
 #[OAS\Schema(
-    component: 'CharacterGroup',
-    required: ['player_id', 'characters'],
     properties: [
         new OAS\Property(property: 'player_id', schema: new OAS\Schema(type: 'integer', nullable: true)),
         new OAS\Property(
@@ -34,14 +32,16 @@ use OpenApi\Spec as OAS;
             schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Character')),
         ),
     ],
+    required: ['player_id', 'characters'],
+    component: 'CharacterGroup',
 )]
 #[OAS\Schema(
-    component: 'GroupsDisabled',
-    required: ['withDelay', 'withoutDelay'],
     properties: [
         new OAS\Property(property: 'withDelay', schema: new OAS\Schema(type: 'boolean')),
         new OAS\Property(property: 'withoutDelay', schema: new OAS\Schema(type: 'boolean')),
     ],
+    required: ['withDelay', 'withoutDelay'],
+    component: 'GroupsDisabled',
 )]
 class PlayerController extends BaseController
 {
@@ -98,9 +98,8 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/show',
         operationId: 'userPlayerShow',
-        description: 'Needs role: user',
         summary: 'Return the logged-in player with all properties.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Player'],
         responses: [
             new OAS\Response(
@@ -110,6 +109,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function show(): ResponseInterface
     {
@@ -119,9 +119,8 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/groups-disabled',
         operationId: 'groupsDisabled',
-        description: 'Needs role: user',
         summary: 'Checks whether groups for this account are disabled or will be disabled soon.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Player'],
         responses: [
             new OAS\Response(
@@ -131,6 +130,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function groupsDisabled(AccountGroup $accountGroupService): ResponseInterface
     {
@@ -145,15 +145,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/{id}/groups-disabled',
         operationId: 'groupsDisabledById',
-        description: "Needs role: user-admin or the same permissions as for the 'userPlayerCharacters' endpoint.",
         summary: 'Checks whether groups for this account are disabled or will be disabled soon.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: "Needs role: user-admin or the same permissions as for the 'userPlayerCharacters' endpoint.",
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -167,6 +166,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function groupsDisabledById(
         string $id,
@@ -196,15 +196,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/add-application/{gid}',
         operationId: 'addApplication',
-        description: 'Needs role: user',
         summary: 'Submit a group application.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -215,6 +214,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addApplication(string $gid): ResponseInterface
     {
@@ -265,15 +265,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/remove-application/{gid}',
         operationId: 'removeApplication',
-        description: 'Needs role: user',
         summary: 'Cancel a group application.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -283,6 +282,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Application not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeApplication(string $gid): ResponseInterface
     {
@@ -305,9 +305,8 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/show-applications',
         operationId: 'showApplications',
-        description: 'Needs role: user',
         summary: 'Show all group applications.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Player'],
         responses: [
             new OAS\Response(
@@ -320,6 +319,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function showApplications(): ResponseInterface
     {
@@ -333,15 +333,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/leave-group/{gid}',
         operationId: 'leaveGroup',
-        description: 'Needs role: user',
         summary: 'Leave a group.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -352,6 +351,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function leaveGroup(string $gid, AccountGroup $accountGroup): ResponseInterface
     {
@@ -376,15 +376,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/set-main/{cid}',
         operationId: 'setMain',
-        description: 'Needs role: user',
         summary: 'Change the main character from the player account.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'cid',
-                description: 'Character ID.',
                 in: 'path',
+                description: 'Character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -398,6 +397,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Character not found on this account.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function setMain(string $cid): ResponseInterface
     {
@@ -423,22 +423,21 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/{id}/set-status/{status}',
         operationId: 'setStatus',
-        description: 'Needs role: user-manager',
         summary: "Change the player's account status.",
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-manager',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'status',
-                description: 'The new status.',
                 in: 'path',
+                description: 'The new status.',
                 required: true,
                 schema: new OAS\Schema(type: 'string', enum: ['standard', 'managed']),
             ),
@@ -448,6 +447,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '400', description: 'Invalid player or status.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function setStatus(
         string $id,
@@ -482,22 +482,21 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/with-characters',
         operationId: 'withCharacters',
-        description: 'Needs role: user-admin',
         summary: 'List all players with characters.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'limit',
-                description: 'Maximum number of players to return. Defaults to 800, maximum 800.',
                 in: 'query',
-                schema: new OAS\Schema(type: 'integer', default: 800, maximum: 800, minimum: 1),
+                description: 'Maximum number of players to return. Defaults to 800, maximum 800.',
+                schema: new OAS\Schema(type: 'integer', minimum: 1, maximum: 800, default: 800),
             ),
             new OAS\Parameter(
                 name: 'offset',
-                description: 'Number of players to skip. Defaults to 0.',
                 in: 'query',
-                schema: new OAS\Schema(type: 'integer', default: 0, minimum: 0),
+                description: 'Number of players to skip. Defaults to 0.',
+                schema: new OAS\Schema(type: 'integer', minimum: 0, default: 0),
             ),
         ],
         responses: [
@@ -512,6 +511,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function withCharacters(ServerRequestInterface $request): ResponseInterface
     {
@@ -525,22 +525,21 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/without-characters',
         operationId: 'withoutCharacters',
-        description: 'Needs role: user-admin',
         summary: 'List all players without characters.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'limit',
-                description: 'Maximum number of players to return. Defaults to 800, maximum 800.',
                 in: 'query',
-                schema: new OAS\Schema(type: 'integer', default: 800, maximum: 800, minimum: 1),
+                description: 'Maximum number of players to return. Defaults to 800, maximum 800.',
+                schema: new OAS\Schema(type: 'integer', minimum: 1, maximum: 800, default: 800),
             ),
             new OAS\Parameter(
                 name: 'offset',
-                description: 'Number of players to skip. Defaults to 0.',
                 in: 'query',
-                schema: new OAS\Schema(type: 'integer', default: 0, minimum: 0),
+                description: 'Number of players to skip. Defaults to 0.',
+                schema: new OAS\Schema(type: 'integer', minimum: 0, default: 0),
             ),
         ],
         responses: [
@@ -555,6 +554,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function withoutCharacters(ServerRequestInterface $request): ResponseInterface
     {
@@ -568,9 +568,8 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/app-managers',
         operationId: 'appManagers',
-        description: 'Needs role: app-admin',
         summary: 'List all players with the role app-manger.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: app-admin',
         tags: ['Player'],
         responses: [
             new OAS\Response(
@@ -580,6 +579,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function appManagers(): ResponseInterface
     {
@@ -589,9 +589,8 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/group-managers',
         operationId: 'groupManagers',
-        description: 'Needs role: group-admin',
         summary: 'List all players with the role group-manger.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: group-admin',
         tags: ['Player'],
         responses: [
             new OAS\Response(
@@ -601,6 +600,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function groupManagers(): ResponseInterface
     {
@@ -610,15 +610,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/with-role/{name}',
         operationId: 'withRole',
-        description: 'Needs role: user-admin',
         summary: 'List all players with a role.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: 'Role name.',
                 in: 'path',
+                description: 'Role name.',
                 required: true,
                 schema: new OAS\Schema(
                     type: 'string',
@@ -637,6 +636,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '400', description: 'Invalid role name.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function withRole(string $name): ResponseInterface
     {
@@ -667,15 +667,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/with-status/{name}',
         operationId: 'withStatus',
-        description: 'Needs role: user-admin, user-manager',
         summary: 'Lists all players with characters who have a certain status.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin, user-manager',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: 'Status name.',
                 in: 'path',
+                description: 'Status name.',
                 required: true,
                 schema: new OAS\Schema(type: 'string', enum: ['standard', 'managed']),
             ),
@@ -689,6 +688,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '400', description: 'Invalid status name.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function withStatus(string $name): ResponseInterface
     {
@@ -702,22 +702,21 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/{id}/add-role/{name}',
         operationId: 'userPlayerAddRole',
-        description: 'Needs role: user-admin',
         summary: 'Add a role to the player.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-admin',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'name',
-                description: 'Name of the role.',
                 in: 'path',
+                description: 'Name of the role.',
                 required: true,
                 schema: new OAS\Schema(
                     type: 'string',
@@ -731,6 +730,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player and/or role not found or invalid.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addRole(string $id, string $name): ResponseInterface
     {
@@ -755,22 +755,21 @@ class PlayerController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/player/{id}/remove-role/{name}',
         operationId: 'userPlayerRemoveRole',
-        description: 'Needs role: user-admin',
         summary: 'Remove a role from a player.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-admin',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'name',
-                description: 'Name of the role.',
                 in: 'path',
+                description: 'Name of the role.',
                 required: true,
                 schema: new OAS\Schema(
                     type: 'string',
@@ -784,6 +783,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player and/or role not found or invalid.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeRole(string $id, string $name): ResponseInterface
     {
@@ -802,15 +802,14 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/{id}/show',
         operationId: 'showById',
-        description: 'Needs role: user-admin, user-manager',
         summary: 'Show all data from a player.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin, user-manager',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -825,6 +824,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function showById(string $id, PluginLoader $pluginLoader): ResponseInterface
     {
@@ -845,18 +845,17 @@ class PlayerController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/player/{id}/characters',
         operationId: 'userPlayerCharacters',
+        summary: 'Show player with characters, moved characters, groups and service accounts.',
         description: 'Needs role: app-admin, group-admin, user-manager, user-chars, watchlist, tracking.<br>'
             . 'If a user only has the tracking or watchlist roles, the player must have a character in a '
             . 'corporation for which the user has access to the member tracking data or the player must '
             . 'be on a watchlist that the user can view.',
-        summary: 'Show player with characters, moved characters, groups and service accounts.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -870,6 +869,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function characters(
         string $id,
@@ -903,17 +903,16 @@ class PlayerController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/player/group-characters-by-account',
         operationId: 'playerGroupCharactersByAccount',
+        summary: 'Accepts a list of character names and returns them grouped by account.',
         description: 'Needs role: user-chars.<br>The returned character list always contains the main '
             . 'character as the first character in the list. Characters that do not exist will all be '
             . 'added to a separate group as the last element of the result list.',
-        summary: 'Accepts a list of character names and returns them grouped by account.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        tags: ['Player'],
         requestBody: new OAS\RequestBody(
             description: 'List of character names, one per line.',
             required: true,
             content: new OAS\MediaType(mediaType: 'text/plain', schema: new OAS\Schema(type: 'string')),
         ),
-        tags: ['Player'],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -925,6 +924,7 @@ class PlayerController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function groupCharactersByAccount(ServerRequestInterface $request): ResponseInterface
     {
@@ -974,23 +974,22 @@ class PlayerController extends BaseController
     #[OAS\Operation\Delete(
         path: '/user/player/delete-character/{id}',
         operationId: 'deleteCharacter',
-        description: 'Needs role: user, user-admin',
         summary: 'Delete a character.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user, user-admin',
         tags: ['Player'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the character.',
                 in: 'path',
+                description: 'ID of the character.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'admin-reason',
+                in: 'query',
                 description: "Specifies a reason if a user admin triggered the deletion. ('deleted-by-admin' "
                     . "will not create a 'Removed Character' entry.)",
-                in: 'query',
                 schema: new OAS\Schema(
                     type: 'string',
                     enum: ['deleted-owner-changed', 'deleted-lost-access', 'deleted-manually', 'deleted-by-admin'],
@@ -1003,6 +1002,7 @@ class PlayerController extends BaseController
             new OAS\Response(response: '404', description: 'Character not found.'),
             new OAS\Response(response: '409', description: 'Trying to delete logged-in character.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function deleteCharacter(
         string $id,

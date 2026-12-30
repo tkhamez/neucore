@@ -43,9 +43,8 @@ class CharacterController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/character/show',
         operationId: 'userCharacterShow',
-        description: 'Needs role: user',
         summary: 'Return the logged-in EVE character.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Character'],
         responses: [
             new OAS\Response(
@@ -55,6 +54,7 @@ class CharacterController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function show(): ResponseInterface
     {
@@ -64,29 +64,28 @@ class CharacterController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/character/find-character',
         operationId: 'findCharacter',
-        description: 'Needs role: user-admin, user-manager, user-chars',
         summary: 'Returns a list of characters (together with the name of the player account/main'
             . ' character) that matches the name (partial matching).',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin, user-manager, user-chars',
         tags: ['Character'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: 'Name of the character (min. 3 characters).',
                 in: 'query',
+                description: 'Name of the character (min. 3 characters).',
                 required: true,
                 schema: new OAS\Schema(type: 'string', minLength: 3),
             ),
             new OAS\Parameter(
                 name: 'currentOnly',
-                description: 'Do not include old character names or moved characters. Defaults to false.',
                 in: 'query',
+                description: 'Do not include old character names or moved characters. Defaults to false.',
                 schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
             new OAS\Parameter(
                 name: 'plugin',
-                description: 'Include results from active service plugins. Defaults to false',
                 in: 'query',
+                description: 'Include results from active service plugins. Defaults to false',
                 schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
         ],
@@ -102,6 +101,7 @@ class CharacterController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function findCharacter(
         ServerRequestInterface $request,
@@ -125,15 +125,14 @@ class CharacterController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/character/find-player',
         operationId: 'findPlayer',
-        description: 'Needs role: group-manager',
         summary: 'Return a list of players that matches the main character name (partial matching).',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: group-manager',
         tags: ['Character'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: 'Name of the main character (min. 3 characters).',
                 in: 'query',
+                description: 'Name of the main character (min. 3 characters).',
                 required: true,
                 schema: new OAS\Schema(type: 'string', minLength: 3),
             ),
@@ -150,6 +149,7 @@ class CharacterController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function findPlayer(ServerRequestInterface $request): ResponseInterface
     {
@@ -175,17 +175,16 @@ class CharacterController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/character/{id}/update',
         operationId: 'update',
+        summary: 'Update a character with data from ESI.',
         description: 'Needs role: user to update own characters or user-admin, user-manager, '
             . 'group-admin, app-admin, user-chars, tracking or watchlist to update any character.<br>'
             . 'It also updates groups and verifies the OAuth token.',
-        summary: 'Update a character with data from ESI.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Character'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -204,6 +203,7 @@ class CharacterController extends BaseController
             new OAS\Response(response: '404', description: 'Character not found on this account.'),
             new OAS\Response(response: '503', description: 'ESI request failed.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function update(string $id, Account $accountService): ResponseInterface
     {
@@ -272,15 +272,14 @@ class CharacterController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/character/add/{id}',
         operationId: 'userCharacterAdd',
-        description: 'Needs role: user-admin',
         summary: 'Add an EVE character to the database on a new account.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-admin',
         tags: ['Character'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -292,6 +291,7 @@ class CharacterController extends BaseController
             new OAS\Response(response: '409', description: 'Character already exists in local database.'),
             new OAS\Response(response: '500', description: 'Role not found or ESI error.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function add(
         string $id,

@@ -16,8 +16,6 @@ use OpenApi\Spec as OAS;
 #[ORM\Entity]
 #[ORM\Table(name: "players", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
 #[OAS\Schema(
-    component: 'Player',
-    required: ['id', 'name'],
     properties: [
         new OAS\Property(
             property: 'hasPassword',
@@ -53,6 +51,8 @@ use OpenApi\Spec as OAS;
             ),
         ),
     ],
+    required: ['id', 'name'],
+    component: 'Player',
 )]
 class Player implements \JsonSerializable
 {

@@ -17,7 +17,6 @@ use OpenApi\Spec as OAS;
 #[ORM\Entity]
 #[ORM\Table(name: "characters", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
 #[OAS\Schema(
-    required: ['id', 'name'],
     properties: [
         new OAS\Property(
             property: 'validToken',
@@ -33,6 +32,7 @@ use OpenApi\Spec as OAS;
             schema: new OAS\Schema(description: 'Date and time when the default token was last checked.', type: 'string', format: 'date-time', nullable: true),
         ),
     ],
+    required: ['id', 'name'],
 )]
 class Character implements \JsonSerializable
 {

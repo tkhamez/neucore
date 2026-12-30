@@ -23,13 +23,13 @@ use OpenApi\Spec as OAS;
     description: 'Corporation management (for automatic group assignment) and tracking.',
 )]
 #[OAS\Schema(
-    component: 'TrackingDirector',
-    required: ['id', 'name', 'playerId'],
     properties: [
         new OAS\Property(property: 'id', schema: new OAS\Schema(type: 'integer', format: 'int64')),
         new OAS\Property(property: 'name', schema: new OAS\Schema(type: 'string')),
         new OAS\Property(property: 'playerId', schema: new OAS\Schema(type: 'integer')),
     ],
+    required: ['id', 'name', 'playerId'],
+    component: 'TrackingDirector',
 )]
 class CorporationController extends BaseController
 {
@@ -57,15 +57,14 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/find/{query}',
         operationId: 'userCorporationFind',
-        description: 'Needs role: group-admin, watchlist-manager, settings',
         summary: 'Returns a list of corporations that matches the query (partial matching name or ticker).',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: group-admin, watchlist-manager, settings',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'query',
-                description: 'Name or ticker of the corporation (min. 3 characters).',
                 in: 'path',
+                description: 'Name or ticker of the corporation (min. 3 characters).',
                 required: true,
                 schema: new OAS\Schema(type: 'string', minLength: 3),
             ),
@@ -82,6 +81,7 @@ class CorporationController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function find(string $query): ResponseInterface
     {
@@ -98,9 +98,9 @@ class CorporationController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/corporation/corporations',
         operationId: 'userCorporationCorporations',
-        description: 'Needs role: group-admin, watchlist-manager, settings',
         summary: 'Returns corporations found by ID.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: group-admin, watchlist-manager, settings',
+        tags: ['Corporation'],
         requestBody: new OAS\RequestBody(
             description: 'EVE IDs of corporations.',
             required: true,
@@ -109,7 +109,6 @@ class CorporationController extends BaseController
                 schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
-        tags: ['Corporation'],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -122,6 +121,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '400', description: 'Invalid body.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function corporations(ServerRequestInterface $request): ResponseInterface
     {
@@ -142,9 +142,8 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/with-groups',
         operationId: 'userCorporationWithGroups',
-        description: 'Needs role: group-admin',
         summary: 'List all corporations that have groups assigned.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: group-admin',
         tags: ['Corporation'],
         responses: [
             new OAS\Response(
@@ -157,6 +156,7 @@ class CorporationController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function withGroups(): ResponseInterface
     {
@@ -174,17 +174,16 @@ class CorporationController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/corporation/add/{id}',
         operationId: 'userCorporationAdd',
+        summary: 'Add an EVE corporation to the database.',
         description: 'Needs role: group-admin, watchlist-manager<br>'
             . 'This makes an ESI request and adds the corporation only if it exists. Also adds the '
             . 'corresponding alliance, if there is one.',
-        summary: 'Add an EVE corporation to the database.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'EVE corporation ID.',
                 in: 'path',
+                description: 'EVE corporation ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -201,6 +200,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '409', description: 'The corporation already exists.'),
             new OAS\Response(response: '503', description: 'ESI request failed.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function add(string $id, EsiData $esiData): ResponseInterface
     {
@@ -232,22 +232,21 @@ class CorporationController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/corporation/{id}/add-group/{gid}',
         operationId: 'userCorporationAddGroup',
-        description: 'Needs role: group-admin',
         summary: 'Add a group to the corporation.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: group-admin',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -257,6 +256,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Corporation and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addGroup(string $id, string $gid): ResponseInterface
     {
@@ -274,22 +274,21 @@ class CorporationController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/corporation/{id}/remove-group/{gid}',
         operationId: 'userCorporationRemoveGroup',
-        description: 'Needs role: group-admin',
         summary: 'Remove a group from the corporation.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: group-admin',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -299,6 +298,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Corporation and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeGroup(string $id, string $gid): ResponseInterface
     {
@@ -314,15 +314,14 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/{id}/tracking-director',
         operationId: 'corporationTrackingDirector',
-        description: 'Needs role: tracking-admin',
         summary: 'Returns a list of directors with an ESI token for this corporation.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: tracking-admin',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -338,6 +337,7 @@ class CorporationController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function trackingDirector(string $id): ResponseInterface
     {
@@ -360,15 +360,14 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/{id}/get-groups-tracking',
         operationId: 'getGroupsTracking',
-        description: 'Needs role: tracking-admin',
         summary: 'Returns required groups to view member tracking data.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: tracking-admin',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -385,6 +384,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Corporation not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function getGroupsTracking(string $id): ResponseInterface
     {
@@ -400,22 +400,21 @@ class CorporationController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/corporation/{id}/add-group-tracking/{groupId}',
         operationId: 'addGroupTracking',
-        description: 'Needs role: tracking-admin',
         summary: 'Add a group to the corporation for member tracking permission.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: tracking-admin',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'groupId',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -425,6 +424,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Corporation and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addGroupTracking(string $id, string $groupId): ResponseInterface
     {
@@ -443,22 +443,21 @@ class CorporationController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/corporation/{id}/remove-group-tracking/{groupId}',
         operationId: 'removeGroupTracking',
-        description: 'Needs role: tracking-admin',
         summary: 'Remove a group for member tracking permission from the corporation.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: tracking-admin',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'groupId',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -468,6 +467,7 @@ class CorporationController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Corporation and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeGroupTracking(string $id, string $groupId): ResponseInterface
     {
@@ -484,9 +484,8 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/tracked-corporations',
         operationId: 'corporationTrackedCorporations',
-        description: 'Needs role: tracking and membership in appropriate group',
         summary: 'Returns corporations that have member tracking data.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: tracking and membership in appropriate group',
         tags: ['Corporation'],
         responses: [
             new OAS\Response(
@@ -499,6 +498,7 @@ class CorporationController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function trackedCorporations(): ResponseInterface
     {
@@ -517,9 +517,8 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/all-tracked-corporations',
         operationId: 'corporationAllTrackedCorporations',
-        description: 'Needs role: tracking-admin',
         summary: 'Returns all corporations that have member tracking data.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: tracking-admin',
         tags: ['Corporation'],
         responses: [
             new OAS\Response(
@@ -532,6 +531,7 @@ class CorporationController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function allTrackedCorporations(): ResponseInterface
     {
@@ -545,52 +545,51 @@ class CorporationController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/corporation/{id}/members',
         operationId: 'members',
-        description: 'Needs role: tracking and membership in appropriate group',
         summary: 'Returns tracking data of corporation members.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: tracking and membership in appropriate group',
         tags: ['Corporation'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the corporation.',
                 in: 'path',
+                description: 'ID of the corporation.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'inactive',
-                description: 'Limit to members who have been inactive for x days or longer.',
                 in: 'query',
+                description: 'Limit to members who have been inactive for x days or longer.',
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'active',
-                description: 'Limit to members who were active in the last x days.',
                 in: 'query',
+                description: 'Limit to members who were active in the last x days.',
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'account',
-                description: 'Limit to members with (true) or without (false) an account.',
                 in: 'query',
+                description: 'Limit to members with (true) or without (false) an account.',
                 schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
             new OAS\Parameter(
                 name: 'token-status',
-                description: 'Limit to characters with a valid, invalid or no token.',
                 in: 'query',
+                description: 'Limit to characters with a valid, invalid or no token.',
                 schema: new OAS\Schema(type: 'string', enum: ['valid', 'invalid', 'none']),
             ),
             new OAS\Parameter(
                 name: 'token-status-changed',
-                description: 'Limit to characters whose ESI token status has not changed for x days.',
                 in: 'query',
+                description: 'Limit to characters whose ESI token status has not changed for x days.',
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'mail-count',
-                description: "Limit to characters whose 'missing player' mail count is greater than or equal to x.",
                 in: 'query',
+                description: "Limit to characters whose 'missing player' mail count is greater than or equal to x.",
                 schema: new OAS\Schema(type: 'integer'),
             ),
         ],
@@ -605,6 +604,7 @@ class CorporationController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function members(string $id, ServerRequestInterface $request): ResponseInterface
     {

@@ -37,9 +37,8 @@ class SettingsController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/settings/system/list',
         operationId: 'systemList',
-        description: "Some variables need the role 'settings'",
         summary: 'List all settings.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: "Some variables need the role 'settings'",
         tags: ['Settings'],
         responses: [
             new OAS\Response(
@@ -51,6 +50,7 @@ class SettingsController extends BaseController
                 ),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function systemList(
         UserAuth $userAuth,
@@ -113,34 +113,33 @@ class SettingsController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/settings/system/change/{name}',
         operationId: 'systemChange',
-        description: 'Needs role: settings',
         summary: 'Change a system settings variable.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: settings',
+        tags: ['Settings'],
+        parameters: [
+            new OAS\Parameter(
+                name: 'name',
+                in: 'path',
+                description: 'Name of the variable.',
+                required: true,
+                schema: new OAS\Schema(type: 'string'),
+            ),
+        ],
         requestBody: new OAS\RequestBody(
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
-                    required: ['value'],
+                    type: 'object',
                     properties: [
                         new OAS\Property(
                             property: 'value',
                             schema: new OAS\Schema(description: 'New value for the variable.', type: 'string'),
                         ),
                     ],
-                    type: 'object',
+                    required: ['value'],
                 ),
             ),
         ),
-        tags: ['Settings'],
-        parameters: [
-            new OAS\Parameter(
-                name: 'name',
-                description: 'Name of the variable.',
-                in: 'path',
-                required: true,
-                schema: new OAS\Schema(type: 'string'),
-            ),
-        ],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -150,6 +149,7 @@ class SettingsController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Variable not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function systemChange(
         string $name,
@@ -180,9 +180,8 @@ class SettingsController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/settings/system/send-invalid-token-mail',
         operationId: 'sendInvalidTokenMail',
-        description: 'Needs role: settings',
         summary: "Sends a 'invalid ESI token' test mail to the logged-in character.",
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: settings',
         tags: ['Settings'],
         responses: [
             new OAS\Response(
@@ -192,6 +191,7 @@ class SettingsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function sendInvalidTokenMail(EveMail $eveMail, UserAuth $userAuth): ResponseInterface
     {
@@ -211,9 +211,8 @@ class SettingsController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/settings/system/send-missing-character-mail',
         operationId: 'sendMissingCharacterMail',
-        description: 'Needs role: settings',
         summary: "Sends a 'missing character' test mail to the logged-in character.",
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: settings',
         tags: ['Settings'],
         responses: [
             new OAS\Response(
@@ -223,6 +222,7 @@ class SettingsController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function sendMissingCharacterMail(EveMail $eveMail, UserAuth $userAuth): ResponseInterface
     {

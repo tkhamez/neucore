@@ -20,15 +20,14 @@ class RoleController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/role/{roleName}/required-groups',
         operationId: 'userRoleRequiredGroups',
-        description: 'Needs role: user-admin',
         summary: 'List all required groups of a role.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user-admin',
         tags: ['Role'],
         parameters: [
             new OAS\Parameter(
                 name: 'roleName',
-                description: 'Role name.',
                 in: 'path',
+                description: 'Role name.',
                 required: true,
                 schema: new OAS\Schema(type: 'string'),
             ),
@@ -42,6 +41,7 @@ class RoleController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Role not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function getRequiredGroups(string $roleName): ResponseInterface
     {
@@ -57,22 +57,21 @@ class RoleController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/role/{roleName}/add-required-group/{groupId}',
         operationId: 'userRoleAddRequiredGroup',
-        description: 'Needs role: user-admin',
         summary: 'Add a group as a requirement to the role.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-admin',
         tags: ['Role'],
         parameters: [
             new OAS\Parameter(
                 name: 'roleName',
-                description: 'Name of the role.',
                 in: 'path',
+                description: 'Name of the role.',
                 required: true,
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'groupId',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -82,6 +81,7 @@ class RoleController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized or role not allowed.'),
             new OAS\Response(response: '404', description: 'Role and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addRequiredGroups(string $roleName, string $groupId): ResponseInterface
     {
@@ -100,22 +100,21 @@ class RoleController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/role/{roleName}/remove-required-group/{groupId}',
         operationId: 'userRoleRemoveRequiredGroup',
-        description: 'Needs role: user-admin',
         summary: 'Remove a group from being a requirement from the role.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-admin',
         tags: ['Role'],
         parameters: [
             new OAS\Parameter(
                 name: 'roleName',
-                description: 'Name of the role.',
                 in: 'path',
+                description: 'Name of the role.',
                 required: true,
                 schema: new OAS\Schema(type: 'string'),
             ),
             new OAS\Parameter(
                 name: 'groupId',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -125,6 +124,7 @@ class RoleController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Role and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeRequiredGroups(string $roleName, string $groupId): ResponseInterface
     {

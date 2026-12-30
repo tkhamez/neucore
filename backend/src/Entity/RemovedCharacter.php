@@ -18,11 +18,11 @@ use OpenApi\Spec as OAS;
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
 #[OAS\Schema(
-    required: ['characterId', 'characterName', 'removedDate', 'reason'],
     properties: [
         new OAS\Property(property: 'newPlayerId', schema: new OAS\Schema(type: 'integer')),
         new OAS\Property(property: 'newPlayerName', schema: new OAS\Schema(type: 'string')),
     ],
+    required: ['characterId', 'characterName', 'removedDate', 'reason'],
 )]
 class RemovedCharacter implements \JsonSerializable
 {

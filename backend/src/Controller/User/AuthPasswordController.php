@@ -17,7 +17,6 @@ class AuthPasswordController extends BaseController
         path: '/user/auth/password-generate',
         operationId: 'userAuthPasswordGenerate',
         summary: 'Generates the password for a user.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Auth'],
         responses: [
             new OAS\Response(
@@ -28,6 +27,7 @@ class AuthPasswordController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '500', description: 'Failed to created new password.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function generatePassword(UserAuth $userAuth): ResponseInterface
     {
@@ -49,27 +49,27 @@ class AuthPasswordController extends BaseController
         path: '/user/auth/password-login',
         operationId: 'userAuthPasswordLogin',
         summary: 'Password login.',
-        security: [new OAS\Security\Requirement(scheme: 'CSRF')],
+        tags: ['Auth'],
         requestBody: new OAS\RequestBody(
             description: 'User ID and password.',
             required: true,
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
-                    required: ['playerId', 'password'],
                     properties: [
                         new OAS\Property(property: 'playerId', schema: new OAS\Schema(type: 'string')),
                         new OAS\Property(property: 'password', schema: new OAS\Schema(type: 'string')),
                     ],
+                    required: ['playerId', 'password'],
                 ),
             ),
         ),
-        tags: ['Auth'],
         responses: [
             new OAS\Response(response: '204', description: 'Login success.'),
             new OAS\Response(response: '400', description: 'Invalid request.'),
             new OAS\Response(response: '401', description: 'Login failed.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'CSRF')],
     )]
     public function login(ServerRequestInterface $request, UserAuth $userAuth): ResponseInterface
     {

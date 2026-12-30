@@ -24,8 +24,6 @@ use OpenApi\Spec as OAS;
 
 #[OAS\Tag(name: 'Application - ESI')]
 #[OAS\Schema(
-    component: 'EsiTokenData',
-    required: ['lastChecked', 'characterId', 'characterName', 'corporationId', 'allianceId'],
     properties: [
         new OAS\Property(property: 'lastChecked', schema: new OAS\Schema(type: 'string', nullable: true)),
         new OAS\Property(property: 'characterId', schema: new OAS\Schema(type: 'integer')),
@@ -33,17 +31,67 @@ use OpenApi\Spec as OAS;
         new OAS\Property(property: 'corporationId', schema: new OAS\Schema(type: 'integer', nullable: true)),
         new OAS\Property(property: 'allianceId', schema: new OAS\Schema(type: 'integer', nullable: true)),
     ],
+    required: ['lastChecked', 'characterId', 'characterName', 'corporationId', 'allianceId'],
+    component: 'EsiTokenData',
 )]
 #[OAS\Schema(
-    component: 'EsiAccessToken',
-    required: ['token', 'scopes', 'expires'],
     properties: [
         new OAS\Property(property: 'token', schema: new OAS\Schema(type: 'string')),
         new OAS\Property(property: 'scopes', schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'string'))),
         new OAS\Property(property: 'expires', schema: new OAS\Schema(type: 'integer')),
     ],
+    required: ['token', 'scopes', 'expires'],
+    component: 'EsiAccessToken',
 )]
 #[OAS\Components(
+    parameters: [
+        new OAS\Parameter(
+            name: self::HEADER_NEUCORE_EVE_CHARACTER,
+            in: 'header',
+            description: "The EVE character ID those token should be used. Has priority over the query "
+            . "parameter 'datasource'",
+            schema: new OAS\Schema(type: 'string'),
+            component: 'esiCharacter',
+        ),
+        new OAS\Parameter(
+            name: self::HEADER_NEUCORE_EVE_LOGIN,
+            in: 'header',
+            description: 'The EVE login name from which the token should be used, defaults to core.default.',
+            schema: new OAS\Schema(type: 'string'),
+            component: 'esiLogin',
+        ),
+        new OAS\Parameter(
+            name: EsiClient::HEADER_COMPATIBILITY_DATE,
+            in: 'header',
+            description: 'The ESI compatibility date. '
+            . 'If omitted, the date that Neucore uses for all other purposes is used by default.',
+            schema: new OAS\Schema(type: 'string'),
+            component: 'esiCompatibilityDate',
+        ),
+        new OAS\Parameter(
+            name: 'Accept-Language',
+            in: 'header',
+            schema: new OAS\Schema(type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ru', 'zh', 'ko', 'es']),
+            component: 'esiAcceptLanguage',
+        ),
+        new OAS\Parameter(
+            name: 'esi-path-query',
+            in: 'query',
+            description: 'The ESI path and query string (without the datasource parameter).',
+            required: true,
+            schema: new OAS\Schema(type: 'string'),
+            component: 'esiPathQuery',
+        ),
+        new OAS\Parameter(
+            name: 'datasource',
+            in: 'query',
+            description: 'The EVE character ID those token should be used from the default login to '
+            . 'make the ESI request. Optionally followed by a colon and the name of an EVE login to '
+            . 'use an alternative ESI token.',
+            schema: new OAS\Schema(type: 'string'),
+            component: 'esiDatasource',
+        ),
+    ],
     responses: [
         new OAS\Response(response: 'esiV1Response400', description: '', content: new OAS\MediaType\Json(type: 'string')),
         new OAS\Response(response: 'esiV1Response401', description: '', content: new OAS\MediaType\Json(type: 'string')),
@@ -129,54 +177,6 @@ use OpenApi\Spec as OAS;
             content: new OAS\MediaType\Json(type: 'string'),
         ),
     ],
-    parameters: [
-        new OAS\Parameter(
-            component: 'esiCharacter',
-            name: self::HEADER_NEUCORE_EVE_CHARACTER,
-            description: "The EVE character ID those token should be used. Has priority over the query "
-            . "parameter 'datasource'",
-            in: 'header',
-            schema: new OAS\Schema(type: 'string'),
-        ),
-        new OAS\Parameter(
-            component: 'esiLogin',
-            name: self::HEADER_NEUCORE_EVE_LOGIN,
-            description: 'The EVE login name from which the token should be used, defaults to core.default.',
-            in: 'header',
-            schema: new OAS\Schema(type: 'string'),
-        ),
-        new OAS\Parameter(
-            component: 'esiCompatibilityDate',
-            name: EsiClient::HEADER_COMPATIBILITY_DATE,
-            description: 'The ESI compatibility date. '
-            . 'If omitted, the date that Neucore uses for all other purposes is used by default.',
-            in: 'header',
-            schema: new OAS\Schema(type: 'string'),
-        ),
-        new OAS\Parameter(
-            component: 'esiAcceptLanguage',
-            name: 'Accept-Language',
-            in: 'header',
-            schema: new OAS\Schema(type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ru', 'zh', 'ko', 'es']),
-        ),
-        new OAS\Parameter(
-            component: 'esiPathQuery',
-            name: 'esi-path-query',
-            description: 'The ESI path and query string (without the datasource parameter).',
-            in: 'query',
-            required: true,
-            schema: new OAS\Schema(type: 'string'),
-        ),
-        new OAS\Parameter(
-            component: 'esiDatasource',
-            name: 'datasource',
-            description: 'The EVE character ID those token should be used from the default login to '
-            . 'make the ESI request. Optionally followed by a colon and the name of an EVE login to '
-            . 'use an alternative ESI token.',
-            in: 'query',
-            schema: new OAS\Schema(type: 'string'),
-        ),
-    ],
 )]
 class EsiController extends BaseController
 {
@@ -236,15 +236,14 @@ class EsiController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/esi/eve-login/{name}/characters',
         operationId: 'esiEveLoginCharactersV1',
-        description: 'Needs role: app-esi-login.',
         summary: 'Returns character IDs of characters that have an ESI token (including invalid) of an EVE login.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-esi-login.',
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: 'EVE login name.',
                 in: 'path',
+                description: 'EVE login name.',
                 required: true,
                 schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
@@ -267,6 +266,7 @@ class EsiController extends BaseController
             ),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function eveLoginCharacters(string $name, ServerRequestInterface $request): ResponseInterface
     {
@@ -287,16 +287,15 @@ class EsiController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/esi/eve-login/{name}/token-data',
         operationId: 'esiEveLoginTokenDataV1',
-        description: 'Needs role: app-esi-login.',
         summary: 'Returns data for all valid tokens (roles are also checked if applicable) for an '
             . 'EVE login. This returns cached data, it does not check if the token is still valid.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-esi-login.',
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(
                 name: 'name',
-                description: "EVE login name, 'core.default' is not allowed.",
                 in: 'path',
+                description: "EVE login name, 'core.default' is not allowed.",
                 required: true,
                 schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
@@ -322,6 +321,7 @@ class EsiController extends BaseController
             ),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function eveLoginTokenData(string $name, ServerRequestInterface $request): ResponseInterface
     {
@@ -353,22 +353,21 @@ class EsiController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/esi/access-token/{characterId}',
         operationId: 'esiAccessTokenV1',
-        description: 'Needs role: app-esi-token',
         summary: 'Returns an access token for a character and EVE login that is valid for at least 60 seconds.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-esi-token',
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'The EVE character ID.',
                 in: 'path',
+                description: 'The EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'eveLoginName',
-                description: "Optional EVE login name, defaults to 'core.default'.",
                 in: 'query',
+                description: "Optional EVE login name, defaults to 'core.default'.",
                 schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
         ],
@@ -394,6 +393,7 @@ class EsiController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function accessToken(
         int $characterId,
@@ -435,7 +435,6 @@ class EsiController extends BaseController
         path: '/app/v1/esi',
         operationId: 'esiV1',
         summary: 'See GET /app/v2/esi. The only difference are the return values in case of errors.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(ref: '#/components/parameters/esiCharacter'),
@@ -446,18 +445,19 @@ class EsiController extends BaseController
             new OAS\Parameter(ref: '#/components/parameters/esiDatasource'),
         ],
         responses: [
-            new OAS\Response(ref: '#/components/responses/esiResponse200', response: '200'),
-            new OAS\Response(ref: '#/components/responses/esiResponse304', response: '304'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response400', response: '400'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response401', response: '401'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response403', response: '403'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response420', response: '420'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response429', response: '429'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response500', response: '500'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response503', response: '503'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response504', response: '504'),
+            new OAS\Response(response: '200', ref: '#/components/responses/esiResponse200'),
+            new OAS\Response(response: '304', ref: '#/components/responses/esiResponse304'),
+            new OAS\Response(response: '400', ref: '#/components/responses/esiV1Response400'),
+            new OAS\Response(response: '401', ref: '#/components/responses/esiV1Response401'),
+            new OAS\Response(response: '403', ref: '#/components/responses/esiV1Response403'),
+            new OAS\Response(response: '420', ref: '#/components/responses/esiV1Response420'),
+            new OAS\Response(response: '429', ref: '#/components/responses/esiV1Response429'),
+            new OAS\Response(response: '500', ref: '#/components/responses/esiV1Response500'),
+            new OAS\Response(response: '503', ref: '#/components/responses/esiV1Response503'),
+            new OAS\Response(response: '504', ref: '#/components/responses/esiV1Response504'),
         ],
         deprecated: true,
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function esiV1(ServerRequestInterface $request, ?string $path = null): ResponseInterface
     {
@@ -467,6 +467,7 @@ class EsiController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v2/esi',
         operationId: 'esiV2',
+        summary: 'Makes an ESI GET request on behalf on an EVE character and returns the result.',
         description: "Needs role: app-esi-proxy<br>"
             . "Either the header '" . self::HEADER_NEUCORE_EVE_CHARACTER . "' and optionally '"
             . self::HEADER_NEUCORE_EVE_LOGIN . "' or the query parameter 'datasource' is required.<br> "
@@ -486,8 +487,6 @@ class EsiController extends BaseController
             . "ones.<br>"
             . "The ESI path and query parameters can alternatively be appended to the path of this endpoint, this "
             . "allows using OpenAPI clients generated for the EVE API (ESI), see doc/api-examples for more.",
-        summary: 'Makes an ESI GET request on behalf on an EVE character and returns the result.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(ref: '#/components/parameters/esiCharacter'),
@@ -498,17 +497,18 @@ class EsiController extends BaseController
             new OAS\Parameter(ref: '#/components/parameters/esiDatasource'),
         ],
         responses: [
-            new OAS\Response(ref: '#/components/responses/esiResponse200', response: '200'),
-            new OAS\Response(ref: '#/components/responses/esiResponse304', response: '304'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response400', response: '400'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response401', response: '401'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response403', response: '403'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response420', response: '420'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response429', response: '429'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response500', response: '500'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response503', response: '503'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response504', response: '504'),
+            new OAS\Response(response: '200', ref: '#/components/responses/esiResponse200'),
+            new OAS\Response(response: '304', ref: '#/components/responses/esiResponse304'),
+            new OAS\Response(response: '400', ref: '#/components/responses/esiV2Response400'),
+            new OAS\Response(response: '401', ref: '#/components/responses/esiV2Response401'),
+            new OAS\Response(response: '403', ref: '#/components/responses/esiV2Response403'),
+            new OAS\Response(response: '420', ref: '#/components/responses/esiV2Response420'),
+            new OAS\Response(response: '429', ref: '#/components/responses/esiV2Response429'),
+            new OAS\Response(response: '500', ref: '#/components/responses/esiV2Response500'),
+            new OAS\Response(response: '503', ref: '#/components/responses/esiV2Response503'),
+            new OAS\Response(response: '504', ref: '#/components/responses/esiV2Response504'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function esiV2(ServerRequestInterface $request, ?string $path = null): ResponseInterface
     {
@@ -519,12 +519,6 @@ class EsiController extends BaseController
         path: '/app/v1/esi',
         operationId: 'esiPostV1',
         summary: 'See POST /app/v2/esi. The only difference are the return values in case of errors.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
-        requestBody: new OAS\RequestBody(
-            description: '',
-            required: true,
-            content: new OAS\MediaType(mediaType: 'text/plain', schema: new OAS\Schema(type: 'string')),
-        ),
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(ref: '#/components/parameters/esiCharacter'),
@@ -534,19 +528,25 @@ class EsiController extends BaseController
             new OAS\Parameter(ref: '#/components/parameters/esiPathQuery'),
             new OAS\Parameter(ref: '#/components/parameters/esiDatasource'),
         ],
+        requestBody: new OAS\RequestBody(
+            description: '',
+            required: true,
+            content: new OAS\MediaType(mediaType: 'text/plain', schema: new OAS\Schema(type: 'string')),
+        ),
         responses: [
-            new OAS\Response(ref: '#/components/responses/esiResponse200', response: '200'),
-            new OAS\Response(ref: '#/components/responses/esiResponse304', response: '304'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response400', response: '400'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response401', response: '401'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response403', response: '403'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response420', response: '420'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response429', response: '429'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response500', response: '500'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response503', response: '503'),
-            new OAS\Response(ref: '#/components/responses/esiV1Response504', response: '504'),
+            new OAS\Response(response: '200', ref: '#/components/responses/esiResponse200'),
+            new OAS\Response(response: '304', ref: '#/components/responses/esiResponse304'),
+            new OAS\Response(response: '400', ref: '#/components/responses/esiV1Response400'),
+            new OAS\Response(response: '401', ref: '#/components/responses/esiV1Response401'),
+            new OAS\Response(response: '403', ref: '#/components/responses/esiV1Response403'),
+            new OAS\Response(response: '420', ref: '#/components/responses/esiV1Response420'),
+            new OAS\Response(response: '429', ref: '#/components/responses/esiV1Response429'),
+            new OAS\Response(response: '500', ref: '#/components/responses/esiV1Response500'),
+            new OAS\Response(response: '503', ref: '#/components/responses/esiV1Response503'),
+            new OAS\Response(response: '504', ref: '#/components/responses/esiV1Response504'),
         ],
         deprecated: true,
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function esiPostV1(ServerRequestInterface $request, ?string $path = null): ResponseInterface
     {
@@ -557,12 +557,6 @@ class EsiController extends BaseController
         path: '/app/v2/esi',
         operationId: 'esiPostV2',
         summary: 'Same as GET /app/v2/esi, but for POST requests.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
-        requestBody: new OAS\RequestBody(
-            description: 'JSON encoded data.',
-            required: true,
-            content: new OAS\MediaType(mediaType: 'text/plain', schema: new OAS\Schema(type: 'string')),
-        ),
         tags: ['Application - ESI'],
         parameters: [
             new OAS\Parameter(ref: '#/components/parameters/esiCharacter'),
@@ -572,18 +566,24 @@ class EsiController extends BaseController
             new OAS\Parameter(ref: '#/components/parameters/esiPathQuery'),
             new OAS\Parameter(ref: '#/components/parameters/esiDatasource'),
         ],
+        requestBody: new OAS\RequestBody(
+            description: 'JSON encoded data.',
+            required: true,
+            content: new OAS\MediaType(mediaType: 'text/plain', schema: new OAS\Schema(type: 'string')),
+        ),
         responses: [
-            new OAS\Response(ref: '#/components/responses/esiResponse200', response: '200'),
-            new OAS\Response(ref: '#/components/responses/esiResponse304', response: '304'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response400', response: '400'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response401', response: '401'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response403', response: '403'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response420', response: '420'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response429', response: '429'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response500', response: '500'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response503', response: '503'),
-            new OAS\Response(ref: '#/components/responses/esiV2Response504', response: '504'),
+            new OAS\Response(response: '200', ref: '#/components/responses/esiResponse200'),
+            new OAS\Response(response: '304', ref: '#/components/responses/esiResponse304'),
+            new OAS\Response(response: '400', ref: '#/components/responses/esiV2Response400'),
+            new OAS\Response(response: '401', ref: '#/components/responses/esiV2Response401'),
+            new OAS\Response(response: '403', ref: '#/components/responses/esiV2Response403'),
+            new OAS\Response(response: '420', ref: '#/components/responses/esiV2Response420'),
+            new OAS\Response(response: '429', ref: '#/components/responses/esiV2Response429'),
+            new OAS\Response(response: '500', ref: '#/components/responses/esiV2Response500'),
+            new OAS\Response(response: '503', ref: '#/components/responses/esiV2Response503'),
+            new OAS\Response(response: '504', ref: '#/components/responses/esiV2Response504'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function esiPostV2(ServerRequestInterface $request, ?string $path = null): ResponseInterface
     {

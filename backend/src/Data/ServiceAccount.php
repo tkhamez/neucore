@@ -25,7 +25,11 @@ class ServiceAccount implements \JsonSerializable
     #[OAS\Property(property: 'username', schema: new OAS\Schema(type: 'string', nullable: true))]
     private ?string $username;
 
-    #[OAS\Property(property: 'status', schema: new OAS\Schema(type: 'string', enum: ['Pending', 'Active', 'Deactivated', 'Unknown'], nullable: true))]
+    #[OAS\Property(property: 'status', schema: new OAS\Schema(
+        type: 'string',
+        nullable: true,
+        enum: ['Pending', 'Active', 'Deactivated', 'Unknown'],
+    ))]
     private ?string $status;
 
     #[OAS\Property(property: 'name', schema: new OAS\Schema(type: 'string', nullable: true))]

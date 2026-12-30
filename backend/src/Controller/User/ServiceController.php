@@ -23,8 +23,6 @@ use OpenApi\Spec as OAS;
 
 #[OAS\Tag(name: 'Service', description: 'Service management.')] // The schema for Neucore\Plugin\ServiceAccountData:
 #[OAS\Schema(
-    component: 'ServiceAccountData',
-    required: ['characterId', 'username', 'password', 'email', 'status', 'name'],
     properties: [
         new OAS\Property(property: 'characterId', schema: new OAS\Schema(type: 'integer', format: 'int64')),
         new OAS\Property(property: 'username', schema: new OAS\Schema(type: 'string', nullable: true)),
@@ -32,10 +30,16 @@ use OpenApi\Spec as OAS;
         new OAS\Property(property: 'email', schema: new OAS\Schema(type: 'string', nullable: true)),
         new OAS\Property(
             property: 'status',
-            schema: new OAS\Schema(type: 'string', enum: ['Pending', 'Active', 'Deactivated', 'Unknown'], nullable: true),
+            schema: new OAS\Schema(
+                type: 'string',
+                nullable: true,
+                enum: ['Pending', 'Active', 'Deactivated', 'Unknown'],
+            ),
         ),
         new OAS\Property(property: 'name', schema: new OAS\Schema(type: 'string', nullable: true)),
     ],
+    required: ['characterId', 'username', 'password', 'email', 'status', 'name'],
+    component: 'ServiceAccountData',
 )]
 class ServiceController extends BaseController
 {
@@ -57,15 +61,14 @@ class ServiceController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/service/{id}/get',
         operationId: 'serviceGet',
-        description: 'Needs role: user',
         summary: 'Returns service.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Service'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the service.',
                 in: 'path',
+                description: 'ID of the service.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -79,6 +82,7 @@ class ServiceController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Service not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function get(string $id): ResponseInterface
     {
@@ -93,15 +97,14 @@ class ServiceController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/service/{id}/accounts',
         operationId: 'serviceAccounts',
-        description: 'Needs role: user',
         summary: "Returns all player's service accounts for a service.",
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: user',
         tags: ['Service'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'Service ID.',
                 in: 'path',
+                description: 'Service ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -119,6 +122,7 @@ class ServiceController extends BaseController
             new OAS\Response(response: '404', description: 'Service not found.'),
             new OAS\Response(response: '500', description: 'In the event of an error when retrieving accounts.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function accounts(string $id, UserAuth $userAuth): ResponseInterface
     {
@@ -142,33 +146,32 @@ class ServiceController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/service/{id}/register',
         operationId: 'serviceRegister',
-        description: 'Needs role: group-user',
         summary: 'Registers or reactivates an account with a service.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: group-user',
+        tags: ['Service'],
+        parameters: [
+            new OAS\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'Service ID.',
+                required: true,
+                schema: new OAS\Schema(type: 'integer'),
+            ),
+        ],
         requestBody: new OAS\RequestBody(
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
+                    type: 'object',
                     properties: [
                         new OAS\Property(
                             property: 'email',
                             schema: new OAS\Schema(description: 'E-mail address.', type: 'string', maxLength: 255),
                         ),
                     ],
-                    type: 'object',
                 ),
             ),
         ),
-        tags: ['Service'],
-        parameters: [
-            new OAS\Parameter(
-                name: 'id',
-                description: 'Service ID.',
-                in: 'path',
-                required: true,
-                schema: new OAS\Schema(type: 'integer'),
-            ),
-        ],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -184,6 +187,7 @@ class ServiceController extends BaseController
             ),
             new OAS\Response(response: '500', description: 'Registration failed.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function register(string $id, ServerRequestInterface $request, UserAuth $userAuth): ResponseInterface
     {
@@ -253,22 +257,21 @@ class ServiceController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/service/{id}/update-account/{characterId}',
         operationId: 'serviceUpdateAccount',
-        description: 'Needs role: user',
         summary: 'Update an account.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Service'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'Service ID.',
                 in: 'path',
+                description: 'Service ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'characterId',
-                description: "A character ID from the player's account.",
                 in: 'path',
+                description: "A character ID from the player's account.",
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -287,6 +290,7 @@ class ServiceController extends BaseController
             ),
             new OAS\Response(response: '500', description: 'Error during update.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function updateAccount(string $id, string $characterId, UserAuth $userAuth): ResponseInterface
     {
@@ -316,15 +320,14 @@ class ServiceController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/service/update-all-accounts/{playerId}',
         operationId: 'serviceUpdateAllAccounts',
-        description: 'Needs role: user-admin, user-manager, group-admin, app-admin, user-chars, tracking or watchlist',
         summary: 'Update all service accounts of one player.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user-admin, user-manager, group-admin, app-admin, user-chars, tracking or watchlist',
         tags: ['Service'],
         parameters: [
             new OAS\Parameter(
                 name: 'playerId',
-                description: 'The player ID.',
                 in: 'path',
+                description: 'The player ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -338,6 +341,7 @@ class ServiceController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function updateAllAccounts(string $playerId): ResponseInterface
     {
@@ -360,22 +364,21 @@ class ServiceController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/service/{id}/reset-password/{characterId}',
         operationId: 'serviceResetPassword',
-        description: 'Needs role: user',
         summary: 'Resets password for one account.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Service'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'Service ID.',
                 in: 'path',
+                description: 'Service ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'characterId',
-                description: "A character ID from the player's account.",
                 in: 'path',
+                description: "A character ID from the player's account.",
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -393,6 +396,7 @@ class ServiceController extends BaseController
             ),
             new OAS\Response(response: '500', description: 'Password change failed.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function resetPassword(string $id, string $characterId, UserAuth $userAuth): ResponseInterface
     {

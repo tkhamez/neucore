@@ -27,34 +27,33 @@ class TrackingController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/corporation/{id}/member-tracking',
         operationId: 'memberTrackingV1',
-        description: 'Needs role: app-tracking',
         summary: 'Return corporation member tracking data.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-tracking',
         tags: ['Application - Tracking'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'EVE corporation ID.',
                 in: 'path',
+                description: 'EVE corporation ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'inactive',
-                description: 'Limit to members who have been inactive for x days or longer.',
                 in: 'query',
+                description: 'Limit to members who have been inactive for x days or longer.',
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'active',
-                description: 'Limit to members who were active in the last x days.',
                 in: 'query',
+                description: 'Limit to members who were active in the last x days.',
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'account',
-                description: 'Limit to members with (true) or without (false) an account.',
                 in: 'query',
+                description: 'Limit to members with (true) or without (false) an account.',
                 schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
         ],
@@ -70,6 +69,7 @@ class TrackingController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function memberTrackingV1(string $id, ServerRequestInterface $request): ResponseInterface
     {

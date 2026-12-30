@@ -37,15 +37,14 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/plugin-admin/{id}/get',
         operationId: 'pluginAdminGet',
-        description: 'Needs role: plugin-admin',
         summary: 'Returns plugin.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: plugin-admin',
         tags: ['PluginAdmin'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the plugin.',
                 in: 'path',
+                description: 'ID of the plugin.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -59,6 +58,7 @@ class PluginAdminController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Plugin not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function get(string $id): ResponseInterface
     {
@@ -78,9 +78,8 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/plugin-admin/list',
         operationId: 'pluginAdminList',
-        description: 'Needs role: plugin-admin',
         summary: 'Lists all plugins.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: plugin-admin',
         tags: ['PluginAdmin'],
         responses: [
             new OAS\Response(
@@ -90,6 +89,7 @@ class PluginAdminController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function list(): ResponseInterface
     {
@@ -99,9 +99,8 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/plugin-admin/configurations',
         operationId: 'pluginAdminConfigurations',
-        description: 'Needs role: plugin-admin',
         summary: 'Returns data from plugin.yml files and their directory.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: plugin-admin',
         tags: ['PluginAdmin'],
         responses: [
             new OAS\Response(
@@ -115,6 +114,7 @@ class PluginAdminController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '500', description: 'When a YAML file could not be parsed.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function configurations(Config $config, PluginLoader $pluginLoader): ResponseInterface
     {
@@ -168,25 +168,24 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/plugin-admin/create',
         operationId: 'pluginAdminCreate',
-        description: 'Needs role: plugin-admin',
         summary: 'Creates a plugin.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: plugin-admin',
+        tags: ['PluginAdmin'],
         requestBody: new OAS\RequestBody(
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
-                    required: ['name'],
+                    type: 'object',
                     properties: [
                         new OAS\Property(
                             property: 'name',
                             schema: new OAS\Schema(description: 'Name of the plugin.', type: 'string', maxLength: 255),
                         ),
                     ],
-                    type: 'object',
+                    required: ['name'],
                 ),
             ),
         ),
-        tags: ['PluginAdmin'],
         responses: [
             new OAS\Response(
                 response: '201',
@@ -196,6 +195,7 @@ class PluginAdminController extends BaseController
             new OAS\Response(response: '400', description: 'Name is missing.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function create(ServerRequestInterface $request): ResponseInterface
     {
@@ -213,34 +213,33 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/plugin-admin/{id}/rename',
         operationId: 'pluginAdminRename',
-        description: 'Needs role: plugin-admin',
         summary: 'Renames a plugin.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: plugin-admin',
+        tags: ['PluginAdmin'],
+        parameters: [
+            new OAS\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'ID of the plugin.',
+                required: true,
+                schema: new OAS\Schema(type: 'integer'),
+            ),
+        ],
         requestBody: new OAS\RequestBody(
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
-                    required: ['name'],
+                    type: 'object',
                     properties: [
                         new OAS\Property(
                             property: 'name',
                             schema: new OAS\Schema(description: 'New name for the plugin.', type: 'string', maxLength: 255),
                         ),
                     ],
-                    type: 'object',
+                    required: ['name'],
                 ),
             ),
         ),
-        tags: ['PluginAdmin'],
-        parameters: [
-            new OAS\Parameter(
-                name: 'id',
-                description: 'ID of the plugin.',
-                in: 'path',
-                required: true,
-                schema: new OAS\Schema(type: 'integer'),
-            ),
-        ],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -251,6 +250,7 @@ class PluginAdminController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Plugin not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function rename(string $id, ServerRequestInterface $request): ResponseInterface
     {
@@ -272,15 +272,14 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Delete(
         path: '/user/plugin-admin/{id}/delete',
         operationId: 'pluginAdminDelete',
-        description: 'Needs role: plugin-admin',
         summary: 'Deletes a plugin.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: plugin-admin',
         tags: ['PluginAdmin'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the plugin.',
                 in: 'path',
+                description: 'ID of the plugin.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -290,6 +289,7 @@ class PluginAdminController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Plugin not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function delete(string $id): ResponseInterface
     {
@@ -306,9 +306,18 @@ class PluginAdminController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/plugin-admin/{id}/save-configuration',
         operationId: 'pluginAdminSaveConfiguration',
-        description: 'Needs role: plugin-admin',
         summary: 'Saves the plugin configuration.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: plugin-admin',
+        tags: ['PluginAdmin'],
+        parameters: [
+            new OAS\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'ID of the plugin.',
+                required: true,
+                schema: new OAS\Schema(type: 'integer'),
+            ),
+        ],
         requestBody: new OAS\RequestBody(
             description: 'JSON encoded data.',
             required: true,
@@ -317,22 +326,13 @@ class PluginAdminController extends BaseController
                 schema: new OAS\Schema(ref: '#/components/schemas/PluginConfigurationDatabase'),
             ),
         ),
-        tags: ['PluginAdmin'],
-        parameters: [
-            new OAS\Parameter(
-                name: 'id',
-                description: 'ID of the plugin.',
-                in: 'path',
-                required: true,
-                schema: new OAS\Schema(type: 'integer'),
-            ),
-        ],
         responses: [
             new OAS\Response(response: '204', description: 'Configuration changed.'),
             new OAS\Response(response: '400', description: 'Invalid input.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Variable not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function saveConfiguration(
         string                 $id,

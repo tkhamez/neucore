@@ -17,13 +17,13 @@ use OpenApi\Spec as OAS;
 
 #[OAS\Tag(name: 'Application - Characters')]
 #[OAS\Schema(
-    component: 'PlayerWithCharacterId',
-    required: ['id', 'name', 'characterId'],
     properties: [
         new OAS\Property(property: 'id', schema: new OAS\Schema(type: 'integer')),
         new OAS\Property(property: 'name', schema: new OAS\Schema(type: 'string')),
         new OAS\Property(property: 'characterId', schema: new OAS\Schema(type: 'integer')),
     ],
+    required: ['id', 'name', 'characterId'],
+    component: 'PlayerWithCharacterId',
 )]
 class CharController extends BaseController
 {
@@ -41,15 +41,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/main/{cid}',
         operationId: 'mainV1',
-        description: 'Needs role: app-chars.<br>It is possible that an account has no main character.',
         summary: 'Returns the main character of the player account to which the character ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.<br>It is possible that an account has no main character.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'cid',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -70,6 +69,7 @@ class CharController extends BaseController
             ),
         ],
         deprecated: true,
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function mainV1(string $cid): ResponseInterface
     {
@@ -93,15 +93,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v2/main/{cid}',
         operationId: 'mainV2',
-        description: 'Needs role: app-chars.<br>It is possible that an account has no main character.',
         summary: 'Returns the main character of the player account to which the character ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.<br>It is possible that an account has no main character.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'cid',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -121,6 +120,7 @@ class CharController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function mainV2(string $cid): ResponseInterface
     {
@@ -136,15 +136,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/player/{characterId}',
         operationId: 'playerV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns the player account to which the character ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -163,6 +162,7 @@ class CharController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function playerV1(string $characterId): ResponseInterface
     {
@@ -181,9 +181,9 @@ class CharController extends BaseController
     #[OAS\Operation\Post(
         path: '/app/v1/players',
         operationId: 'playersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns player accounts identified by character IDs. Can contain the same player several times.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
+        tags: ['Application - Characters'],
         requestBody: new OAS\RequestBody(
             description: 'EVE character IDs array.',
             required: true,
@@ -192,7 +192,6 @@ class CharController extends BaseController
                 schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
-        tags: ['Application - Characters'],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -210,6 +209,7 @@ class CharController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function playersV1(ServerRequestInterface $request): ResponseInterface
     {
@@ -232,15 +232,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/characters/{characterId}',
         operationId: 'charactersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns all characters of the player account to which the character ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -262,6 +261,7 @@ class CharController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function charactersV1(string $characterId): ResponseInterface
     {
@@ -280,9 +280,9 @@ class CharController extends BaseController
     #[OAS\Operation\Post(
         path: '/app/v1/characters',
         operationId: 'charactersBulkV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns all characters from multiple player accounts identified by character IDs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
+        tags: ['Application - Characters'],
         requestBody: new OAS\RequestBody(
             description: 'EVE character IDs array.',
             required: true,
@@ -291,7 +291,6 @@ class CharController extends BaseController
                 schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
-        tags: ['Application - Characters'],
         responses: [
             new OAS\Response(response: '400', description: 'Invalid body.'),
             new OAS\Response(
@@ -312,6 +311,7 @@ class CharController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function charactersBulk(ServerRequestInterface $request): ResponseInterface
     {
@@ -335,9 +335,9 @@ class CharController extends BaseController
     #[OAS\Operation\Post(
         path: '/app/v1/character-list',
         operationId: 'characterListV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns all known characters from the parameter list.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
+        tags: ['Application - Characters'],
         requestBody: new OAS\RequestBody(
             description: 'Array with EVE character IDs.',
             required: true,
@@ -346,7 +346,6 @@ class CharController extends BaseController
                 schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
-        tags: ['Application - Characters'],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -364,6 +363,7 @@ class CharController extends BaseController
                 content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function characterListV1(ServerRequestInterface $request): ResponseInterface
     {
@@ -387,15 +387,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/player-chars/{playerId}',
         operationId: 'playerCharactersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns all characters from the player account.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'playerId',
-                description: 'Player ID.',
                 in: 'path',
+                description: 'Player ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -413,6 +412,7 @@ class CharController extends BaseController
             new OAS\Response(response: '404', description: 'Player not found.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function playerCharactersV1(string $playerId): ResponseInterface
     {
@@ -431,15 +431,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/player-with-characters/{characterId}',
         operationId: 'playerWithCharactersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns the player account to which the character ID belongs with all characters.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -454,6 +453,7 @@ class CharController extends BaseController
             new OAS\Response(response: '404', description: 'Character not found.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function playerWithCharactersV1(string $characterId): ResponseInterface
     {
@@ -478,16 +478,15 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/service-accounts/{characterId}',
         operationId: 'serviceAccountsV1',
+        summary: 'Returns the service accounts of the player account to which the character ID belongs.',
         description: 'Needs role: app-services.<br>'
             . 'Only accounts from active service plugins are returned, which can be none.',
-        summary: 'Returns the service accounts of the player account to which the character ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'EVE character ID of any character of the player account.',
                 in: 'path',
+                description: 'EVE character ID of any character of the player account.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -505,6 +504,7 @@ class CharController extends BaseController
             new OAS\Response(response: '404', description: 'Character not found.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function serviceAccountsV1(string $characterId, PluginLoader $pluginLoader): ResponseInterface
     {
@@ -524,15 +524,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/removed-characters/{characterId}',
         operationId: 'removedCharactersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns all characters that were removed from the player account to which the character ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -550,6 +549,7 @@ class CharController extends BaseController
             new OAS\Response(response: '404', description: 'Character not found.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function removedCharactersV1(string $characterId): ResponseInterface
     {
@@ -573,16 +573,15 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/incoming-characters/{characterId}',
         operationId: 'incomingCharactersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns all characters that were moved from another account to the player account to '
             . 'which the ID belongs.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'characterId',
-                description: 'EVE character ID.',
                 in: 'path',
+                description: 'EVE character ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -600,6 +599,7 @@ class CharController extends BaseController
             new OAS\Response(response: '404', description: 'Character not found.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function incomingCharactersV1(string $characterId): ResponseInterface
     {
@@ -623,15 +623,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/corp-players/{corporationId}',
         operationId: 'corporationPlayersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns a list of all players that have a character in the corporation.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'corporationId',
-                description: 'EVE corporation ID.',
                 in: 'path',
+                description: 'EVE corporation ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -648,6 +647,7 @@ class CharController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function corporationPlayersV1(string $corporationId): ResponseInterface
     {
@@ -662,15 +662,14 @@ class CharController extends BaseController
     #[OAS\Operation\Get(
         path: '/app/v1/corp-characters/{corporationId}',
         operationId: 'corporationCharactersV1',
-        description: 'Needs role: app-chars.',
         summary: 'Returns a list of all known characters from the corporation.',
-        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        description: 'Needs role: app-chars.',
         tags: ['Application - Characters'],
         parameters: [
             new OAS\Parameter(
                 name: 'corporationId',
-                description: 'EVE corporation ID.',
                 in: 'path',
+                description: 'EVE corporation ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -687,6 +686,7 @@ class CharController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
     )]
     public function corporationCharactersV1(string $corporationId): ResponseInterface
     {

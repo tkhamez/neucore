@@ -24,22 +24,22 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use OpenApi\Spec as OAS;
 
-#[OAS\Security\Scheme(component: 'Session', type: 'apiKey', name: 'neucore', in: 'cookie')]
+#[OAS\Security\Scheme(type: 'apiKey', name: 'neucore', in: 'cookie', component: 'Session')]
 #[OAS\Security\Scheme(
-    component: 'CSRF',
     type: 'apiKey',
     description: 'The CSRF token for POST, PUT and DELETE requests.',
     name: 'X-CSRF-Token',
     in: 'header',
+    component: 'CSRF',
 )]
 #[OAS\Tag(name: 'Auth', description: 'User authentication.')]
 #[OAS\Schema(
-    component: 'LoginResult',
-    required: ['success', 'message'],
     properties: [
         new OAS\Property(property: 'success', schema: new OAS\Schema(type: 'boolean')),
         new OAS\Property(property: 'message', schema: new OAS\Schema(type: 'string')),
     ],
+    required: ['success', 'message'],
+    component: 'LoginResult',
 )]
 class AuthController extends BaseController
 {
@@ -255,14 +255,14 @@ class AuthController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/auth/logout',
         operationId: 'logout',
-        description: 'Needs role: user',
         summary: 'User logout.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: user',
         tags: ['Auth'],
         responses: [
             new OAS\Response(response: '204', description: 'User was logged out.'),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function logout(): ResponseInterface
     {
@@ -274,8 +274,8 @@ class AuthController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/auth/csrf-token',
         operationId: 'authCsrfToken',
-        description: 'Needs role: user',
         summary: 'The CSRF token to use in POST, PUT and DELETE requests.',
+        description: 'Needs role: user',
         tags: ['Auth'],
         responses: [
             new OAS\Response(

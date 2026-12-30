@@ -53,9 +53,8 @@ class AppController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/app/all',
         operationId: 'userAppAll',
-        description: 'Needs role: app-admin',
         summary: 'List all apps.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         responses: [
             new OAS\Response(
@@ -68,6 +67,7 @@ class AppController extends BaseController
             ),
             new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function all(): ResponseInterface
     {
@@ -84,26 +84,25 @@ class AppController extends BaseController
     #[OAS\Operation\Post(
         path: '/user/app/create',
         operationId: 'userAppCreate',
+        summary: 'Create an app.',
         description: 'Needs role: app-admin<br>'
             . 'Generates a random secret that must be changed by an app manager.',
-        summary: 'Create an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        tags: ['App'],
         requestBody: new OAS\RequestBody(
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
-                    required: ['name'],
+                    type: 'object',
                     properties: [
                         new OAS\Property(
                             property: 'name',
                             schema: new OAS\Schema(description: 'Name of the app.', type: 'string', maxLength: 255),
                         ),
                     ],
-                    type: 'object',
+                    required: ['name'],
                 ),
             ),
         ),
-        tags: ['App'],
         responses: [
             new OAS\Response(
                 response: '201',
@@ -114,6 +113,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '500', description: 'If creation of app failed.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function create(ServerRequestInterface $request, LoggerInterface $log): ResponseInterface
     {
@@ -148,34 +148,33 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/rename',
         operationId: 'userAppRename',
-        description: 'Needs role: app-admin',
         summary: 'Rename an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
+        tags: ['App'],
+        parameters: [
+            new OAS\Parameter(
+                name: 'id',
+                in: 'path',
+                description: 'ID of the app.',
+                required: true,
+                schema: new OAS\Schema(type: 'integer'),
+            ),
+        ],
         requestBody: new OAS\RequestBody(
             content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
                 schema: new OAS\Schema(
-                    required: ['name'],
+                    type: 'object',
                     properties: [
                         new OAS\Property(
                             property: 'name',
                             schema: new OAS\Schema(description: 'New name for the app.', type: 'string', maxLength: 255),
                         ),
                     ],
-                    type: 'object',
+                    required: ['name'],
                 ),
             ),
         ),
-        tags: ['App'],
-        parameters: [
-            new OAS\Parameter(
-                name: 'id',
-                description: 'ID of the app.',
-                in: 'path',
-                required: true,
-                schema: new OAS\Schema(type: 'integer'),
-            ),
-        ],
         responses: [
             new OAS\Response(
                 response: '200',
@@ -186,6 +185,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function rename(string $id, ServerRequestInterface $request): ResponseInterface
     {
@@ -207,15 +207,14 @@ class AppController extends BaseController
     #[OAS\Operation\Delete(
         path: '/user/app/{id}/delete',
         operationId: 'userAppDelete',
-        description: 'Needs role: app-admin',
         summary: 'Delete an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -225,6 +224,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function delete(string $id): ResponseInterface
     {
@@ -241,15 +241,14 @@ class AppController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/app/{id}/managers',
         operationId: 'userAppManagers',
-        description: 'Needs role: app-admin',
         summary: 'List all managers of an app.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'App ID.',
                 in: 'path',
+                description: 'App ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -266,6 +265,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function managers(string $id): ResponseInterface
     {
@@ -290,22 +290,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/add-manager/{pid}',
         operationId: 'userAppAddManager',
-        description: 'Needs role: app-admin',
         summary: 'Assign a player as manager to an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'pid',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -315,6 +314,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player and/or app not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addManager(string $id, string $pid, Account $account): ResponseInterface
     {
@@ -341,22 +341,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/remove-manager/{pid}',
         operationId: 'userAppRemoveManager',
-        description: 'Needs role: app-admin',
         summary: 'Remove a manager (player) from an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'pid',
-                description: 'ID of the player.',
                 in: 'path',
+                description: 'ID of the player.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -366,6 +365,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Player and/or app not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeManager(string $id, string $pid, Account $account): ResponseInterface
     {
@@ -383,16 +383,15 @@ class AppController extends BaseController
     #[OAS\Operation\Get(
         path: '/user/app/{id}/show',
         operationId: 'userAppShow',
+        summary: 'Shows app information.',
         description: 'Needs role: app-admin, app-manager<br>'
             . 'Managers can only see groups of their own apps.',
-        summary: 'Shows app information.',
-        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'App ID.',
                 in: 'path',
+                description: 'App ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -406,6 +405,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App not found.'),
         ],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
     )]
     public function show(string $id, UserAuth $uas): ResponseInterface
     {
@@ -426,22 +426,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/add-group/{gid}',
         operationId: 'userAppAddGroup',
-        description: 'Needs role: app-admin',
         summary: 'Add a group to an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -451,6 +450,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Group and/or app not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addGroup(string $id, string $gid): ResponseInterface
     {
@@ -472,22 +472,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/remove-group/{gid}',
         operationId: 'userAppRemoveGroup',
-        description: 'Needs role: app-admin',
         summary: 'Remove a group from an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'gid',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -497,6 +496,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'Group and/or app not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeGroup(string $id, string $gid): ResponseInterface
     {
@@ -512,22 +512,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/add-role/{name}',
         operationId: 'userAppAddRole',
-        description: 'Needs role: app-admin',
         summary: 'Add a role to the app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'name',
-                description: 'Name of the role.',
                 in: 'path',
+                description: 'Name of the role.',
                 required: true,
                 schema: new OAS\Schema(
                     type: 'string',
@@ -540,6 +539,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App and/or role not found or invalid.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addRole(string $id, string $name): ResponseInterface
     {
@@ -557,22 +557,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/remove-role/{name}',
         operationId: 'userAppRemoveRole',
-        description: 'Needs role: app-admin',
         summary: 'Remove a role from an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'name',
-                description: 'Name of the role.',
                 in: 'path',
+                description: 'Name of the role.',
                 required: true,
                 schema: new OAS\Schema(
                     type: 'string',
@@ -585,6 +584,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App and/or role not found or invalid.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeRole(string $id, string $name): ResponseInterface
     {
@@ -600,22 +600,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/add-eve-login/{eveLoginId}',
         operationId: 'userAppAddEveLogin',
-        description: 'Needs role: app-admin',
         summary: 'Add an EVE login to an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'eveLoginId',
-                description: 'ID of the EVE login.',
                 in: 'path',
+                description: 'ID of the EVE login.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -625,6 +624,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'EVE login and/or app not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addEveLogin(string $id, string $eveLoginId): ResponseInterface
     {
@@ -646,22 +646,21 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/remove-eve-login/{eveLoginId}',
         operationId: 'userAppRemoveEveLogin',
-        description: 'Needs role: app-admin',
         summary: 'Remove an EVE login from an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-admin',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'eveLoginId',
-                description: 'ID of the EVE login.',
                 in: 'path',
+                description: 'ID of the EVE login.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -671,6 +670,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'EVE login and/or app not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeEveLogin(string $id, string $eveLoginId): ResponseInterface
     {
@@ -686,23 +686,22 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/add-corporation/{corporationId}',
         operationId: 'userAppAddCorporation',
+        summary: 'Add a corporation to an app.',
         description: 'Needs role: app-admin<br>'
             . 'Adds a corporation to an app.',
-        summary: 'Add a corporation to an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'corporationId',
-                description: 'EVE corporation ID.',
                 in: 'path',
+                description: 'EVE corporation ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -712,6 +711,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App and/or corporation not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addCorporation(string $id, string $corporationId): ResponseInterface
     {
@@ -733,23 +733,22 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/remove-corporation/{corporationId}',
         operationId: 'userAppRemoveCorporation',
+        summary: 'Remove a corporation from an app.',
         description: 'Needs role: app-admin<br>'
             . 'Removes a corporation from an app.',
-        summary: 'Remove a corporation from an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'corporationId',
-                description: 'EVE corporation ID.',
                 in: 'path',
+                description: 'EVE corporation ID.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -759,6 +758,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App and/or corporation not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeCorporation(string $id, string $corporationId): ResponseInterface
     {
@@ -774,23 +774,22 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/add-access-group/{groupId}',
         operationId: 'userAppAddAccessGroup',
+        summary: 'Add an access group to an app.',
         description: 'Needs role: app-admin<br>'
             . 'Adds an access group to an app.',
-        summary: 'Add an access group to an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'groupId',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -800,6 +799,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function addAccessGroup(string $id, string $groupId): ResponseInterface
     {
@@ -815,23 +815,22 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/remove-access-group/{groupId}',
         operationId: 'userAppRemoveAccessGroup',
+        summary: 'Remove an access group from an app.',
         description: 'Needs role: app-admin<br>'
             . 'Removes an access group from an app.',
-        summary: 'Remove an access group from an app.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
             new OAS\Parameter(
                 name: 'groupId',
-                description: 'ID of the group.',
                 in: 'path',
+                description: 'ID of the group.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -841,6 +840,7 @@ class AppController extends BaseController
             new OAS\Response(response: '403', description: 'Not authorized.'),
             new OAS\Response(response: '404', description: 'App and/or group not found.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function removeAccessGroup(string $id, string $groupId): ResponseInterface
     {
@@ -856,15 +856,14 @@ class AppController extends BaseController
     #[OAS\Operation\Put(
         path: '/user/app/{id}/change-secret',
         operationId: 'userAppChangeSecret',
-        description: 'Needs role: app-manager',
         summary: 'Generates a new application secret. The new secret is returned, it cannot be retrieved afterwards.',
-        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        description: 'Needs role: app-manager',
         tags: ['App'],
         parameters: [
             new OAS\Parameter(
                 name: 'id',
-                description: 'ID of the app.',
                 in: 'path',
+                description: 'ID of the app.',
                 required: true,
                 schema: new OAS\Schema(type: 'integer'),
             ),
@@ -879,6 +878,7 @@ class AppController extends BaseController
             new OAS\Response(response: '404', description: 'App not found.'),
             new OAS\Response(response: '500', description: 'Failed to created new secret.'),
         ],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
     )]
     public function changeSecret(string $id, UserAuth $uas): ResponseInterface
     {

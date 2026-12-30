@@ -20,13 +20,13 @@ use OpenApi\Spec as OAS;
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
 #[OAS\Schema(
-    required: ['eveLoginId', 'characterId', 'playerId', 'validToken', 'validTokenTime', 'hasRoles'],
     properties: [
         new OAS\Property(property: 'eveLoginId', schema: new OAS\Schema(description: 'ID of EveLogin', type: 'integer')),
         new OAS\Property(property: 'characterId', schema: new OAS\Schema(description: 'ID of Character', type: 'integer')),
         new OAS\Property(property: 'playerId', schema: new OAS\Schema(description: 'ID of Player', type: 'integer')),
         new OAS\Property(property: 'playerName', schema: new OAS\Schema(description: 'Name of Player', type: 'string')),
     ],
+    required: ['eveLoginId', 'characterId', 'playerId', 'validToken', 'validTokenTime', 'hasRoles'],
 )]
 class EsiToken implements \JsonSerializable
 {
