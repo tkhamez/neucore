@@ -16,27 +16,25 @@ use Neucore\Service\ObjectManager;
 use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
 use Neucore\Service\UserAuth;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Service', description: 'Service management.')] // The schema for Neucore\Plugin\ServiceAccountData:
-#[OA\Schema(
-    schema: 'ServiceAccountData',
+#[OAS\Tag(name: 'Service', description: 'Service management.')] // The schema for Neucore\Plugin\ServiceAccountData:
+#[OAS\Schema(
+    component: 'ServiceAccountData',
     required: ['characterId', 'username', 'password', 'email', 'status', 'name'],
     properties: [
-        new OA\Property(property: 'characterId', type: 'integer', format: 'int64'),
-        new OA\Property(property: 'username', type: 'string', nullable: true),
-        new OA\Property(property: 'password', type: 'string', nullable: true),
-        new OA\Property(property: 'email', type: 'string', nullable: true),
-        new OA\Property(
+        new OAS\Property(property: 'characterId', schema: new OAS\Schema(type: 'integer', format: 'int64')),
+        new OAS\Property(property: 'username', schema: new OAS\Schema(type: 'string', nullable: true)),
+        new OAS\Property(property: 'password', schema: new OAS\Schema(type: 'string', nullable: true)),
+        new OAS\Property(property: 'email', schema: new OAS\Schema(type: 'string', nullable: true)),
+        new OAS\Property(
             property: 'status',
-            type: 'string',
-            enum: ['Pending', 'Active', 'Deactivated', 'Unknown'],
-            nullable: true,
+            schema: new OAS\Schema(type: 'string', enum: ['Pending', 'Active', 'Deactivated', 'Unknown'], nullable: true),
         ),
-        new OA\Property(property: 'name', type: 'string', nullable: true),
+        new OAS\Property(property: 'name', schema: new OAS\Schema(type: 'string', nullable: true)),
     ],
 )]
 class ServiceController extends BaseController
@@ -56,30 +54,30 @@ class ServiceController extends BaseController
         parent::__construct($response, $objectManager, $repositoryFactory);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/service/{id}/get',
         operationId: 'serviceGet',
         description: 'Needs role: user',
         summary: 'Returns service.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Service'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the service.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The service.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Plugin'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Plugin'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Service not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Service not found.'),
         ],
     )]
     public function get(string $id): ResponseInterface
@@ -92,34 +90,34 @@ class ServiceController extends BaseController
         return $this->withJson($plugin->jsonSerialize(false, false, false));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/service/{id}/accounts',
         operationId: 'serviceAccounts',
         description: 'Needs role: user',
         summary: "Returns all player's service accounts for a service.",
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Service'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Service ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The player property contains only the id and name.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/ServiceAccountData'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/ServiceAccountData'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Service not found.'),
-            new OA\Response(response: '500', description: 'In the event of an error when retrieving accounts.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Service not found.'),
+            new OAS\Response(response: '500', description: 'In the event of an error when retrieving accounts.'),
         ],
     )]
     public function accounts(string $id, UserAuth $userAuth): ResponseInterface
@@ -141,22 +139,20 @@ class ServiceController extends BaseController
         return $this->withJson($accountData);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/service/{id}/register',
         operationId: 'serviceRegister',
         description: 'Needs role: group-user',
         summary: 'Registers or reactivates an account with a service.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'email',
-                            description: 'E-mail address.',
-                            type: 'string',
-                            maxLength: 255,
+                            schema: new OAS\Schema(description: 'E-mail address.', type: 'string', maxLength: 255),
                         ),
                     ],
                     type: 'object',
@@ -165,28 +161,28 @@ class ServiceController extends BaseController
         ),
         tags: ['Service'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Service ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Registered successfully.',
-                content: new OA\JsonContent(ref: '#/components/schemas/ServiceAccountData'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/ServiceAccountData'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Service not found.'),
-            new OA\Response(
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Service not found.'),
+            new OAS\Response(
                 response: '409',
                 description: 'Different errors, see body text.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '500', description: 'Registration failed.'),
+            new OAS\Response(response: '500', description: 'Registration failed.'),
         ],
     )]
     public function register(string $id, ServerRequestInterface $request, UserAuth $userAuth): ResponseInterface
@@ -254,42 +250,42 @@ class ServiceController extends BaseController
         return $this->withJson($accountData);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/service/{id}/update-account/{characterId}',
         operationId: 'serviceUpdateAccount',
         description: 'Needs role: user',
         summary: 'Update an account.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Service'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Service ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'characterId',
                 description: "A character ID from the player's account.",
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '200', description: 'Account updated.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(
+            new OAS\Response(response: '200', description: 'Account updated.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(
                 response: '404',
                 description: "Service, character or character's service account not found.",
             ),
-            new OA\Response(
+            new OAS\Response(
                 response: '409',
                 description: 'Different errors, see body text.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '500', description: 'Error during update.'),
+            new OAS\Response(response: '500', description: 'Error during update.'),
         ],
     )]
     public function updateAccount(string $id, string $characterId, UserAuth $userAuth): ResponseInterface
@@ -317,30 +313,30 @@ class ServiceController extends BaseController
         return $this->response->withStatus(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/service/update-all-accounts/{playerId}',
         operationId: 'serviceUpdateAllAccounts',
         description: 'Needs role: user-admin, user-manager, group-admin, app-admin, user-chars, tracking or watchlist',
         summary: 'Update all service accounts of one player.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Service'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'playerId',
                 description: 'The player ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Account(s) updated.',
-                content: new OA\JsonContent(type: 'integer'),
+                content: new OAS\MediaType\Json(type: 'integer'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Player not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Player not found.'),
         ],
     )]
     public function updateAllAccounts(string $playerId): ResponseInterface
@@ -361,41 +357,41 @@ class ServiceController extends BaseController
         return $this->withJson(count($updated));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/service/{id}/reset-password/{characterId}',
         operationId: 'serviceResetPassword',
         description: 'Needs role: user',
         summary: 'Resets password for one account.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Service'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Service ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'characterId',
                 description: "A character ID from the player's account.",
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Password changed, returns the new password.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(
                 response: '404',
                 description: "Service, character or character's service account not found.",
             ),
-            new OA\Response(response: '500', description: 'Password change failed.'),
+            new OAS\Response(response: '500', description: 'Password change failed.'),
         ],
     )]
     public function resetPassword(string $id, string $characterId, UserAuth $userAuth): ResponseInterface

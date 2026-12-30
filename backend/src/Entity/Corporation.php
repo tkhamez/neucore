@@ -8,14 +8,14 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Neucore\Api;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * EVE corporation.
  */
 #[ORM\Entity]
 #[ORM\Table(name: "corporations", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name', 'ticker'])]
+#[OAS\Schema(required: ['id', 'name', 'ticker'])]
 class Corporation implements \JsonSerializable
 {
     /**
@@ -24,21 +24,21 @@ class Corporation implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "bigint")]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    #[OA\Property(format: 'int64')]
+    #[OAS\Property(schema: new OAS\Schema(format: 'int64'))]
     private ?int $id = null;
 
     /**
      * EVE corporation name.
      */
     #[ORM\Column(type: "string", length: 255, nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?string $name = null;
 
     /**
      * Corporation ticker.
      */
     #[ORM\Column(type: "string", length: 16, nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?string $ticker = null;
 
     /**
@@ -48,7 +48,7 @@ class Corporation implements \JsonSerializable
     private ?\DateTime $lastUpdate = null;
 
     #[ORM\ManyToOne(targetEntity: Alliance::class, inversedBy: "corporations")]
-    #[OA\Property(ref: '#/components/schemas/Alliance', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Alliance', nullable: false))]
     private ?Alliance $alliance = null;
 
     /**
@@ -57,7 +57,7 @@ class Corporation implements \JsonSerializable
     #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: "corporations")]
     #[ORM\JoinTable(name: "corporation_group")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')))]
     private Collection $groups;
 
     /**
@@ -73,7 +73,7 @@ class Corporation implements \JsonSerializable
      * Last update of corporation member tracking data (API: not included by default).
      */
     #[ORM\Column(name: "tracking_last_update", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $trackingLastUpdate = null;
 
     #[ORM\OneToMany(targetEntity: Character::class, mappedBy: "corporation")]
@@ -88,7 +88,7 @@ class Corporation implements \JsonSerializable
      * True if this corporation was automatically placed on the allowlist of a watchlist (API: not included by default).
      */
     #[ORM\Column(name: "auto_allowlist", type: "boolean", nullable: false, options: ["default" => 0])]
-    #[OA\Property(type: 'boolean')]
+    #[OAS\Property(schema: new OAS\Schema(type: 'boolean'))]
     private bool $autoAllowlist = false;
 
     /**

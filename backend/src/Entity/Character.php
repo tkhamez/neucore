@@ -9,36 +9,28 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Neucore\Api;
 use Neucore\Plugin\Data\CoreCharacter;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * An EVE character.
  */
 #[ORM\Entity]
 #[ORM\Table(name: "characters", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(
+#[OAS\Schema(
     required: ['id', 'name'],
     properties: [
-        new OA\Property(
+        new OAS\Property(
             property: 'validToken',
-            description: "Shows if character's default refresh token is valid or not. This is null if "
-                . "there is no refresh token (EVE SSOv1 only) or a valid token but without scopes (SSOv2).",
-            type: 'boolean',
-            nullable: true,
+            schema: new OAS\Schema(description: "Shows if character's default refresh token is valid or not. This is null if "
+                . "there is no refresh token (EVE SSOv1 only) or a valid token but without scopes (SSOv2).", type: 'boolean', nullable: true),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'validTokenTime',
-            description: 'Date and time when the valid token property of the default token was last changed.',
-            type: 'string',
-            format: 'date-time',
-            nullable: true,
+            schema: new OAS\Schema(description: 'Date and time when the valid token property of the default token was last changed.', type: 'string', format: 'date-time', nullable: true),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'tokenLastChecked',
-            description: 'Date and time when the default token was last checked.',
-            type: 'string',
-            format: 'date-time',
-            nullable: true,
+            schema: new OAS\Schema(description: 'Date and time when the default token was last checked.', type: 'string', format: 'date-time', nullable: true),
         ),
     ],
 )]
@@ -50,17 +42,17 @@ class Character implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "bigint")]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    #[OA\Property(format: 'int64')]
+    #[OAS\Property(schema: new OAS\Schema(format: 'int64'))]
     private ?int $id = null;
 
     /**
      * EVE character name.
      */
     #[ORM\Column(type: "string", length: 255)]
-    #[OA\Property] private string $name = '';
+    #[OAS\Property] private string $name = '';
 
     #[ORM\Column(type: "boolean")]
-    #[OA\Property] private bool $main = false;
+    #[OAS\Property] private bool $main = false;
 
     #[ORM\Column(name: "character_owner_hash", type: "text", length: 65535, nullable: true)]
     private ?string $characterOwnerHash = null;
@@ -70,11 +62,11 @@ class Character implements \JsonSerializable
      */
     #[ORM\OneToMany(targetEntity: EsiToken::class, mappedBy: "character")]
     #[ORM\OrderBy(["id" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/EsiToken'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/EsiToken')))]
     private Collection $esiTokens;
 
     #[ORM\Column(name: "created", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $created = null;
 
     #[ORM\Column(name: "last_login", type: "datetime", nullable: true)]
@@ -84,7 +76,7 @@ class Character implements \JsonSerializable
      * Last ESI update.
      */
     #[ORM\Column(name: "last_update", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $lastUpdate = null;
 
     #[ORM\ManyToOne(targetEntity: Player::class, inversedBy: "characters")]
@@ -92,7 +84,7 @@ class Character implements \JsonSerializable
     private Player $player;
 
     #[ORM\ManyToOne(targetEntity: Corporation::class, inversedBy: "characters")]
-    #[OA\Property(ref: '#/components/schemas/Corporation', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Corporation', nullable: false))]
     private ?Corporation $corporation = null;
 
     /**
@@ -100,7 +92,7 @@ class Character implements \JsonSerializable
      */
     #[ORM\OneToMany(targetEntity: CharacterNameChange::class, mappedBy: "character")]
     #[ORM\OrderBy(["changeDate" => "DESC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/CharacterNameChange'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/CharacterNameChange')))]
     private Collection $characterNameChanges;
 
     /**

@@ -7,11 +7,11 @@ namespace Neucore\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(name: "eve_logins", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name', 'description', 'esiScopes', 'eveRoles'])]
+#[OAS\Schema(required: ['id', 'name', 'description', 'esiScopes', 'eveRoles'])]
 class EveLogin implements \JsonSerializable
 {
     /**
@@ -60,31 +60,35 @@ class EveLogin implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 20, unique: true)]
-    #[OA\Property(
-        description: "Names starting with 'core.' are reserved for internal use.",
-        maxLength: 20,
-        pattern: '^[-._a-zA-Z0-9]+$',
-        nullable: false,
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            description: "Names starting with 'core.' are reserved for internal use.",
+            maxLength: 20,
+            pattern: '^[-._a-zA-Z0-9]+$',
+            nullable: false,
+        ),
     )]
     private string $name = '';
 
     #[ORM\Column(type: "string", length: 1024)]
-    #[OA\Property(maxLength: 1024)]
+    #[OAS\Property(schema: new OAS\Schema(maxLength: 1024))]
     private string $description = '';
 
     #[ORM\Column(name: "esi_scopes", type: "string", length: 8192)]
-    #[OA\Property(maxLength: 8192)]
+    #[OAS\Property(schema: new OAS\Schema(maxLength: 8192))]
     private string $esiScopes = '';
 
     #[ORM\Column(name: "eve_roles", type: "string", length: 1024)]
-    #[OA\Property(
-        description: 'Maximum length of all roles separated by comma: 1024.',
-        type: 'array',
-        items: new OA\Items(type: 'string'),
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            description: 'Maximum length of all roles separated by comma: 1024.',
+            type: 'array',
+            items: new OAS\Schema\Items(type: 'string'),
+        ),
     )]
     private string $eveRoles = '';
 

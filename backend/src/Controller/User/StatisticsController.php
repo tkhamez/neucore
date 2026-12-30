@@ -5,44 +5,44 @@ declare(strict_types=1);
 namespace Neucore\Controller\User;
 
 use Neucore\Controller\BaseController;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Statistics', description: 'Usage statistics.')]
+#[OAS\Tag(name: 'Statistics', description: 'Usage statistics.')]
 class StatisticsController extends BaseController
 {
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/statistics/player-logins',
         operationId: 'statisticsPlayerLogins',
         description: 'Needs role: statistics',
         summary: 'Returns player login numbers, max. last 13 months.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Statistics'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'until',
                 description: 'Date: YYYY-MM',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'periods',
                 description: 'Number of periods (months)',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Player logins.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/PlayerLoginStatistics'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/PlayerLoginStatistics'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function playerLogins(ServerRequestInterface $request): ResponseInterface
@@ -58,37 +58,37 @@ class StatisticsController extends BaseController
         return $this->withJson($this->repositoryFactory->getPlayerLoginsRepository()->monthlySummary($time, $periods));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/statistics/total-monthly-app-requests',
         operationId: 'statisticsTotalMonthlyAppRequests',
         description: 'Needs role: statistics',
         summary: 'Returns total monthly app request numbers, max. last 13 entries.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Statistics'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'until',
                 description: 'Date: YYYY-MM',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'periods',
                 description: 'Number of periods (months)',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'App requests.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/TotalMonthlyAppRequests'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/TotalMonthlyAppRequests'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function totalMonthlyAppRequests(ServerRequestInterface $request): ResponseInterface
@@ -104,37 +104,37 @@ class StatisticsController extends BaseController
         return $this->withJson($this->repositoryFactory->getAppRequestsRepository()->monthlySummary($time, $periods));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/statistics/monthly-app-requests',
         operationId: 'statisticsMonthlyAppRequests',
         description: 'Needs role: statistics',
         summary: 'Returns monthly app request numbers.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Statistics'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'until',
                 description: 'Date: YYYY-MM',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'periods',
                 description: 'Number of periods (months)',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'App requests.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/MonthlyAppRequests'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/MonthlyAppRequests'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function monthlyAppRequests(ServerRequestInterface $request): ResponseInterface
@@ -151,37 +151,37 @@ class StatisticsController extends BaseController
             ->monthlySummaryByApp($time, $periods));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/statistics/total-daily-app-requests',
         operationId: 'statisticsTotalDailyAppRequests',
         description: 'Needs role: statistics',
         summary: 'Returns total daily app request numbers.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Statistics'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'until',
                 description: 'Date: YYYY-MM-DD',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'periods',
                 description: 'Number of periods (weeks)',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'App requests.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/TotalDailyAppRequests'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/TotalDailyAppRequests'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function totalDailyAppRequests(ServerRequestInterface $request): ResponseInterface
@@ -197,37 +197,37 @@ class StatisticsController extends BaseController
         return $this->withJson($this->repositoryFactory->getAppRequestsRepository()->dailySummary($time, $periods));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/statistics/hourly-app-requests',
         operationId: 'statisticsHourlyAppRequests',
         description: 'Needs role: statistics',
         summary: 'Returns hourly app request numbers.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Statistics'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'until',
                 description: 'Date: YYYY-MM-DD HH',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'periods',
                 description: 'Number of periods (days)',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'App requests.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/HourlyAppRequests'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/HourlyAppRequests'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function hourlyAppRequests(ServerRequestInterface $request): ResponseInterface

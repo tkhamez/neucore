@@ -7,40 +7,40 @@ namespace Neucore\Controller\User;
 use Neucore\Controller\BaseController;
 use Neucore\Entity\EsiToken;
 use Neucore\Entity\EveLogin;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Tkhamez\Eve\API\Model\CharactersCharacterIdRolesGet;
+use OpenApi\Spec as OAS;
 
 class SettingsEveLoginController extends BaseController
 {
     private string $namePattern = "/^[-._a-zA-Z0-9]+$/";
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/settings/eve-login/{name}',
         operationId: 'userSettingsEveLoginCreate',
         description: 'Needs role: settings',
         summary: 'Create a new login.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Settings'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'name',
                 description: 'The new login name.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
+                schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '201',
                 description: 'The new login.',
-                content: new OA\JsonContent(ref: '#/components/schemas/EveLogin'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/EveLogin'),
             ),
-            new OA\Response(response: '400', description: 'Login name is invalid.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '409', description: 'A login with this ID already exists.'),
+            new OAS\Response(response: '400', description: 'Login name is invalid.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '409', description: 'A login with this ID already exists.'),
         ],
     )]
     public function create(string $name): ResponseInterface
@@ -60,27 +60,27 @@ class SettingsEveLoginController extends BaseController
         return $this->flushAndReturn(201, $login);
     }
 
-    #[OA\Delete(
+    #[OAS\Operation\Delete(
         path: '/user/settings/eve-login/{id}',
         operationId: 'userSettingsEveLoginDelete',
         description: 'Needs role: settings',
         summary: 'Delete login.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Settings'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'The login ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
+                schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Login was deleted.'),
-            new OA\Response(response: '400', description: 'Protected login.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Login not found.'),
+            new OAS\Response(response: '204', description: 'Login was deleted.'),
+            new OAS\Response(response: '400', description: 'Protected login.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Login not found.'),
         ],
     )]
     public function delete(string $id): ResponseInterface
@@ -99,33 +99,33 @@ class SettingsEveLoginController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/settings/eve-login/{id}/tokens',
         operationId: 'userSettingsEveLoginTokens',
         description: 'Needs role: settings',
         summary: 'List ESI tokens from an EVE login.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Settings'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'The login ID. The default login is not allowed.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
+                schema: new OAS\Schema(type: 'string', maxLength: 20, pattern: '^[-._a-zA-Z0-9]+$'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of tokens.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/EsiToken'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/EsiToken'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Login not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Login not found.'),
         ],
     )]
     public function tokens(string $id): ResponseInterface
@@ -147,23 +147,23 @@ class SettingsEveLoginController extends BaseController
         return $this->withJson($tokens);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/settings/eve-login/list',
         operationId: 'userSettingsEveLoginList',
         description: 'Needs role: user',
         summary: 'List all logins.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Settings'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of logins.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/EveLogin'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/EveLogin'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function list(): ResponseInterface
@@ -172,30 +172,30 @@ class SettingsEveLoginController extends BaseController
         return $this->withJson($logins);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/settings/eve-login',
         operationId: 'userSettingsEveLoginUpdate',
         description: 'Needs role: settings',
         summary: 'Update login.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
             description: 'JSON encoded data.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/json',
-                schema: new OA\Schema(ref: '#/components/schemas/EveLogin'),
+                schema: new OAS\Schema(ref: '#/components/schemas/EveLogin'),
             ),
         ),
         tags: ['Settings'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The updated login.',
-                content: new OA\JsonContent(ref: '#/components/schemas/EveLogin'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/EveLogin'),
             ),
-            new OA\Response(response: '400', description: 'Invalid body or invalid login name.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Login not found.'),
+            new OAS\Response(response: '400', description: 'Invalid body or invalid login name.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Login not found.'),
         ],
     )]
     public function update(ServerRequestInterface $request): ResponseInterface
@@ -225,18 +225,18 @@ class SettingsEveLoginController extends BaseController
         return $this->flushAndReturn(200, $login);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/settings/eve-login/roles',
         operationId: 'userSettingsEveLoginRoles',
         description: 'Needs role: settings',
         summary: "List in-game roles (without HQ, base and other 'Hangar Access' and 'Container Access' roles).",
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Settings'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of roles.',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(type: 'string')),
+                content: new OAS\MediaType\Json(type: 'array', items: new OAS\Schema\Items(type: 'string')),
             ),
         ],
     )]

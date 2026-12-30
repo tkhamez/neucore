@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Neucore\Data;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * Plugin configuration from YAML file.
@@ -12,7 +12,7 @@ use OpenApi\Attributes as OA;
  * API: The required properties are necessary for the service page where users register their account. The rest
  * is necessary for the admin page.
  */
-#[OA\Schema(required: ['properties', 'actions'])]
+#[OAS\Schema(required: ['properties', 'actions'])]
 class PluginConfigurationFile extends PluginConfiguration implements \JsonSerializable
 {
     public const TYPE_GENERAL = 'general';
@@ -33,7 +33,7 @@ class PluginConfigurationFile extends PluginConfiguration implements \JsonSerial
 
     public const ACTION_RESET_PASSWORD = 'reset-password';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $name = '';
 
     /**
@@ -41,9 +41,11 @@ class PluginConfigurationFile extends PluginConfiguration implements \JsonSerial
      *
      * @var string[]
      */
-    #[OA\Property(
-        type: 'array',
-        items: new OA\Items(type: 'string', enum: ['general', 'service']),
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            type: 'array',
+            items: new OAS\Schema\Items(type: 'string', enum: ['general', 'service']),
+        ),
     )]
     public array $types = [];
 
@@ -53,27 +55,31 @@ class PluginConfigurationFile extends PluginConfiguration implements \JsonSerial
 
     public string $psr4Path = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public bool $oneAccount = false;
 
     /**
      * @var string[]
      */
-    #[OA\Property(
-        type: 'array',
-        items: new OA\Items(type: 'string', enum: ['username', 'password', 'email', 'status', 'name']),
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            type: 'array',
+            items: new OAS\Schema\Items(type: 'string', enum: ['username', 'password', 'email', 'status', 'name']),
+        ),
     )]
     public array $properties = [];
 
-    #[OA\Property]
+    #[OAS\Property]
     public bool $showPassword = false;
 
     /**
      * @var string[]
      */
-    #[OA\Property(
-        type: 'array',
-        items: new OA\Items(type: 'string', enum: ['update-account', 'reset-password']),
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            type: 'array',
+            items: new OAS\Schema\Items(type: 'string', enum: ['update-account', 'reset-password']),
+        ),
     )]
     public array $actions = [];
 

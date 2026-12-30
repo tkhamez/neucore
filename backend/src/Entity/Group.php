@@ -10,11 +10,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Neucore\Plugin\Data\CoreGroup;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(name: "groups_tbl", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name'])]
+#[OAS\Schema(required: ['id', 'name'])]
 class Group implements \JsonSerializable
 {
     public const VISIBILITY_PRIVATE = 'private';
@@ -27,7 +27,7 @@ class Group implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     // @phpstan-ignore property.unusedType
     private ?int $id = null;
 
@@ -35,23 +35,23 @@ class Group implements \JsonSerializable
      * A unique group name (can be changed).
      */
     #[ORM\Column(type: "string", length: 64, unique: true)]
-    #[OA\Property(maxLength: 64, pattern: '^[-._a-zA-Z0-9]+$')]
+    #[OAS\Property(schema: new OAS\Schema(maxLength: 64, pattern: '^[-._a-zA-Z0-9]+$'))]
     private ?string $name = null;
 
     #[ORM\Column(type: "string", length: 1024, nullable: true)]
-    #[OA\Property(maxLength: 1024)]
+    #[OAS\Property(schema: new OAS\Schema(maxLength: 1024))]
     private ?string $description = null;
 
     #[ORM\Column(type: "string", length: 16, options: ["default" => "private"])]
-    #[OA\Property(enum: ['private', 'public'])]
+    #[OAS\Property(schema: new OAS\Schema(enum: ['private', 'public']))]
     private string $visibility = self::VISIBILITY_PRIVATE;
 
     #[ORM\Column(name: "auto_accept", type: "boolean")]
-    #[OA\Property]
+    #[OAS\Property]
     private bool $autoAccept = false;
 
     #[ORM\Column(name: "is_default", type: "boolean")]
-    #[OA\Property]
+    #[OAS\Property]
     private bool $isDefault = false;
 
     #[ORM\OneToMany(targetEntity: GroupApplication::class, mappedBy: "group", cascade: ["remove"])]
@@ -107,7 +107,7 @@ class Group implements \JsonSerializable
     /**
      * API: The value of this property is not always set.
      */
-    #[OA\Property]
+    #[OAS\Property]
     private ?bool $isAutoManaged = null;
 
     /**

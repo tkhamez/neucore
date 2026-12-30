@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Neucore\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * A system settings variable.
@@ -16,7 +16,7 @@ use OpenApi\Attributes as OA;
  */
 #[ORM\Entity]
 #[ORM\Table(name: "system_variables", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['name', 'value'])]
+#[OAS\Schema(required: ['name', 'value'])]
 class SystemVariable implements \JsonSerializable
 {
     /**
@@ -290,14 +290,14 @@ class SystemVariable implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "string", length: 255)]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    #[OA\Property(maxLength: 255)]
+    #[OAS\Property(schema: new OAS\Schema(maxLength: 255))]
     private string $name;
 
     /**
      * Variable value.
      */
     #[ORM\Column(name: "variable_value", type: "text", length: 16777215, nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?string $value = null;
 
     #[ORM\Column(type: "string", length: 16, options: ["default" => "public"])]

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Neucore\Data;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * Common properties from plugin.yml (defaults) and database (current values).
@@ -16,28 +16,28 @@ abstract class PluginConfiguration
      *
      * Only from database but always set when the data from the file is read.
      */
-    #[OA\Property]
+    #[OAS\Property]
     public string $directoryName = '';
 
     /**
      * @var PluginConfigurationURL[]
      */
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/PluginConfigurationURL'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/PluginConfigurationURL')))]
     public array $URLs = [];
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $textTop = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $textAccount = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $textRegister = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $textPending = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $configurationData = '';
 
     public static function isValidDirectoryName(string $directoryName): bool

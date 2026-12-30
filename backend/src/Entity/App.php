@@ -7,11 +7,11 @@ namespace Neucore\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(name: "apps", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name'])]
+#[OAS\Schema(required: ['id', 'name'])]
 class App implements \JsonSerializable
 {
     /**
@@ -20,7 +20,7 @@ class App implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     // @phpstan-ignore property.unusedType
     private ?int $id = null;
 
@@ -28,7 +28,7 @@ class App implements \JsonSerializable
      * App name
      */
     #[ORM\Column(type: "string", length: 255)]
-    #[OA\Property(maxLength: 255)]
+    #[OAS\Property(schema: new OAS\Schema(maxLength: 255))]
     private ?string $name = null;
 
     #[ORM\Column(type: "string", length: 255)]
@@ -39,7 +39,7 @@ class App implements \JsonSerializable
      */
     #[ORM\ManyToMany(targetEntity: Role::class, inversedBy: "apps")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Role'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Role')))]
     private Collection $roles;
 
     /**
@@ -47,7 +47,7 @@ class App implements \JsonSerializable
      */
     #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: "apps")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')))]
     private Collection $groups;
 
     #[ORM\ManyToMany(targetEntity: Player::class, inversedBy: "managerApps")]
@@ -58,7 +58,7 @@ class App implements \JsonSerializable
     #[ORM\ManyToMany(targetEntity: EveLogin::class)]
     #[ORM\JoinTable(name: "app_eve_login")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/EveLogin'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/EveLogin')))]
     private Collection $eveLogins;
 
     /**
@@ -67,7 +67,7 @@ class App implements \JsonSerializable
     #[ORM\ManyToMany(targetEntity: Corporation::class)]
     #[ORM\JoinTable(name: "app_corporation")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Corporation'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Corporation')))]
     private Collection $corporations;
 
     /**
@@ -76,7 +76,7 @@ class App implements \JsonSerializable
     #[ORM\ManyToMany(targetEntity: Group::class)]
     #[ORM\JoinTable(name: "app_access_group")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')))]
     private Collection $accessGroups;
 
     /**

@@ -16,12 +16,12 @@ use Neucore\Service\Config;
 use Neucore\Service\ObjectManager;
 use Neucore\Service\PluginLoader;
 use Neucore\Service\PluginService;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'PluginAdmin', description: 'Plugin administration.')]
+#[OAS\Tag(name: 'PluginAdmin', description: 'Plugin administration.')]
 class PluginAdminController extends BaseController
 {
     public function __construct(
@@ -34,30 +34,30 @@ class PluginAdminController extends BaseController
         parent::__construct($response, $objectManager, $repositoryFactory);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/plugin-admin/{id}/get',
         operationId: 'pluginAdminGet',
         description: 'Needs role: plugin-admin',
         summary: 'Returns plugin.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['PluginAdmin'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the plugin.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The service.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Plugin'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Plugin'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Plugin not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Plugin not found.'),
         ],
     )]
     public function get(string $id): ResponseInterface
@@ -75,20 +75,20 @@ class PluginAdminController extends BaseController
         return $this->withJson($plugin->jsonSerialize(false, true, false));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/plugin-admin/list',
         operationId: 'pluginAdminList',
         description: 'Needs role: plugin-admin',
         summary: 'Lists all plugins.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['PluginAdmin'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of plugins.',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Plugin')),
+                content: new OAS\MediaType\Json(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Plugin')),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function list(): ResponseInterface
@@ -96,24 +96,24 @@ class PluginAdminController extends BaseController
         return $this->withJson($this->repositoryFactory->getPluginRepository()->findBy([], ['name' => 'ASC']));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/plugin-admin/configurations',
         operationId: 'pluginAdminConfigurations',
         description: 'Needs role: plugin-admin',
         summary: 'Returns data from plugin.yml files and their directory.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['PluginAdmin'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of files.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/PluginConfigurationFile'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/PluginConfigurationFile'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '500', description: 'When a YAML file could not be parsed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '500', description: 'When a YAML file could not be parsed.'),
         ],
     )]
     public function configurations(Config $config, PluginLoader $pluginLoader): ResponseInterface
@@ -165,23 +165,21 @@ class PluginAdminController extends BaseController
         }, array_values($configurations)));
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/plugin-admin/create',
         operationId: 'pluginAdminCreate',
         description: 'Needs role: plugin-admin',
         summary: 'Creates a plugin.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['name'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'name',
-                            description: 'Name of the plugin.',
-                            type: 'string',
-                            maxLength: 255,
+                            schema: new OAS\Schema(description: 'Name of the plugin.', type: 'string', maxLength: 255),
                         ),
                     ],
                     type: 'object',
@@ -190,13 +188,13 @@ class PluginAdminController extends BaseController
         ),
         tags: ['PluginAdmin'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '201',
                 description: 'The new plugin.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Plugin'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Plugin'),
             ),
-            new OA\Response(response: '400', description: 'Name is missing.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '400', description: 'Name is missing.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function create(ServerRequestInterface $request): ResponseInterface
@@ -212,23 +210,21 @@ class PluginAdminController extends BaseController
         return $this->flushAndReturn(201, $plugin);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/plugin-admin/{id}/rename',
         operationId: 'pluginAdminRename',
         description: 'Needs role: plugin-admin',
         summary: 'Renames a plugin.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['name'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'name',
-                            description: 'New name for the plugin.',
-                            type: 'string',
-                            maxLength: 255,
+                            schema: new OAS\Schema(description: 'New name for the plugin.', type: 'string', maxLength: 255),
                         ),
                     ],
                     type: 'object',
@@ -237,23 +233,23 @@ class PluginAdminController extends BaseController
         ),
         tags: ['PluginAdmin'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the plugin.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Plugin was renamed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Plugin'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Plugin'),
             ),
-            new OA\Response(response: '400', description: 'Name is missing.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Plugin not found.'),
+            new OAS\Response(response: '400', description: 'Name is missing.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Plugin not found.'),
         ],
     )]
     public function rename(string $id, ServerRequestInterface $request): ResponseInterface
@@ -273,26 +269,26 @@ class PluginAdminController extends BaseController
         return $this->flushAndReturn(200, $plugin);
     }
 
-    #[OA\Delete(
+    #[OAS\Operation\Delete(
         path: '/user/plugin-admin/{id}/delete',
         operationId: 'pluginAdminDelete',
         description: 'Needs role: plugin-admin',
         summary: 'Deletes a plugin.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['PluginAdmin'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the plugin.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Plugin was deleted.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Plugin not found.'),
+            new OAS\Response(response: '204', description: 'Plugin was deleted.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Plugin not found.'),
         ],
     )]
     public function delete(string $id): ResponseInterface
@@ -307,35 +303,35 @@ class PluginAdminController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/plugin-admin/{id}/save-configuration',
         operationId: 'pluginAdminSaveConfiguration',
         description: 'Needs role: plugin-admin',
         summary: 'Saves the plugin configuration.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
             description: 'JSON encoded data.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/json',
-                schema: new OA\Schema(ref: '#/components/schemas/PluginConfigurationDatabase'),
+                schema: new OAS\Schema(ref: '#/components/schemas/PluginConfigurationDatabase'),
             ),
         ),
         tags: ['PluginAdmin'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the plugin.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Configuration changed.'),
-            new OA\Response(response: '400', description: 'Invalid input.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Variable not found.'),
+            new OAS\Response(response: '204', description: 'Configuration changed.'),
+            new OAS\Response(response: '400', description: 'Invalid input.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Variable not found.'),
         ],
     )]
     public function saveConfiguration(

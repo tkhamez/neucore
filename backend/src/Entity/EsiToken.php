@@ -9,7 +9,7 @@ namespace Neucore\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Neucore\Api;
 use Neucore\Plugin\Data\CoreEsiToken;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(
@@ -19,13 +19,13 @@ use OpenApi\Attributes as OA;
     ],
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
-#[OA\Schema(
+#[OAS\Schema(
     required: ['eveLoginId', 'characterId', 'playerId', 'validToken', 'validTokenTime', 'hasRoles'],
     properties: [
-        new OA\Property(property: 'eveLoginId', description: 'ID of EveLogin', type: 'integer'),
-        new OA\Property(property: 'characterId', description: 'ID of Character', type: 'integer'),
-        new OA\Property(property: 'playerId', description: 'ID of Player', type: 'integer'),
-        new OA\Property(property: 'playerName', description: 'Name of Player', type: 'string'),
+        new OAS\Property(property: 'eveLoginId', schema: new OAS\Schema(description: 'ID of EveLogin', type: 'integer')),
+        new OAS\Property(property: 'characterId', schema: new OAS\Schema(description: 'ID of Character', type: 'integer')),
+        new OAS\Property(property: 'playerId', schema: new OAS\Schema(description: 'ID of Player', type: 'integer')),
+        new OAS\Property(property: 'playerName', schema: new OAS\Schema(description: 'Name of Player', type: 'string')),
     ],
 )]
 class EsiToken implements \JsonSerializable
@@ -37,7 +37,7 @@ class EsiToken implements \JsonSerializable
 
     #[ORM\ManyToOne(targetEntity: Character::class, inversedBy: "esiTokens")]
     #[ORM\JoinColumn(name: "character_id", nullable: false, onDelete: "CASCADE")]
-    #[OA\Property(ref: '#/components/schemas/Character', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Character', nullable: false))]
     private ?Character $character = null;
 
     #[ORM\ManyToOne(targetEntity: EveLogin::class, inversedBy: "esiTokens")]
@@ -63,14 +63,14 @@ class EsiToken implements \JsonSerializable
      * or a valid token but without scopes (SSOv2).
      */
     #[ORM\Column(name: "valid_token", type: "boolean", nullable: true)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?bool $validToken = null;
 
     /**
      * Date and time when the valid token property was last changed.
      */
     #[ORM\Column(name: "valid_token_time", type: "datetime", nullable: true)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?\DateTime $validTokenTime = null;
 
     /**
@@ -79,7 +79,7 @@ class EsiToken implements \JsonSerializable
      * Null if the login does not require any roles or if the token is invalid.
      */
     #[ORM\Column(name: "has_roles", type: "boolean", nullable: true)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?bool $hasRoles = null;
 
     /**
@@ -92,7 +92,7 @@ class EsiToken implements \JsonSerializable
      * When the refresh token was last checked for validity.
      */
     #[ORM\Column(name: "last_checked", type: "datetime", nullable: true)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?\DateTime $lastChecked = null;
 
     /**

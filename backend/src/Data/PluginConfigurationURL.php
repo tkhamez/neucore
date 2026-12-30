@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Neucore\Data;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
-#[OA\Schema(required: ['url', 'title', 'target'])]
+#[OAS\Schema(required: ['url', 'title', 'target'])]
 class PluginConfigurationURL implements \JsonSerializable
 {
-    #[OA\Property(description: 'placeholders: {plugin_id}, {username}, {password}, {email}')]
+    #[OAS\Property(schema: new OAS\Schema(description: 'placeholders: {plugin_id}, {username}, {password}, {email}'))]
     public string $url = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $title = '';
 
-    #[OA\Property]
+    #[OAS\Property]
     public string $target = '';
 
     /**

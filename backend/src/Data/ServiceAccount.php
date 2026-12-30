@@ -5,30 +5,30 @@ declare(strict_types=1);
 namespace Neucore\Data;
 
 use Neucore\Plugin\Data\CoreServiceAccount;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
-#[OA\Schema(required: ['serviceId', 'serviceName', 'characterId', 'playerId', 'username', 'status', 'name'])]
+#[OAS\Schema(required: ['serviceId', 'serviceName', 'characterId', 'playerId', 'username', 'status', 'name'])]
 class ServiceAccount implements \JsonSerializable
 {
-    #[OA\Property(property: 'serviceId', type: 'integer')]
+    #[OAS\Property(property: 'serviceId', schema: new OAS\Schema(type: 'integer'))]
     private int $serviceId;
 
-    #[OA\Property(property: 'serviceName', type: 'string')]
+    #[OAS\Property(property: 'serviceName', schema: new OAS\Schema(type: 'string'))]
     private string $serviceName;
 
-    #[OA\Property(property: 'playerId', type: 'integer')]
+    #[OAS\Property(property: 'playerId', schema: new OAS\Schema(type: 'integer'))]
     private int $playerId;
 
-    #[OA\Property(property: 'characterId', type: 'integer', format: 'int64')]
+    #[OAS\Property(property: 'characterId', schema: new OAS\Schema(type: 'integer', format: 'int64'))]
     private int $characterId;
 
-    #[OA\Property(property: 'username', type: 'string', nullable: true)]
+    #[OAS\Property(property: 'username', schema: new OAS\Schema(type: 'string', nullable: true))]
     private ?string $username;
 
-    #[OA\Property(property: 'status', type: 'string', enum: ['Pending', 'Active', 'Deactivated', 'Unknown'], nullable: true)]
+    #[OAS\Property(property: 'status', schema: new OAS\Schema(type: 'string', enum: ['Pending', 'Active', 'Deactivated', 'Unknown'], nullable: true))]
     private ?string $status;
 
-    #[OA\Property(property: 'name', type: 'string', nullable: true)]
+    #[OAS\Property(property: 'name', schema: new OAS\Schema(type: 'string', nullable: true))]
     private ?string $name;
 
     public function __construct(

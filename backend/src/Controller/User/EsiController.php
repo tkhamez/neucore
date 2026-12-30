@@ -11,12 +11,12 @@ use Neucore\Factory\RepositoryFactory;
 use Neucore\Plugin\Core\EsiClientInterface;
 use Neucore\Service\EsiClient;
 use Neucore\Service\ObjectManager;
-use OpenApi\Attributes as OA;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'ESI', description: 'ESI requests')]
+#[OAS\Tag(name: 'ESI', description: 'ESI requests')]
 class EsiController extends BaseController
 {
     private EsiClient $esiClient;
@@ -32,7 +32,7 @@ class EsiController extends BaseController
         $this->esiClient = $esiClient;
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/esi/request',
         operationId: 'requestGet',
         description: 'Needs role: esi<br>'
@@ -41,46 +41,46 @@ class EsiController extends BaseController
             . '{character_id}, {corporation_id} and {alliance_id} are automatically replaced with the '
             . 'corresponding IDs of the selected character',
         summary: 'ESI request.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['ESI'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'character',
                 description: 'EVE character ID.',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'login',
                 description: 'The EVE login name.',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'route',
                 description: 'The ESI route.',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'debug',
                 description: 'Show all headers, do not use cache',
                 in: 'query',
-                schema: new OA\Schema(type: 'string', enum: ['true', 'false']),
+                schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The result from ESI or an error message.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(
+            new OAS\Response(
                 response: '400',
                 description: 'Error.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function request(ServerRequestInterface $request, string $method = 'GET'): ResponseInterface
@@ -149,58 +149,58 @@ class EsiController extends BaseController
         return $this->prepareResponse($responseBody, $debug, $response, $response->getStatusCode());
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/esi/request',
         operationId: 'requestPost',
         summary: 'Same as GET /user/esi/request, but for POST requests.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
             description: 'JSON encoded data.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'text/plain',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
         ),
         tags: ['ESI'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'character',
                 description: 'EVE character ID.',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'login',
                 description: 'The EVE login name.',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'route',
                 description: 'The ESI route.',
                 in: 'query',
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'debug',
                 description: 'Show all headers, do not use cache',
                 in: 'query',
-                schema: new OA\Schema(type: 'string', enum: ['true', 'false']),
+                schema: new OAS\Schema(type: 'string', enum: ['true', 'false']),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The result from ESI or an error message.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(
+            new OAS\Response(
                 response: '400',
                 description: 'Error.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function requestPost(ServerRequestInterface $request): ResponseInterface

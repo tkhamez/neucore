@@ -7,26 +7,26 @@ namespace Neucore\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(name: "watchlists", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name'])]
+#[OAS\Schema(required: ['id', 'name'])]
 class Watchlist implements \JsonSerializable
 {
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     // @phpstan-ignore property.unusedType
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 32)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?string $name = null;
 
     #[ORM\Column(name: "lock_watchlist_settings", type: "boolean")]
-    #[OA\Property]
+    #[OAS\Property]
     private bool $lockWatchlistSettings = false;
 
     /**

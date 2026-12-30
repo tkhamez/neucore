@@ -7,40 +7,40 @@ namespace Neucore\Controller\User;
 use Neucore\Controller\BaseController;
 use Neucore\Entity\Group;
 use Neucore\Entity\Role;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Role', description: 'Role management.')]
+#[OAS\Tag(name: 'Role', description: 'Role management.')]
 class RoleController extends BaseController
 {
     private ?Role $role = null;
 
     private ?Group $group = null;
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/role/{roleName}/required-groups',
         operationId: 'userRoleRequiredGroups',
         description: 'Needs role: user-admin',
         summary: 'List all required groups of a role.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Role'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'roleName',
                 description: 'Role name.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of required groups.',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group')),
+                content: new OAS\MediaType\Json(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Role not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Role not found.'),
         ],
     )]
     public function getRequiredGroups(string $roleName): ResponseInterface
@@ -54,33 +54,33 @@ class RoleController extends BaseController
         return $this->withJson($role->getRequiredGroups());
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/role/{roleName}/add-required-group/{groupId}',
         operationId: 'userRoleAddRequiredGroup',
         description: 'Needs role: user-admin',
         summary: 'Add a group as a requirement to the role.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Role'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'roleName',
                 description: 'Name of the role.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group added.'),
-            new OA\Response(response: '403', description: 'Not authorized or role not allowed.'),
-            new OA\Response(response: '404', description: 'Role and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Group added.'),
+            new OAS\Response(response: '403', description: 'Not authorized or role not allowed.'),
+            new OAS\Response(response: '404', description: 'Role and/or group not found.'),
         ],
     )]
     public function addRequiredGroups(string $roleName, string $groupId): ResponseInterface
@@ -97,33 +97,33 @@ class RoleController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/role/{roleName}/remove-required-group/{groupId}',
         operationId: 'userRoleRemoveRequiredGroup',
         description: 'Needs role: user-admin',
         summary: 'Remove a group from being a requirement from the role.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Role'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'roleName',
                 description: 'Name of the role.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Role and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Group removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Role and/or group not found.'),
         ],
     )]
     public function removeRequiredGroups(string $roleName, string $groupId): ResponseInterface

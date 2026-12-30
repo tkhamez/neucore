@@ -9,22 +9,22 @@ use Neucore\Data\PluginConfigurationFile;
 use Neucore\Data\PluginConfigurationDatabase;
 use Neucore\Plugin\GeneralInterface;
 use Neucore\Plugin\ServiceInterface;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(name: "plugins", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name'])]
+#[OAS\Schema(required: ['id', 'name'])]
 class Plugin implements \JsonSerializable
 {
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     // @phpstan-ignore property.unusedType
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 255)]
-    #[OA\Property]
+    #[OAS\Property]
     private string $name = '';
 
     /**
@@ -33,13 +33,13 @@ class Plugin implements \JsonSerializable
      * @see PluginConfigurationDatabase
      */
     #[ORM\Column(type: "text", length: 16777215, nullable: true)]
-    #[OA\Property(property: 'configurationDatabase', ref: '#/components/schemas/PluginConfigurationDatabase')]
+    #[OAS\Property(property: 'configurationDatabase', schema: new OAS\Schema(ref: '#/components/schemas/PluginConfigurationDatabase'))]
     private ?string $configuration = null;
 
     /**
      * @var ?PluginConfigurationFile
      */
-    #[OA\Property(ref: '#/components/schemas/PluginConfigurationFile')]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/PluginConfigurationFile'))]
     private ?PluginConfigurationFile $configurationFile = null;
 
     private ?ServiceInterface $serviceImplementation = null;

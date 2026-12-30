@@ -6,7 +6,7 @@ namespace Neucore\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Neucore\Api;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(
@@ -14,7 +14,7 @@ use OpenApi\Attributes as OA;
     uniqueConstraints: [new ORM\UniqueConstraint(name: "player_group_idx", columns: ["player_id", "group_id"])],
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
-#[OA\Schema(
+#[OAS\Schema(
     description: 'The player property contains only id and name.',
     required: ['id', 'player', 'group', 'created'],
 )]
@@ -38,29 +38,29 @@ class GroupApplication implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     // @phpstan-ignore property.unusedType
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Player::class, inversedBy: "groupApplications")]
     #[ORM\JoinColumn(nullable: false)]
-    #[OA\Property(ref: '#/components/schemas/Player')]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Player'))]
     private Player $player;
 
     #[ORM\ManyToOne(targetEntity: Group::class, inversedBy: "applications")]
     #[ORM\JoinColumn(nullable: false)]
-    #[OA\Property(ref: '#/components/schemas/Group')]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Group'))]
     private Group $group;
 
     #[ORM\Column(type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $created = null;
 
     /**
      * Group application status.
      */
     #[ORM\Column(type: "string", length: 16)]
-    #[OA\Property(enum: ['pending', 'accepted', 'denied'])]
+    #[OAS\Property(schema: new OAS\Schema(enum: ['pending', 'accepted', 'denied']))]
     private string $status = self::STATUS_PENDING;
 
     /**

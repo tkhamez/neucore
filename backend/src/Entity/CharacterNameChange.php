@@ -6,7 +6,7 @@ namespace Neucore\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Neucore\Api;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * A previous character name.
@@ -16,7 +16,7 @@ use OpenApi\Attributes as OA;
     name: "character_name_changes",
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
-#[OA\Schema(required: ['oldName', 'changeDate'])]
+#[OAS\Schema(required: ['oldName', 'changeDate'])]
 class CharacterNameChange implements \JsonSerializable
 {
     #[ORM\Id]
@@ -30,11 +30,11 @@ class CharacterNameChange implements \JsonSerializable
     private Character $character;
 
     #[ORM\Column(name: "old_name", type: "string", length: 255)]
-    #[OA\Property]
+    #[OAS\Property]
     private string $oldName = '';
 
     #[ORM\Column(name: "change_date", type: "datetime")]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $changeDate = null;
 
     /**

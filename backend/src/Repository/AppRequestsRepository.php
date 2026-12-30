@@ -7,13 +7,14 @@ namespace Neucore\Repository;
 use Doctrine\ORM\EntityRepository;
 use Neucore\Entity\AppRequests;
 use Neucore\Repository\Traits\DateHelper;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * @method AppRequests|null find($id, $lockMode = null, $lockVersion = null)
  * @method AppRequests|null findOneBy(array<string, mixed> $criteria, ?array<string, mixed> $orderBy = null)
  * @method AppRequests[] findBy(array<string, mixed> $criteria, ?array<string, mixed> $orderBy = null, $limit = null, $offset = null)
  */
+#[OAS\Components]
 class AppRequestsRepository extends EntityRepository
 {
     use DateHelper;
@@ -21,13 +22,13 @@ class AppRequestsRepository extends EntityRepository
     private const DATE_FORMAT = 'Y-m-d H:i:s';
 
     /** @return array<string, int|string>[] */
-    #[OA\Schema(
-        schema: 'TotalMonthlyAppRequests',
+    #[OAS\Schema(
+        component: 'TotalMonthlyAppRequests',
         required: ['requests', 'year', 'month'],
         properties: [
-            new OA\Property(property: 'requests', type: 'integer'),
-            new OA\Property(property: 'year', type: 'integer'),
-            new OA\Property(property: 'month', type: 'integer'),
+            new OAS\Property(property: 'requests', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'year', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'month', schema: new OAS\Schema(type: 'integer')),
         ],
     )]
     public function monthlySummary(int $endDate, int $months): array
@@ -57,15 +58,15 @@ class AppRequestsRepository extends EntityRepository
     }
 
     /** @return array<string, int|string>[] */
-    #[OA\Schema(
-        schema: 'MonthlyAppRequests',
+    #[OAS\Schema(
+        component: 'MonthlyAppRequests',
         required: ['app_id', 'app_name', 'requests', 'year', 'month'],
         properties: [
-            new OA\Property(property: 'app_id', type: 'integer'),
-            new OA\Property(property: 'app_name', type: 'string'),
-            new OA\Property(property: 'requests', type: 'integer'),
-            new OA\Property(property: 'year', type: 'integer'),
-            new OA\Property(property: 'month', type: 'integer'),
+            new OAS\Property(property: 'app_id', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'app_name', schema: new OAS\Schema(type: 'string')),
+            new OAS\Property(property: 'requests', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'year', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'month', schema: new OAS\Schema(type: 'integer')),
         ],
     )]
     public function monthlySummaryByApp(int $endDate, int $months): array
@@ -100,14 +101,14 @@ class AppRequestsRepository extends EntityRepository
     }
 
     /** @return array<string, int|string>[] */
-    #[OA\Schema(
-        schema: 'TotalDailyAppRequests',
+    #[OAS\Schema(
+        component: 'TotalDailyAppRequests',
         required: ['requests', 'year', 'month', 'day_of_month'],
         properties: [
-            new OA\Property(property: 'requests', type: 'integer'),
-            new OA\Property(property: 'year', type: 'integer'),
-            new OA\Property(property: 'month', type: 'integer'),
-            new OA\Property(property: 'day_of_month', type: 'integer'),
+            new OAS\Property(property: 'requests', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'year', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'month', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'day_of_month', schema: new OAS\Schema(type: 'integer')),
         ],
     )]
     public function dailySummary(int $endDate, int $weeks): array
@@ -137,17 +138,17 @@ class AppRequestsRepository extends EntityRepository
     }
 
     /** @return array<string, int|string>[] */
-    #[OA\Schema(
-        schema: 'HourlyAppRequests',
+    #[OAS\Schema(
+        component: 'HourlyAppRequests',
         required: ['app_id', 'app_name', 'requests', 'year', 'month', 'day_of_month', 'hour'],
         properties: [
-            new OA\Property(property: 'app_id', type: 'integer'),
-            new OA\Property(property: 'app_name', type: 'string'),
-            new OA\Property(property: 'requests', type: 'integer'),
-            new OA\Property(property: 'year', type: 'integer'),
-            new OA\Property(property: 'month', type: 'integer'),
-            new OA\Property(property: 'day_of_month', type: 'integer'),
-            new OA\Property(property: 'hour', type: 'integer'),
+            new OAS\Property(property: 'app_id', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'app_name', schema: new OAS\Schema(type: 'string')),
+            new OAS\Property(property: 'requests', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'year', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'month', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'day_of_month', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'hour', schema: new OAS\Schema(type: 'integer')),
         ],
     )]
     public function hourlySummary(int $endDateTime, int $days): array

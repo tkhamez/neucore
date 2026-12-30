@@ -14,11 +14,11 @@ use Neucore\Service\Account;
 use Neucore\Service\AccountGroup;
 use Neucore\Service\ObjectManager;
 use Neucore\Service\UserAuth;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Group', description: 'Group management.')]
+#[OAS\Tag(name: 'Group', description: 'Group management.')]
 class GroupController extends BaseController
 {
     private const TYPE_MANAGERS = 'managers';
@@ -52,23 +52,23 @@ class GroupController extends BaseController
         $this->accountGroup = $accountGroup;
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/all',
         operationId: 'userGroupAll',
         description: 'Needs role: app-admin, group-admin, watchlist-admin, plugin-admin or user-manager',
         summary: 'List all groups.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function all(): ResponseInterface
@@ -76,23 +76,23 @@ class GroupController extends BaseController
         return $this->withJson($this->repositoryFactory->getGroupRepository()->findBy([], ['name' => 'ASC']));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/public',
         operationId: 'userGroupPublic',
         description: 'Needs role: user',
         summary: 'List all public groups that the player can join.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function public(): ResponseInterface
@@ -115,24 +115,21 @@ class GroupController extends BaseController
         return $this->withJson($groups);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/group/create',
         operationId: 'userGroupCreate',
         description: 'Needs role: group-admin',
         summary: 'Create a group.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['name'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'name',
-                            description: 'Name of the group.',
-                            type: 'string',
-                            maxLength: 64,
-                            pattern: '^[-._a-zA-Z0-9]+$',
+                            schema: new OAS\Schema(description: 'Name of the group.', type: 'string', maxLength: 64, pattern: '^[-._a-zA-Z0-9]+$'),
                         ),
                     ],
                     type: 'object',
@@ -141,14 +138,14 @@ class GroupController extends BaseController
         ),
         tags: ['Group'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '201',
                 description: 'The new group.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '400', description: 'Group name is invalid.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '409', description: 'A group with this name already exists.'),
+            new OAS\Response(response: '400', description: 'Group name is invalid.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '409', description: 'A group with this name already exists.'),
         ],
     )]
     public function create(ServerRequestInterface $request): ResponseInterface
@@ -170,24 +167,21 @@ class GroupController extends BaseController
         return $this->flushAndReturn(201, $newGroup);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/rename',
         operationId: 'userGroupRename',
         description: 'Needs role: group-admin',
         summary: 'Rename a group.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['name'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'name',
-                            description: 'New name for the group.',
-                            type: 'string',
-                            maxLength: 64,
-                            pattern: '^[-._a-zA-Z0-9]+$',
+                            schema: new OAS\Schema(description: 'New name for the group.', type: 'string', maxLength: 64, pattern: '^[-._a-zA-Z0-9]+$'),
                         ),
                     ],
                     type: 'object',
@@ -196,24 +190,24 @@ class GroupController extends BaseController
         ),
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Group was renamed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '400', description: 'Group name is invalid.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
-            new OA\Response(response: '409', description: 'A group with this name already exists.'),
+            new OAS\Response(response: '400', description: 'Group name is invalid.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '409', description: 'A group with this name already exists.'),
         ],
     )]
     public function rename(string $id, ServerRequestInterface $request): ResponseInterface
@@ -237,23 +231,21 @@ class GroupController extends BaseController
         return $this->flushAndReturn(200, $this->group);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/update-description',
         operationId: 'userGroupUpdateDescription',
         description: 'Needs role: group-admin',
         summary: 'Update group description.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['description'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'description',
-                            description: 'The description for the group.',
-                            type: 'string',
-                            maxLength: 1024,
+                            schema: new OAS\Schema(description: 'The description for the group.', type: 'string', maxLength: 1024),
                         ),
                     ],
                     type: 'object',
@@ -262,22 +254,22 @@ class GroupController extends BaseController
         ),
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Description was updated.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function updateDescription(string $id, ServerRequestInterface $request): ResponseInterface
@@ -293,37 +285,37 @@ class GroupController extends BaseController
         return $this->flushAndReturn(200, $this->group);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/set-visibility/{choice}',
         operationId: 'setVisibility',
         description: 'Needs role: group-admin',
         summary: 'Change visibility of a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'choice',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', enum: ['private', 'public']),
+                schema: new OAS\Schema(type: 'string', enum: ['private', 'public']),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Visibility changed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '400', description: "Invalid 'choice' parameter."),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '400', description: "Invalid 'choice' parameter."),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function setVisibility(string $id, string $choice): ResponseInterface
@@ -342,37 +334,37 @@ class GroupController extends BaseController
         return $this->flushAndReturn(200, $this->group);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/set-auto-accept/{choice}',
         operationId: 'userGroupSetAutoAccept',
         description: 'Needs role: group-admin',
         summary: 'Change the auto-accept setting of a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'choice',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', enum: ['on', 'off']),
+                schema: new OAS\Schema(type: 'string', enum: ['on', 'off']),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Auto-accept changed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '400', description: "Invalid 'choice' parameter."),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '400', description: "Invalid 'choice' parameter."),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function setAutoAccept(string $id, string $choice): ResponseInterface
@@ -391,37 +383,37 @@ class GroupController extends BaseController
         return $this->flushAndReturn(200, $this->group);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/set-is-default/{choice}',
         operationId: 'userGroupSetIsDefault',
         description: 'Needs role: group-admin',
         summary: 'Change the is-default setting of a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'choice',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', enum: ['on', 'off']),
+                schema: new OAS\Schema(type: 'string', enum: ['on', 'off']),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Is-default changed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '400', description: "Invalid 'choice' parameter."),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '400', description: "Invalid 'choice' parameter."),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function setIsDefault(string $id, string $choice): ResponseInterface
@@ -440,26 +432,26 @@ class GroupController extends BaseController
         return $this->flushAndReturn(200, $this->group);
     }
 
-    #[OA\Delete(
+    #[OAS\Operation\Delete(
         path: '/user/group/{id}/delete',
         operationId: 'userGroupDelete',
         description: 'Needs role: group-admin',
         summary: 'Delete a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group was deleted.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '204', description: 'Group was deleted.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function delete(string $id): ResponseInterface
@@ -474,34 +466,34 @@ class GroupController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/managers',
         operationId: 'userGroupManagers',
         description: 'Needs role: group-admin, group-manager',
         summary: 'List all managers of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of players ordered by name. Only id and name, and roles for users with'
                     . ' group-admin role, properties are returned.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Player'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function managers(string $id): ResponseInterface
@@ -512,33 +504,33 @@ class GroupController extends BaseController
         return $this->getPlayersFromGroup($id, self::TYPE_MANAGERS, false, $withRole);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/corporations',
         operationId: 'corporations',
         description: 'Needs role: group-admin',
         summary: 'List all corporations of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of corporations ordered by name.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Corporation'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Corporation'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function corporations(string $id): ResponseInterface
@@ -551,33 +543,33 @@ class GroupController extends BaseController
         return $this->withJson($this->group->getCorporations());
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/alliances',
         operationId: 'alliances',
         description: 'Needs role: group-admin',
         summary: 'List all alliances of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances ordered by name.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function alliances(string $id): ResponseInterface
@@ -590,33 +582,33 @@ class GroupController extends BaseController
         return $this->withJson($this->group->getAlliances());
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/required-groups',
         operationId: 'requiredGroups',
         description: 'Needs role: group-admin, group-manager',
         summary: 'List all required groups of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups ordered by name.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function requiredGroups(string $id): ResponseInterface
@@ -629,33 +621,33 @@ class GroupController extends BaseController
         return $this->withJson($this->group->getRequiredGroups());
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/add-required/{groupId}',
         operationId: 'addRequiredGroup',
         description: 'Needs role: group-admin',
         summary: 'Add required group to a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'ID of the group to add.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group(s) not found.'),
+            new OAS\Response(response: '204', description: 'Group added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group(s) not found.'),
         ],
     )]
     public function addRequiredGroup(string $id, string $groupId): ResponseInterface
@@ -671,33 +663,33 @@ class GroupController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/remove-required/{groupId}',
         operationId: 'removeRequiredGroup',
         description: 'Needs role: group-admin',
         summary: 'Remove required group from a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'ID of the group to remove.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group(s) not found.'),
+            new OAS\Response(response: '204', description: 'Group removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group(s) not found.'),
         ],
     )]
     public function removeRequiredGroup(string $id, string $groupId): ResponseInterface
@@ -713,33 +705,33 @@ class GroupController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/forbidden-groups',
         operationId: 'userGroupForbiddenGroups',
         description: 'Needs role: group-admin, group-manager',
         summary: 'List all forbidden groups of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups ordered by name.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function forbiddenGroups(string $id): ResponseInterface
@@ -752,33 +744,33 @@ class GroupController extends BaseController
         return $this->withJson($this->group->getForbiddenGroups());
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/add-forbidden/{groupId}',
         operationId: 'userGroupAddForbiddenGroup',
         description: 'Needs role: group-admin',
         summary: 'Add forbidden group to a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'ID of the group to add.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group(s) not found.'),
+            new OAS\Response(response: '204', description: 'Group added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group(s) not found.'),
         ],
     )]
     public function addForbiddenGroup(string $id, string $groupId): ResponseInterface
@@ -794,33 +786,33 @@ class GroupController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/remove-forbidden/{groupId}',
         operationId: 'userGroupRemoveForbiddenGroup',
         description: 'Needs role: group-admin',
         summary: 'Remove forbidden group from a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'ID of the group to remove.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group(s) not found.'),
+            new OAS\Response(response: '204', description: 'Group removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group(s) not found.'),
         ],
     )]
     public function removeForbiddenGroup(string $id, string $groupId): ResponseInterface
@@ -836,33 +828,33 @@ class GroupController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/add-manager/{pid}',
         operationId: 'userGroupAddManager',
         description: 'Needs role: group-admin',
         summary: 'Assign a player as manager to a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'pid',
                 description: 'ID of the player.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Player added as manager.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Player and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Player added as manager.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Player and/or group not found.'),
         ],
     )]
     public function addManager(string $id, string $pid): ResponseInterface
@@ -870,33 +862,33 @@ class GroupController extends BaseController
         return $this->addPlayerAs($id, $pid, 'manager', false);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/remove-manager/{pid}',
         operationId: 'userGroupRemoveManager',
         description: 'Needs role: group-admin',
         summary: 'Remove a manager (player) from a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'pid',
                 description: 'ID of the player.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Player removed from managers.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Player and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Player removed from managers.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Player and/or group not found.'),
         ],
     )]
     public function removeManager(string $id, string $pid): ResponseInterface
@@ -904,33 +896,33 @@ class GroupController extends BaseController
         return $this->removePlayerFrom($id, $pid, self::TYPE_MANAGERS, false);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/applications',
         operationId: 'applications',
         description: 'Needs role: group-manager',
         summary: 'List all applications of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of group applications ordered by created date.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/GroupApplication'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/GroupApplication'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function applications(string $id): ResponseInterface
@@ -949,27 +941,27 @@ class GroupController extends BaseController
         return $this->withJson($apps);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/accept-application/{id}',
         operationId: 'acceptApplication',
         description: 'Needs role: group-manager',
         summary: "Accept a player's request to join a group.",
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the application.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Application accepted.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Application not found.'),
-            new OA\Response(response: '400', description: 'Player is not allowed to be a member of the group.'),
+            new OAS\Response(response: '204', description: 'Application accepted.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Application not found.'),
+            new OAS\Response(response: '400', description: 'Player is not allowed to be a member of the group.'),
         ],
     )]
     public function acceptApplication(string $id): ResponseInterface
@@ -977,26 +969,26 @@ class GroupController extends BaseController
         return $this->handleApplication($id, 'accept');
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/deny-application/{id}',
         operationId: 'denyApplication',
         description: 'Needs role: group-manager',
         summary: "Deny a player's request to join a group.",
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the application.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Application denied.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Application not found.'),
+            new OAS\Response(response: '204', description: 'Application denied.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Application not found.'),
         ],
     )]
     public function denyApplication(string $id): ResponseInterface
@@ -1004,37 +996,37 @@ class GroupController extends BaseController
         return $this->handleApplication($id, 'deny');
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/add-member/{pid}',
         operationId: 'addMember',
         description: 'Needs role: group-manager or user-manager',
         summary: 'Adds a player to a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'pid',
                 description: 'ID of the player.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Player added.'),
-            new OA\Response(
+            new OAS\Response(response: '204', description: 'Player added.'),
+            new OAS\Response(
                 response: '400',
                 description: 'This player is not a member of one of the required groups.',
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Player and/or group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Player and/or group not found.'),
         ],
     )]
     public function addMember(string $id, string $pid): ResponseInterface
@@ -1042,33 +1034,33 @@ class GroupController extends BaseController
         return $this->addPlayerAs($id, $pid, 'member', true);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/group/{id}/remove-member/{pid}',
         operationId: 'removeMember',
         description: 'Needs role: group-manager or user-manager',
         summary: 'Remove player from a group.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'pid',
                 description: 'ID of the player.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Player removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Player and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Player removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Player and/or group not found.'),
         ],
     )]
     public function removeMember(string $id, string $pid): ResponseInterface
@@ -1076,33 +1068,33 @@ class GroupController extends BaseController
         return $this->removePlayerFrom($id, $pid, self::TYPE_MEMBERS, true);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/group/{id}/members',
         operationId: 'userGroupMembers',
         description: 'Needs role: group-admin, group-manager',
         summary: 'List all members of a group.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Group'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of players ordered by name.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Player'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found.'),
         ],
     )]
     public function members(string $id): ResponseInterface

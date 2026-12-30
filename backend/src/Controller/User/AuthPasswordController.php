@@ -7,26 +7,26 @@ namespace Neucore\Controller\User;
 use Neucore\Controller\BaseController;
 use Neucore\Service\UserAuth;
 use Neucore\Util\Crypto;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
 class AuthPasswordController extends BaseController
 {
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/auth/password-generate',
         operationId: 'userAuthPasswordGenerate',
         summary: 'Generates the password for a user.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Auth'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The new password.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '500', description: 'Failed to created new password.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '500', description: 'Failed to created new password.'),
         ],
     )]
     public function generatePassword(UserAuth $userAuth): ResponseInterface
@@ -45,30 +45,30 @@ class AuthPasswordController extends BaseController
         return $this->flushAndReturn(200, $password);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/auth/password-login',
         operationId: 'userAuthPasswordLogin',
         summary: 'Password login.',
-        security: [['CSRF' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(scheme: 'CSRF')],
+        requestBody: new OAS\RequestBody(
             description: 'User ID and password.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['playerId', 'password'],
                     properties: [
-                        new OA\Property(property: 'playerId', type: 'string'),
-                        new OA\Property(property: 'password', type: 'string'),
+                        new OAS\Property(property: 'playerId', schema: new OAS\Schema(type: 'string')),
+                        new OAS\Property(property: 'password', schema: new OAS\Schema(type: 'string')),
                     ],
                 ),
             ),
         ),
         tags: ['Auth'],
         responses: [
-            new OA\Response(response: '204', description: 'Login success.'),
-            new OA\Response(response: '400', description: 'Invalid request.'),
-            new OA\Response(response: '401', description: 'Login failed.'),
+            new OAS\Response(response: '204', description: 'Login success.'),
+            new OAS\Response(response: '400', description: 'Invalid request.'),
+            new OAS\Response(response: '401', description: 'Login failed.'),
         ],
     )]
     public function login(ServerRequestInterface $request, UserAuth $userAuth): ResponseInterface

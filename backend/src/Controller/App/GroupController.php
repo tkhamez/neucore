@@ -11,26 +11,23 @@ use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AccountGroup;
 use Neucore\Service\AppAuth;
 use Neucore\Service\ObjectManager;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Application - Groups')]
-#[OA\Schema(
-    schema: 'CharacterGroups',
+#[OAS\Tag(name: 'Application - Groups')]
+#[OAS\Schema(
+    component: 'CharacterGroups',
     required: ['character', 'groups', 'deactivated'],
     properties: [
-        new OA\Property(property: 'character', ref: '#/components/schemas/Character'),
-        new OA\Property(
+        new OAS\Property(property: 'character', schema: new OAS\Schema(ref: '#/components/schemas/Character')),
+        new OAS\Property(
             property: 'groups',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/Group'),
+            schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'deactivated',
-            description: 'Groups deactivation status.',
-            type: 'string',
-            enum: ['no', 'soon', 'yes'],
+            schema: new OAS\Schema(description: 'Groups deactivation status.', type: 'string', enum: ['no', 'soon', 'yes']),
         ),
     ],
 )]
@@ -61,34 +58,34 @@ class GroupController extends BaseController
         $this->accountGroupService = $accountGroupService;
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v1/groups/{cid}',
         operationId: 'groupsV1',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app as well.',
         summary: "Return groups of the character's player account.",
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'cid',
                 description: 'EVE character ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Character not found. (default reason phrase)'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Character not found. (default reason phrase)'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
         deprecated: true,
     )]
@@ -113,34 +110,34 @@ class GroupController extends BaseController
         return $this->withJson($result[self::KEY_GROUPS]);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v2/groups/{cid}',
         operationId: 'groupsV2',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app as well.',
         summary: "Return groups of the character's player account.",
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'cid',
                 description: 'EVE character ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Reason phrase: Character not found.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Reason phrase: Character not found.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function groupsV2(string $cid, ServerRequestInterface $request): ResponseInterface
@@ -154,35 +151,35 @@ class GroupController extends BaseController
         return $this->response;
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/app/v1/groups',
         operationId: 'groupsBulkV1',
         description: 'Needs role: app-groups.<br> Returns only groups that have been added to the app '
             . 'as well. Skips characters that are not found in the local database.',
         summary: 'Return groups of multiple players, identified by one of their character IDs.',
-        security: [['BearerAuth' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        requestBody: new OAS\RequestBody(
             description: 'EVE character IDs array.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/json',
-                schema: new OA\Schema(type: 'array', items: new OA\Items(type: 'integer')),
+                schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
         tags: ['Application - Groups'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of characters (id, name and corporation properties only) with groups '
                     . '(id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/CharacterGroups'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/CharacterGroups'),
                 ),
             ),
-            new OA\Response(response: '400', description: 'Invalid body.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '400', description: 'Invalid body.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function groupsBulkV1(ServerRequestInterface $request): ResponseInterface
@@ -190,34 +187,34 @@ class GroupController extends BaseController
         return $this->groupsBulkFor('Player', $request);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v1/corp-groups/{cid}',
         operationId: 'corpGroupsV1',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app as well.',
         summary: 'Return groups of the corporation.',
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'cid',
                 description: 'EVE corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Corporation not found. (default reason phrase)'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Corporation not found. (default reason phrase)'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
         deprecated: true,
     )]
@@ -226,34 +223,34 @@ class GroupController extends BaseController
         return $this->corpOrAllianceGroups($cid, self::TYPE_CORPORATION, $request);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v2/corp-groups/{cid}',
         operationId: 'corpGroupsV2',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app as well.',
         summary: 'Return groups of the corporation.',
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'cid',
                 description: 'EVE corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Reason phrase: Corporation not found.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Reason phrase: Corporation not found.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function corpGroupsV2(string $cid, ServerRequestInterface $request): ResponseInterface
@@ -267,34 +264,34 @@ class GroupController extends BaseController
         return $this->response;
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/app/v1/corp-groups',
         operationId: 'corpGroupsBulkV1',
         description: 'Needs role: app-groups.<br> Returns only groups that have been added to the app '
             . 'as well. Skips corporations that are not found in the local database.',
         summary: 'Return groups of multiple corporations.',
-        security: [['BearerAuth' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        requestBody: new OAS\RequestBody(
             description: 'EVE corporation IDs array.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/json',
-                schema: new OA\Schema(type: 'array', items: new OA\Items(type: 'integer')),
+                schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
         tags: ['Application - Groups'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of corporations with groups but without alliance.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Corporation'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Corporation'),
                 ),
             ),
-            new OA\Response(response: '400', description: 'Invalid body.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '400', description: 'Invalid body.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function corpGroupsBulkV1(ServerRequestInterface $request): ResponseInterface
@@ -302,34 +299,34 @@ class GroupController extends BaseController
         return $this->groupsBulkFor(self::TYPE_CORPORATION, $request);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v1/alliance-groups/{aid}',
         operationId: 'allianceGroupsV1',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app as well.',
         summary: 'Return groups of the alliance.',
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'aid',
                 description: 'EVE alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Alliance not found. (default reason phrase)'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Alliance not found. (default reason phrase)'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
         deprecated: true,
     )]
@@ -338,34 +335,34 @@ class GroupController extends BaseController
         return $this->corpOrAllianceGroups($aid, self::TYPE_ALLIANCE, $request);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v2/alliance-groups/{aid}',
         operationId: 'allianceGroupsV2',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app as well.',
         summary: 'Return groups of the alliance.',
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'aid',
                 description: 'EVE alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Reason phrase: Alliance not found.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Reason phrase: Alliance not found.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function allianceGroupsV2(string $aid, ServerRequestInterface $request): ResponseInterface
@@ -379,34 +376,34 @@ class GroupController extends BaseController
         return $this->response;
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/app/v1/alliance-groups',
         operationId: 'allianceGroupsBulkV1',
         description: 'Needs role: app-groups.<br>Returns only groups that have been added to the app '
             . 'as well. Skips alliances that are not found in the local database.',
         summary: 'Return groups of multiple alliances.',
-        security: [['BearerAuth' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
+        requestBody: new OAS\RequestBody(
             description: 'EVE alliance IDs array.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/json',
-                schema: new OA\Schema(type: 'array', items: new OA\Items(type: 'integer')),
+                schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
         tags: ['Application - Groups'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances with groups.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '400', description: 'Invalid body.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '400', description: 'Invalid body.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function allianceGroupsBulkV1(ServerRequestInterface $request): ResponseInterface
@@ -414,47 +411,47 @@ class GroupController extends BaseController
         return $this->groupsBulkFor(self::TYPE_ALLIANCE, $request);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v1/groups-with-fallback',
         operationId: 'groupsWithFallbackV1',
         description: 'Needs role: app-groups.<br> Returns only groups that have been added to the app as well.<br>'
             . 'It is not checked if character, corporation and alliance match.',
         summary: "Returns groups from the character's account, if available, or the corporation and alliance.",
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'character',
                 description: 'EVE character ID.',
                 in: 'query',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'EVE corporation ID.',
                 in: 'query',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'EVE alliance ID.',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups (id and name properties only).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function groupsWithFallbackV1(ServerRequestInterface $request): ResponseInterface
@@ -501,37 +498,37 @@ class GroupController extends BaseController
         return $this->withJson($fallbackGroups);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v1/group-members/{groupId}',
         operationId: 'groupMembersV1',
         description: 'Needs role: app-groups.',
         summary: 'Returns the main character IDs from all group members.',
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'groupId',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Limit to characters that are a member of this corporation.',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of character IDs.',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(type: 'integer')),
+                content: new OAS\MediaType\Json(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group was not found or app may not see it.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group was not found or app may not see it.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function members(string $groupId, ServerRequestInterface $request): ResponseInterface
@@ -555,31 +552,31 @@ class GroupController extends BaseController
         return $this->withJson($members);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/app/v1/group/{id}',
         operationId: 'groupV1',
         description: 'Needs role: app-groups.',
         summary: 'Returns a single group with all properties.',
-        security: [['BearerAuth' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'BearerAuth')],
         tags: ['Application - Groups'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The group with all scalar properties (no collections).',
-                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Group'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Group not found or app may not see it.'),
-            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Group not found or app may not see it.'),
+            new OAS\Response(response: '500', description: '', content: new OAS\MediaType\Json(type: 'string')),
         ],
     )]
     public function groupV1(string $id, ServerRequestInterface $request): ResponseInterface

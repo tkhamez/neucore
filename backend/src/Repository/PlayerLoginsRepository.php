@@ -7,26 +7,27 @@ namespace Neucore\Repository;
 use Doctrine\ORM\EntityRepository;
 use Neucore\Entity\PlayerLogins;
 use Neucore\Repository\Traits\DateHelper;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * @method PlayerLogins|null find($id, $lockMode = null, $lockVersion = null)
  * @method PlayerLogins|null findOneBy(array<string, mixed> $criteria, ?array<string, mixed> $orderBy = null)
  * @method PlayerLogins[] findBy(array<string, mixed> $criteria, ?array<string, mixed> $orderBy = null, $limit = null, $offset = null)
  */
+#[OAS\Components]
 class PlayerLoginsRepository extends EntityRepository
 {
     use DateHelper;
 
     /** @return array<string, int|string>[] */
-    #[OA\Schema(
-        schema: 'PlayerLoginStatistics',
+    #[OAS\Schema(
+        component: 'PlayerLoginStatistics',
         required: ['unique_logins', 'total_logins', 'year', 'month'],
         properties: [
-            new OA\Property(property: 'unique_logins', type: 'integer'),
-            new OA\Property(property: 'total_logins', type: 'integer'),
-            new OA\Property(property: 'year', type: 'integer'),
-            new OA\Property(property: 'month', type: 'integer'),
+            new OAS\Property(property: 'unique_logins', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'total_logins', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'year', schema: new OAS\Schema(type: 'integer')),
+            new OAS\Property(property: 'month', schema: new OAS\Schema(type: 'integer')),
         ],
     )]
     public function monthlySummary(int $endDate, int $months): array

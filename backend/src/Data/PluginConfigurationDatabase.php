@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Neucore\Data;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * Plugin configuration stored in database.
@@ -12,7 +12,7 @@ use OpenApi\Attributes as OA;
  * API: The required properties are necessary for the service page where users register their account. The rest
  * is necessary for the admin page.
  */
-#[OA\Schema(required: ['URLs', 'textAccount', 'textTop', 'textRegister', 'textPending', 'configurationData'])]
+#[OAS\Schema(required: ['URLs', 'textAccount', 'textTop', 'textRegister', 'textPending', 'configurationData'])]
 class PluginConfigurationDatabase extends PluginConfiguration implements \JsonSerializable
 {
     /**
@@ -20,7 +20,7 @@ class PluginConfigurationDatabase extends PluginConfiguration implements \JsonSe
      *
      * From admin UI.
      */
-    #[OA\Property]
+    #[OAS\Property]
     public bool $active = false;
 
     /**
@@ -28,7 +28,7 @@ class PluginConfigurationDatabase extends PluginConfiguration implements \JsonSe
      *
      * @var int[]
      */
-    #[OA\Property]
+    #[OAS\Property]
     public array $requiredGroups = [];
 
     /**

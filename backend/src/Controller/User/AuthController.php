@@ -19,26 +19,26 @@ use Neucore\Service\ObjectManager;
 use Neucore\Util\Crypto;
 use Neucore\Service\SessionData;
 use Neucore\Service\UserAuth;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\SecurityScheme(securityScheme: 'Session', type: 'apiKey', name: 'neucore', in: 'cookie')]
-#[OA\SecurityScheme(
-    securityScheme: 'CSRF',
+#[OAS\Security\Scheme(component: 'Session', type: 'apiKey', name: 'neucore', in: 'cookie')]
+#[OAS\Security\Scheme(
+    component: 'CSRF',
     type: 'apiKey',
     description: 'The CSRF token for POST, PUT and DELETE requests.',
     name: 'X-CSRF-Token',
     in: 'header',
 )]
-#[OA\Tag(name: 'Auth', description: 'User authentication.')]
-#[OA\Schema(
-    schema: 'LoginResult',
+#[OAS\Tag(name: 'Auth', description: 'User authentication.')]
+#[OAS\Schema(
+    component: 'LoginResult',
     required: ['success', 'message'],
     properties: [
-        new OA\Property(property: 'success', type: 'boolean'),
-        new OA\Property(property: 'message', type: 'string'),
+        new OAS\Property(property: 'success', schema: new OAS\Schema(type: 'boolean')),
+        new OAS\Property(property: 'message', schema: new OAS\Schema(type: 'string')),
     ],
 )]
 class AuthController extends BaseController
@@ -227,16 +227,16 @@ class AuthController extends BaseController
         return $this->redirect($redirectUrl);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/auth/result',
         operationId: 'result',
         summary: 'Result of last SSO attempt.',
         tags: ['Auth'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The result.',
-                content: new OA\JsonContent(ref: '#/components/schemas/LoginResult'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/LoginResult'),
             ),
         ],
     )]
@@ -252,16 +252,16 @@ class AuthController extends BaseController
         return $this->withJson($result ?: $default);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/auth/logout',
         operationId: 'logout',
         description: 'Needs role: user',
         summary: 'User logout.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Auth'],
         responses: [
-            new OA\Response(response: '204', description: 'User was logged out.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '204', description: 'User was logged out.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function logout(): ResponseInterface
@@ -271,17 +271,17 @@ class AuthController extends BaseController
         return $this->response->withStatus(204);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/auth/csrf-token',
         operationId: 'authCsrfToken',
         description: 'Needs role: user',
         summary: 'The CSRF token to use in POST, PUT and DELETE requests.',
         tags: ['Auth'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'The CSRF token.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
         ],
     )]

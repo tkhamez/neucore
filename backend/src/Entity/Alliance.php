@@ -7,14 +7,14 @@ namespace Neucore\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * EVE Alliance.
  */
 #[ORM\Table(name: "alliances", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
 #[ORM\Entity]
-#[OA\Schema(required: ['id', 'name', 'ticker'])]
+#[OAS\Schema(required: ['id', 'name', 'ticker'])]
 class Alliance implements \JsonSerializable
 {
     /**
@@ -23,21 +23,21 @@ class Alliance implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "bigint")]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    #[OA\Property(format: 'int64')]
+    #[OAS\Property(schema: new OAS\Schema(format: 'int64'))]
     private ?int $id = null;
 
     /**
      * EVE alliance name.
      */
     #[ORM\Column(type: "string", length: 255, nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?string $name = null;
 
     /**
      * Alliance ticker.
      */
     #[ORM\Column(type: "string", length: 16, nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?string $ticker = null;
 
     /**
@@ -57,7 +57,7 @@ class Alliance implements \JsonSerializable
     #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: "alliances")]
     #[ORM\JoinTable(name: "alliance_group")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')))]
     private Collection $groups;
 
     /**

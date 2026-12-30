@@ -7,7 +7,7 @@ namespace Neucore\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * Roles are used to determined player permissions.
@@ -17,7 +17,7 @@ use OpenApi\Attributes as OA;
  */
 #[ORM\Entity]
 #[ORM\Table(name: "roles", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(
+#[OAS\Schema(
     type: 'string',
     enum: [
         Role::APP,

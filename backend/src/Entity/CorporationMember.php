@@ -9,18 +9,18 @@ use Neucore\Plugin\Data\CoreCharacter;
 use Neucore\Plugin\Data\CoreEsiToken;
 use Neucore\Plugin\Data\CoreMemberTracking;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(
     name: "corporation_members",
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
-#[OA\Schema(
+#[OAS\Schema(
     description: 'The player property contains only id and name, character does not contain corporation.',
     required: ['id', 'name'],
     properties: [
-        new OA\Property(property: 'player', ref: '#/components/schemas/Player', nullable: false),
+        new OAS\Property(property: 'player', schema: new OAS\Schema(ref: '#/components/schemas/Player', nullable: false)),
     ],
 )]
 class CorporationMember implements \JsonSerializable
@@ -31,64 +31,64 @@ class CorporationMember implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "bigint")]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    #[OA\Property(format: 'int64')]
+    #[OAS\Property(schema: new OAS\Schema(format: 'int64'))]
     private ?int $id = null;
 
     /**
      * EVE Character name.
      */
     #[ORM\Column(type: "string", length: 255, nullable: true)]
-    #[OA\Property(type: 'string', nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(type: 'string', nullable: true))]
     private ?string $name = null;
 
     #[ORM\ManyToOne(targetEntity: EsiLocation::class)]
     #[ORM\JoinColumn(name: "esi_location_id")]
-    #[OA\Property(ref: '#/components/schemas/EsiLocation', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/EsiLocation', nullable: false))]
     private ?EsiLocation $location = null;
 
     #[ORM\Column(name: "logoff_date", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $logoffDate = null;
 
     #[ORM\Column(name: "logon_date", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $logonDate = null;
 
     #[ORM\ManyToOne(targetEntity: EsiType::class)]
     #[ORM\JoinColumn(name: "esi_type_id")]
-    #[OA\Property(ref: '#/components/schemas/EsiType', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/EsiType', nullable: false))]
     private ?EsiType $shipType = null;
 
     #[ORM\Column(name: "start_date", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $startDate = null;
 
     #[ORM\ManyToOne(targetEntity: Corporation::class, inversedBy: "members")]
     #[ORM\JoinColumn(nullable: false)]
     private Corporation $corporation;
 
-    #[OA\Property(ref: '#/components/schemas/Character', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Character', nullable: false))]
     private ?Character $character = null;
     // *not* mapped to Character entity, this relation is via primary key, although not defined for Doctrine
     /**
      * Date and time of the last sent mail.
      */
     #[ORM\Column(name: "missing_character_mail_sent_date", type: "datetime", nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?\DateTime $missingCharacterMailSentDate = null;
 
     /**
      * Result of the last sent mail (OK, Blocked, CSPA charge > 0)
      */
     #[ORM\Column(name: "missing_character_mail_sent_result", type: "string", length: 255, nullable: true)]
-    #[OA\Property(nullable: true)]
+    #[OAS\Property(schema: new OAS\Schema(nullable: true))]
     private ?string $missingCharacterMailSentResult = null;
 
     /**
      * Number of mails sent, is reset when the character is added.
      */
     #[ORM\Column(name: "missing_character_mail_sent_number", type: "integer")]
-    #[OA\Property]
+    #[OAS\Property]
     private int $missingCharacterMailSentNumber = 0;
 
     /**

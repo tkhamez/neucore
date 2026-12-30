@@ -11,39 +11,46 @@ use Neucore\Plugin\Data\CoreAccount;
 use Neucore\Plugin\Data\CoreCharacter;
 use Neucore\Plugin\Data\CoreGroup;
 use Neucore\Plugin\Data\CoreRole;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(name: "players", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(
-    schema: 'Player',
+#[OAS\Schema(
+    component: 'Player',
     required: ['id', 'name'],
     properties: [
-        new OA\Property(
+        new OAS\Property(
             property: 'hasPassword',
-            description: 'Whether a password for password login has been set.',
-            type: 'boolean',
+            schema: new OAS\Schema(description: 'Whether a password for password login has been set.', type: 'boolean'),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'serviceAccounts',
-            description: 'External service accounts (API: not included by default)',
-            type: 'array',
-            items: new OA\Items(ref: '#/components/schemas/ServiceAccount'),
+            schema: new OAS\Schema(
+                description: 'External service accounts (API: not included by default)',
+                type: 'array',
+                items: new OAS\Schema\Items(ref: '#/components/schemas/ServiceAccount'),
+            ),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'characterId',
-            description: 'ID of main character (API: not included by default)',
-            type: 'integer',
+            schema: new OAS\Schema(
+                description: 'ID of main character (API: not included by default)',
+                type: 'integer',
+            ),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'corporationName',
-            description: 'Corporation of main character (API: not included by default)',
-            type: 'string',
+            schema: new OAS\Schema(
+                description: 'Corporation of main character (API: not included by default)',
+                type: 'string',
+            ),
         ),
-        new OA\Property(
+        new OAS\Property(
             property: 'allianceName',
-            description: 'Alliance of main character (API: not included by default)',
-            type: 'string',
+            schema: new OAS\Schema(
+                description: 'Alliance of main character (API: not included by default)',
+                type: 'string',
+            ),
         ),
     ],
 )]
@@ -66,7 +73,7 @@ class Player implements \JsonSerializable
     #[ORM\Id]
     #[ORM\Column(type: "integer")]
     #[ORM\GeneratedValue]
-    #[OA\Property]
+    #[OAS\Property]
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 255, nullable: true)]
@@ -79,7 +86,7 @@ class Player implements \JsonSerializable
      * character, if there isn't one at the moment.
      */
     #[ORM\Column(type: "string", length: 255)]
-    #[OA\Property]
+    #[OAS\Property]
     private string $name = '';
 
     /**
@@ -93,7 +100,7 @@ class Player implements \JsonSerializable
      * Player account status.
      */
     #[ORM\Column(type: "string", length: 16)]
-    #[OA\Property(enum: ['standard', 'managed'])]
+    #[OAS\Property(schema: new OAS\Schema(enum: ['standard', 'managed']))]
     private string $status = self::STATUS_STANDARD;
 
     /**
@@ -112,12 +119,12 @@ class Player implements \JsonSerializable
      */
     #[ORM\ManyToMany(targetEntity: Role::class, inversedBy: "players")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Role'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Role')))]
     private Collection $roles;
 
     #[ORM\OneToMany(targetEntity: Character::class, mappedBy: "player")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Character'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Character')))]
     private Collection $characters;
 
     /**
@@ -133,7 +140,7 @@ class Player implements \JsonSerializable
      */
     #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: "players")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')))]
     private Collection $groups;
 
     /**
@@ -141,7 +148,7 @@ class Player implements \JsonSerializable
      */
     #[ORM\ManyToMany(targetEntity: Group::class, mappedBy: "managers")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/Group'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/Group')))]
     private Collection $managerGroups;
 
     /**
@@ -149,7 +156,7 @@ class Player implements \JsonSerializable
      */
     #[ORM\ManyToMany(targetEntity: App::class, mappedBy: "managers")]
     #[ORM\OrderBy(["name" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/App'))]
+    #[OAS\Property(schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(ref: '#/components/schemas/App')))]
     private Collection $managerApps;
 
     /**
@@ -157,7 +164,12 @@ class Player implements \JsonSerializable
      */
     #[ORM\OneToMany(targetEntity: RemovedCharacter::class, mappedBy: "player")]
     #[ORM\OrderBy(["removedDate" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/RemovedCharacter'))]
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            type: 'array',
+            items: new OAS\Schema\Items(ref: '#/components/schemas/RemovedCharacter'),
+        ),
+    )]
     private Collection $removedCharacters;
 
     /**
@@ -165,7 +177,12 @@ class Player implements \JsonSerializable
      */
     #[ORM\OneToMany(targetEntity: RemovedCharacter::class, mappedBy: "newPlayer")]
     #[ORM\OrderBy(["removedDate" => "ASC"])]
-    #[OA\Property(type: 'array', items: new OA\Items(ref: '#/components/schemas/RemovedCharacter'))]
+    #[OAS\Property(
+        schema: new OAS\Schema(
+            type: 'array',
+            items: new OAS\Schema\Items(ref: '#/components/schemas/RemovedCharacter'),
+        ),
+    )]
     private Collection $incomingCharacters;
 
     /**

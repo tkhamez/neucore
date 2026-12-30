@@ -16,11 +16,11 @@ use Neucore\Service\Account;
 use Neucore\Service\ObjectManager;
 use Neucore\Service\UserAuth;
 use Neucore\Service\Watchlist;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Watchlist', description: 'View and edit watchlists.')]
+#[OAS\Tag(name: 'Watchlist', description: 'View and edit watchlists.')]
 class WatchlistController extends BaseController
 {
     private const ACTION_ADD = 'add';
@@ -43,23 +43,21 @@ class WatchlistController extends BaseController
         $this->watchlistRepository = $repositoryFactory->getWatchlistRepository();
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/watchlist/create',
         operationId: 'watchlistCreate',
         description: 'Needs role: watchlist-admin',
         summary: 'Create a watchlist.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['name'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'name',
-                            description: 'Name of the watchlist.',
-                            type: 'string',
-                            maxLength: 32,
+                            schema: new OAS\Schema(description: 'Name of the watchlist.', type: 'string', maxLength: 32),
                         ),
                     ],
                     type: 'object',
@@ -68,13 +66,13 @@ class WatchlistController extends BaseController
         ),
         tags: ['Watchlist'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '201',
                 description: 'The new watchlist.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Watchlist'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Watchlist'),
             ),
-            new OA\Response(response: '400', description: 'Watchlist name is missing.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '400', description: 'Watchlist name is missing.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function create(ServerRequestInterface $request): ResponseInterface
@@ -91,23 +89,21 @@ class WatchlistController extends BaseController
         return $this->flushAndReturn(201, $watchlist);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/rename',
         operationId: 'watchlistRename',
         description: 'Needs role: watchlist-admin',
         summary: 'Rename a watchlist.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['name'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'name',
-                            description: 'New name for the watchlist.',
-                            type: 'string',
-                            maxLength: 32,
+                            schema: new OAS\Schema(description: 'New name for the watchlist.', type: 'string', maxLength: 32),
                         ),
                     ],
                     type: 'object',
@@ -116,23 +112,23 @@ class WatchlistController extends BaseController
         ),
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the watchlist.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Watchlist was renamed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Watchlist'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Watchlist'),
             ),
-            new OA\Response(response: '400', description: 'Watchlist name is missing.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Watchlist not found.'),
+            new OAS\Response(response: '400', description: 'Watchlist name is missing.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Watchlist not found.'),
         ],
     )]
     public function rename(string $id, ServerRequestInterface $request): ResponseInterface
@@ -152,26 +148,26 @@ class WatchlistController extends BaseController
         return $this->flushAndReturn(200, $watchlist);
     }
 
-    #[OA\Delete(
+    #[OAS\Operation\Delete(
         path: '/user/watchlist/{id}/delete',
         operationId: 'watchlistDelete',
         description: 'Needs role: watchlist-admin',
         summary: 'Delete a watchlist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the watchlist.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Watchlist was deleted.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Watchlist not found.'),
+            new OAS\Response(response: '204', description: 'Watchlist was deleted.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Watchlist not found.'),
         ],
     )]
     public function delete(string $id): ResponseInterface
@@ -186,36 +182,36 @@ class WatchlistController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/lock-watchlist-settings/{lock}',
         operationId: 'watchlistLockWatchlistSettings',
         description: 'Needs role: watchlist-admin',
         summary: 'Lock or unlock the watchlist settings.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the watchlist.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'lock',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', enum: ['0', '1']),
+                schema: new OAS\Schema(type: 'string', enum: ['0', '1']),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Setting was set.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Watchlist'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Watchlist'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Watchlist not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Watchlist not found.'),
         ],
     )]
     public function lockWatchlistSettings(string $id, string $lock): ResponseInterface
@@ -230,23 +226,23 @@ class WatchlistController extends BaseController
         return $this->flushAndReturn(200, $watchlist);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/listAll',
         operationId: 'watchlistListAll',
         description: 'Needs role: watchlist-admin',
         summary: 'Lists all watchlists.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of watchlists.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Watchlist'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Watchlist'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function listAll(): ResponseInterface
@@ -254,23 +250,23 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistRepository->findBy([], ['name' => 'ASC']));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/list-available',
         operationId: 'watchlistListAvailable',
         description: 'Needs role: watchlist',
         summary: 'Lists all watchlists with view permission.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of watchlists.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Watchlist'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Watchlist'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function listAvailable(UserAuth $userAuth): ResponseInterface
@@ -284,23 +280,23 @@ class WatchlistController extends BaseController
         return $this->withJson($result);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/list-available-manage',
         operationId: 'watchlistListAvailableManage',
         description: 'Needs role: watchlist-manager',
         summary: 'Lists all watchlists with manage permission.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of watchlists.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Watchlist'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Watchlist'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function listAvailableManage(UserAuth $userAuth): ResponseInterface
@@ -314,34 +310,34 @@ class WatchlistController extends BaseController
         return $this->withJson($result);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/players',
         operationId: 'watchlistPlayers',
         description: 'Needs role: watchlist',
         summary: 'List of player accounts that have characters in one of the configured alliances'
             . ' or corporations and additionally have other characters in another player (not NPC) '
             . 'corporation that is not on the allowlist and have not been manually excluded.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of players.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Player'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function players(string $id, UserAuth $userAuth): ResponseInterface
@@ -357,33 +353,33 @@ class WatchlistController extends BaseController
         return $this->withJson($players);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/players-kicklist',
         operationId: 'watchlistPlayersKicklist',
         description: 'Needs role: watchlist',
         summary: 'Accounts from the watchlist with members in one of the alliances or corporations'
             . ' from the kicklist.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of players.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Player'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function playersKicklist(string $id, UserAuth $userAuth): ResponseInterface
@@ -395,32 +391,32 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getKicklist((int) $id));
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/exemption/list',
         operationId: 'watchlistExemptionList',
         description: 'Needs role: watchlist, watchlist-manager',
         summary: 'List of exempt players.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of players, only ID and name properties are included.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Player'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Player'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function exemptionList(string $id, UserAuth $userAuth): ResponseInterface
@@ -436,33 +432,33 @@ class WatchlistController extends BaseController
         return $this->withJson($data);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/exemption/add/{player}',
         operationId: 'watchlistExemptionAdd',
         description: 'Needs role: watchlist-manager',
         summary: 'Add player to exemption list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'player',
                 description: 'Player ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Player added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Player not found.'),
+            new OAS\Response(response: '204', description: 'Player added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Player not found.'),
         ],
     )]
     public function exemptionAdd(string $id, string $player, UserAuth $userAuth): ResponseInterface
@@ -474,33 +470,33 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_ADD, Watchlist::EXEMPTION, (int) $player);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/exemption/remove/{player}',
         operationId: 'watchlistExemptionRemove',
         description: 'Needs role: watchlist-manager',
         summary: 'Remove player from exemption list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'player',
                 description: 'Player ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Player removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Player not found.'),
+            new OAS\Response(response: '204', description: 'Player removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Player not found.'),
         ],
     )]
     public function exemptionRemove(string $id, string $player, UserAuth $userAuth): ResponseInterface
@@ -512,32 +508,32 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_REMOVE, Watchlist::EXEMPTION, (int) $player);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/corporation/list',
         operationId: 'watchlistCorporationList',
         description: 'Needs role: watchlist, watchlist-manager, watchlist-admin',
         summary: 'List of corporations for this list.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of corporation.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Corporation'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Corporation'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function corporationList(string $id, UserAuth $userAuth): ResponseInterface
@@ -549,33 +545,33 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::CORPORATION));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/corporation/add/{corporation}',
         operationId: 'watchlistCorporationAdd',
         description: 'Needs role: watchlist-manager, watchlist-admin',
         summary: 'Add corporation to the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Corporation added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Corporation not found.'),
+            new OAS\Response(response: '204', description: 'Corporation added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Corporation not found.'),
         ],
     )]
     public function corporationAdd(string $id, string $corporation, UserAuth $userAuth): ResponseInterface
@@ -587,33 +583,33 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_ADD, Watchlist::CORPORATION, (int) $corporation);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/corporation/remove/{corporation}',
         operationId: 'watchlistCorporationRemove',
         description: 'Needs role: watchlist-manager, watchlist-admin',
         summary: 'Remove corporation from the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Corporation removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Corporation not found.'),
+            new OAS\Response(response: '204', description: 'Corporation removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Corporation not found.'),
         ],
     )]
     public function corporationRemove(string $id, string $corporation, UserAuth $userAuth): ResponseInterface
@@ -625,32 +621,32 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_REMOVE, Watchlist::CORPORATION, (int) $corporation);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/alliance/list',
         operationId: 'watchlistAllianceList',
         description: 'Needs role: watchlist, watchlist-manager, watchlist-admin',
         summary: 'List of alliances for this list.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function allianceList(string $id, UserAuth $userAuth): ResponseInterface
@@ -662,33 +658,33 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::ALLIANCE));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/alliance/add/{alliance}',
         operationId: 'watchlistAllianceAdd',
         description: 'Needs role: watchlist-manager, watchlist-admin',
         summary: 'Add alliance to the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'Alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Alliance added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Alliance not found.'),
+            new OAS\Response(response: '204', description: 'Alliance added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Alliance not found.'),
         ],
     )]
     public function allianceAdd(string $id, string $alliance, UserAuth $userAuth): ResponseInterface
@@ -700,33 +696,33 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_ADD, Watchlist::ALLIANCE, (int) $alliance);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/alliance/remove/{alliance}',
         operationId: 'watchlistAllianceRemove',
         description: 'Needs role: watchlist-manager, watchlist-admin',
         summary: 'Remove alliance from the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'Alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Alliance removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Alliance not found.'),
+            new OAS\Response(response: '204', description: 'Alliance removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Alliance not found.'),
         ],
     )]
     public function allianceRemove(string $id, string $alliance, UserAuth $userAuth): ResponseInterface
@@ -738,32 +734,32 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_REMOVE, Watchlist::ALLIANCE, (int) $alliance);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/group/list',
         operationId: 'watchlistGroupList',
         description: 'Needs role: watchlist-admin',
         summary: 'List of groups with access to this list.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function groupList(string $id): ResponseInterface
@@ -771,32 +767,32 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::GROUP));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/group/add/{group}',
         operationId: 'watchlistGroupAdd',
         description: 'Needs role: watchlist-admin',
         summary: 'Add access group to the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'group',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '204', description: 'Group added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function groupAdd(string $id, string $group, Account $account): ResponseInterface
@@ -811,32 +807,32 @@ class WatchlistController extends BaseController
         return $response;
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/group/remove/{group}',
         operationId: 'watchlistGroupRemove',
         description: 'Needs role: watchlist-admin',
         summary: 'Remove access group from the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'group',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '204', description: 'Group removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function groupRemove(string $id, string $group, Account $account): ResponseInterface
@@ -851,32 +847,32 @@ class WatchlistController extends BaseController
         return $response;
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/manager-group/list',
         operationId: 'watchlistManagerGroupList',
         description: 'Needs role: watchlist-admin',
         summary: 'List of groups with manager access to this list.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of groups.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Group'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Group'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function managerGroupList(string $id): ResponseInterface
@@ -884,32 +880,32 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::MANAGER_GROUP));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/manager-group/add/{group}',
         operationId: 'watchlistManagerGroupAdd',
         description: 'Needs role: watchlist-admin',
         summary: 'Add manager access group to the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'group',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '204', description: 'Group added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function managerGroupAdd(string $id, string $group, Account $account): ResponseInterface
@@ -924,32 +920,32 @@ class WatchlistController extends BaseController
         return $response;
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/manager-group/remove/{group}',
         operationId: 'watchlistManagerGroupRemove',
         description: 'Needs role: watchlist-admin',
         summary: 'Remove manager access group from the list.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'group',
                 description: 'Group ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '204', description: 'Group removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function managerGroupRemove(string $id, string $group, Account $account): ResponseInterface
@@ -964,32 +960,32 @@ class WatchlistController extends BaseController
         return $response;
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/kicklist-corporation/list',
         operationId: 'watchlistKicklistCorporationList',
         description: 'Needs role: watchlist, watchlist-manager',
         summary: 'List of corporations for the kicklist.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of corporation.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Corporation'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Corporation'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function kicklistCorporationList(string $id, UserAuth $userAuth): ResponseInterface
@@ -1001,33 +997,33 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::KICKLIST_CORPORATION));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/kicklist-corporation/add/{corporation}',
         operationId: 'watchlistKicklistCorporationAdd',
         description: 'Needs role: watchlist-manager',
         summary: 'Add corporation to the kicklist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Corporation added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Corporation not found.'),
+            new OAS\Response(response: '204', description: 'Corporation added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Corporation not found.'),
         ],
     )]
     public function kicklistCorporationAdd(string $id, string $corporation, UserAuth $userAuth): ResponseInterface
@@ -1045,33 +1041,33 @@ class WatchlistController extends BaseController
         );
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/kicklist-corporation/remove/{corporation}',
         operationId: 'watchlistKicklistCorporationRemove',
         description: 'Needs role: watchlist-manager',
         summary: 'Remove corporation from the kicklist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Corporation removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Corporation not found.'),
+            new OAS\Response(response: '204', description: 'Corporation removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Corporation not found.'),
         ],
     )]
     public function kicklistCorporationRemove(string $id, string $corporation, UserAuth $userAuth): ResponseInterface
@@ -1088,32 +1084,32 @@ class WatchlistController extends BaseController
         );
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/kicklist-alliance/list',
         operationId: 'watchlistKicklistAllianceList',
         description: 'Needs role: watchlist, watchlist-manager',
         summary: 'List of alliances for the kicklist.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function kicklistAllianceList(string $id, UserAuth $userAuth): ResponseInterface
@@ -1125,33 +1121,33 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::KICKLIST_ALLIANCE));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/kicklist-alliance/add/{alliance}',
         operationId: 'watchlistKicklistAllianceAdd',
         description: 'Needs role: watchlist-manager',
         summary: 'Add alliance to the kicklist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'Alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Alliance added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Alliance not found.'),
+            new OAS\Response(response: '204', description: 'Alliance added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Alliance not found.'),
         ],
     )]
     public function kicklistAllianceAdd(string $id, string $alliance, UserAuth $userAuth): ResponseInterface
@@ -1163,33 +1159,33 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_ADD, Watchlist::KICKLIST_ALLIANCE, (int) $alliance);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/kicklist-alliance/remove/{alliance}',
         operationId: 'watchlistKicklistAllianceRemove',
         description: 'Needs role: watchlist-manager',
         summary: 'Remove alliance from the kicklist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'Alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Alliance removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Alliance not found.'),
+            new OAS\Response(response: '204', description: 'Alliance removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Alliance not found.'),
         ],
     )]
     public function kicklistAllianceRemove(string $id, string $alliance, UserAuth $userAuth): ResponseInterface
@@ -1206,32 +1202,32 @@ class WatchlistController extends BaseController
         );
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/allowlist-corporation/list',
         operationId: 'watchlistAllowlistCorporationList',
         description: 'Needs role: watchlist, watchlist-manager',
         summary: 'List of corporations for the corporation allowlist.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of corporation.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Corporation'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Corporation'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function allowlistCorporationList(string $id, UserAuth $userAuth): ResponseInterface
@@ -1247,33 +1243,33 @@ class WatchlistController extends BaseController
         return $this->withJson($data);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/allowlist-corporation/add/{corporation}',
         operationId: 'watchlistAllowlistCorporationAdd',
         description: 'Needs role: watchlist-manager',
         summary: 'Add corporation to the corporation allowlist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Corporation added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Corporation not found.'),
+            new OAS\Response(response: '204', description: 'Corporation added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Corporation not found.'),
         ],
     )]
     public function allowlistCorporationAdd(string $id, string $corporation, UserAuth $userAuth): ResponseInterface
@@ -1290,33 +1286,33 @@ class WatchlistController extends BaseController
         );
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/allowlist-corporation/remove/{corporation}',
         operationId: 'watchlistAllowlistCorporationRemove',
         description: 'Needs role: watchlist-manager',
         summary: 'Remove corporation from the corporation allowlist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'corporation',
                 description: 'Corporation ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Corporation removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Corporation not found.'),
+            new OAS\Response(response: '204', description: 'Corporation removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Corporation not found.'),
         ],
     )]
     public function allowlistCorporationRemove(string $id, string $corporation, UserAuth $userAuth): ResponseInterface
@@ -1333,32 +1329,32 @@ class WatchlistController extends BaseController
         );
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/watchlist/{id}/allowlist-alliance/list',
         operationId: 'watchlistAllowlistAllianceList',
         description: 'Needs role: watchlist, watchlist-manager',
         summary: 'List of alliances for the alliance allowlist.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function allowlistAllianceList(string $id, UserAuth $userAuth): ResponseInterface
@@ -1370,33 +1366,33 @@ class WatchlistController extends BaseController
         return $this->withJson($this->watchlistService->getList((int) $id, Watchlist::ALLOWLIST_ALLIANCE));
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/allowlist-alliance/add/{alliance}',
         operationId: 'watchlistAllowlistAllianceAdd',
         description: 'Needs role: watchlist-manager',
         summary: 'Add alliance to the alliance allowlist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'Alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Alliance added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Alliance not found.'),
+            new OAS\Response(response: '204', description: 'Alliance added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Alliance not found.'),
         ],
     )]
     public function allowlistAllianceAdd(string $id, string $alliance, UserAuth $userAuth): ResponseInterface
@@ -1408,33 +1404,33 @@ class WatchlistController extends BaseController
         return $this->addOrRemoveEntity((int) $id, self::ACTION_ADD, Watchlist::ALLOWLIST_ALLIANCE, (int) $alliance);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/watchlist/{id}/allowlist-alliance/remove/{alliance}',
         operationId: 'watchlistAllowlistAllianceRemove',
         description: 'Needs role: watchlist-manager',
         summary: 'Remove alliance from the alliance allowlist.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Watchlist'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'Watchlist ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'alliance',
                 description: 'Alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Alliance removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'List or Alliance not found.'),
+            new OAS\Response(response: '204', description: 'Alliance removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'List or Alliance not found.'),
         ],
     )]
     public function allowlistAllianceRemove(string $id, string $alliance, UserAuth $userAuth): ResponseInterface

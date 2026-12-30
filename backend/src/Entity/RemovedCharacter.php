@@ -10,18 +10,18 @@ use Neucore\Api;
 use Neucore\Plugin\Data\CoreCharacter;
 use Neucore\Plugin\Data\CoreMovedCharacter;
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 #[ORM\Entity]
 #[ORM\Table(
     name: "removed_characters",
     options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"],
 )]
-#[OA\Schema(
+#[OAS\Schema(
     required: ['characterId', 'characterName', 'removedDate', 'reason'],
     properties: [
-        new OA\Property(property: 'newPlayerId', type: 'integer'),
-        new OA\Property(property: 'newPlayerName', type: 'string'),
+        new OAS\Property(property: 'newPlayerId', schema: new OAS\Schema(type: 'integer')),
+        new OAS\Property(property: 'newPlayerName', schema: new OAS\Schema(type: 'string')),
     ],
 )]
 class RemovedCharacter implements \JsonSerializable
@@ -73,7 +73,7 @@ class RemovedCharacter implements \JsonSerializable
      */
     #[ORM\ManyToOne(targetEntity: Player::class, inversedBy: "removedCharacters")]
     #[ORM\JoinColumn(nullable: false)]
-    #[OA\Property(ref: '#/components/schemas/Player', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Player', nullable: false))]
     private ?Player $player = null;
 
     /**
@@ -87,28 +87,28 @@ class RemovedCharacter implements \JsonSerializable
      * EVE character ID.
      */
     #[ORM\Column(name: "character_id", type: "bigint")]
-    #[OA\Property(format: 'int64')]
+    #[OAS\Property(schema: new OAS\Schema(format: 'int64'))]
     private ?int $characterId = null;
 
     /**
      * EVE character name.
      */
     #[ORM\Column(name: "character_name", type: "string", length: 255)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?string $characterName = null;
 
     /**
      * Date of removal.
      */
     #[ORM\Column(name: "removed_date", type: "datetime")]
-    #[OA\Property]
+    #[OAS\Property]
     private ?\DateTime $removedDate = null;
 
     /**
      * How it was removed (deleted or moved to another account).
      */
     #[ORM\Column(type: "string", length: 32)]
-    #[OA\Property(enum: ['moved', 'moved-owner-changed', 'deleted-biomassed', 'deleted-owner-changed', 'deleted-lost-access', 'deleted-manually'])]
+    #[OAS\Property(schema: new OAS\Schema(enum: ['moved', 'moved-owner-changed', 'deleted-biomassed', 'deleted-owner-changed', 'deleted-lost-access', 'deleted-manually']))]
     private ?string $reason = null;
 
     /**
@@ -116,7 +116,7 @@ class RemovedCharacter implements \JsonSerializable
      */
     #[ORM\ManyToOne(targetEntity: Player::class)]
     #[ORM\JoinColumn(name: "deleted_by")]
-    #[OA\Property(ref: '#/components/schemas/Player', nullable: false)]
+    #[OAS\Property(schema: new OAS\Schema(ref: '#/components/schemas/Player', nullable: false))]
     private ?Player $deletedBy = null;
 
     /**

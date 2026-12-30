@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Neucore\Data;
 
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
-#[OA\Schema(required: ['characterId', 'characterName', 'playerId', 'playerName'])]
+#[OAS\Schema(required: ['characterId', 'characterName', 'playerId', 'playerName'])]
 class SearchResult implements \JsonSerializable
 {
     public function __construct(
-        #[OA\Property]
+        #[OAS\Property]
         public int $characterId,
-        #[OA\Property]
+        #[OAS\Property]
         public string $characterName,
-        #[OA\Property]
+        #[OAS\Property]
         public int $playerId,
-        #[OA\Property]
+        #[OAS\Property]
         public string $playerName,
     ) {}
 

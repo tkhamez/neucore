@@ -8,44 +8,44 @@ use Neucore\Controller\BaseController;
 use Neucore\Entity\Alliance;
 use Neucore\Entity\Group;
 use Neucore\Service\EsiData;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use OpenApi\Spec as OAS;
 
-#[OA\Tag(name: 'Alliance', description: 'Alliance management (for automatic group assignment).')]
+#[OAS\Tag(name: 'Alliance', description: 'Alliance management (for automatic group assignment).')]
 class AllianceController extends BaseController
 {
     private Alliance $alliance;
 
     private Group $group;
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/alliance/find/{query}',
         operationId: 'userAllianceFind',
         description: 'Needs role: group-admin, watchlist-manager, settings',
         summary: 'Returns a list of alliances that matches the query (partial matching name or ticker).',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Alliance'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'query',
                 description: 'Name or ticker of the alliance (min. 3 characters).',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string', minLength: 3),
+                schema: new OAS\Schema(type: 'string', minLength: 3),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
-                    maxItems: 800,
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
+                    schema: new OAS\Schema(maxItems: 800),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized'),
+            new OAS\Response(response: '403', description: 'Not authorized'),
         ],
     )]
     public function find(string $query): ResponseInterface
@@ -60,32 +60,32 @@ class AllianceController extends BaseController
         return $this->withJson($result);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/alliance/alliances',
         operationId: 'userAllianceAlliances',
         description: 'Needs role: group-admin, watchlist-manager, settings',
         summary: 'Returns alliances found by ID.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
             description: 'EVE IDs of alliances.',
             required: true,
-            content: new OA\MediaType(
+            content: new OAS\MediaType(
                 mediaType: 'application/json',
-                schema: new OA\Schema(type: 'array', items: new OA\Items(type: 'integer')),
+                schema: new OAS\Schema(type: 'array', items: new OAS\Schema\Items(type: 'integer')),
             ),
         ),
         tags: ['Alliance'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '400', description: 'Invalid body.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '400', description: 'Invalid body.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function alliances(ServerRequestInterface $request): ResponseInterface
@@ -104,23 +104,23 @@ class AllianceController extends BaseController
         return $this->withJson($result);
     }
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/alliance/with-groups',
         operationId: 'withGroups',
         description: 'Needs role: group-admin',
         summary: 'List all alliances that have groups assigned.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Alliance'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of alliances (this one includes the groups property).',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/Alliance'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/Alliance'),
                 ),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function withGroups(): ResponseInterface
@@ -136,34 +136,34 @@ class AllianceController extends BaseController
         return $this->withJson($result);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/alliance/add/{id}',
         operationId: 'add',
         description: 'Needs role: group-admin, watchlist-manager.<br>'
             . 'This makes an ESI request and adds the alliance only if it exists',
         summary: 'Add an EVE alliance to the database.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Alliance'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'EVE alliance ID.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '201',
                 description: 'The new alliance.',
-                content: new OA\JsonContent(ref: '#/components/schemas/Alliance'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/Alliance'),
             ),
-            new OA\Response(response: '400', description: 'Invalid alliance ID.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Alliance not found.'),
-            new OA\Response(response: '409', description: 'The alliance already exists.'),
-            new OA\Response(response: '503', description: 'ESI request failed.'),
+            new OAS\Response(response: '400', description: 'Invalid alliance ID.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Alliance not found.'),
+            new OAS\Response(response: '409', description: 'The alliance already exists.'),
+            new OAS\Response(response: '503', description: 'ESI request failed.'),
         ],
     )]
     public function add(string $id, EsiData $service): ResponseInterface
@@ -188,33 +188,33 @@ class AllianceController extends BaseController
         return $this->flushAndReturn(201, $newAlliance);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/alliance/{id}/add-group/{gid}',
         operationId: 'addGroup',
         description: 'Needs role: group-admin',
         summary: 'Add a group to the alliance.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Alliance'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the alliance.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'gid',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group added.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Alliance and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Group added.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Alliance and/or group not found.'),
         ],
     )]
     public function addGroup(string $id, string $gid): ResponseInterface
@@ -230,33 +230,33 @@ class AllianceController extends BaseController
         return $this->flushAndReturn(204);
     }
 
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/alliance/{id}/remove-group/{gid}',
         operationId: 'removeGroup',
         description: 'Needs role: group-admin',
         summary: 'Remove a group from the alliance.',
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Alliance'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'id',
                 description: 'ID of the alliance.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'gid',
                 description: 'ID of the group.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'integer'),
+                schema: new OAS\Schema(type: 'integer'),
             ),
         ],
         responses: [
-            new OA\Response(response: '204', description: 'Group removed.'),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Alliance and/or group not found.'),
+            new OAS\Response(response: '204', description: 'Group removed.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Alliance and/or group not found.'),
         ],
     )]
     public function removeGroup(string $id, string $gid): ResponseInterface

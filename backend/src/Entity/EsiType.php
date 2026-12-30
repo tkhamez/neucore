@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace Neucore\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use OpenApi\Attributes as OA;
+use OpenApi\Spec as OAS;
 
 /**
  * An EVE name from the category "inventory_type".
  */
 #[ORM\Entity]
 #[ORM\Table(name: "esi_types", options: ["charset" => "utf8mb4", "collate" => "utf8mb4_unicode_520_ci"])]
-#[OA\Schema(required: ['id', 'name'])]
+#[OAS\Schema(required: ['id', 'name'])]
 class EsiType implements \JsonSerializable
 {
     #[ORM\Id]
     #[ORM\Column(type: "bigint")]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    #[OA\Property(format: 'int64')]
+    #[OAS\Property(schema: new OAS\Schema(format: 'int64'))]
     private ?int $id = null;
 
     #[ORM\Column(type: "string", length: 255, nullable: true)]
-    #[OA\Property]
+    #[OAS\Property]
     private ?string $name = null;
 
     /**

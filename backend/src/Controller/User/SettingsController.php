@@ -17,15 +17,15 @@ use Neucore\Service\EveMail;
 use Neucore\Service\EveMailToken;
 use Neucore\Service\PluginLoader;
 use Neucore\Service\UserAuth;
-use OpenApi\Attributes as OA;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
+use OpenApi\Spec as OAS;
 
 /**
  * Controller for system settings (and maybe user settings later).
  */
-#[OA\Tag(name: 'Settings', description: 'System settings.')]
+#[OAS\Tag(name: 'Settings', description: 'System settings.')]
 class SettingsController extends BaseController
 {
     private const COLUMN_NAME = 'name';
@@ -34,20 +34,20 @@ class SettingsController extends BaseController
 
     private const VALID_SCOPES = [SystemVariable::SCOPE_PUBLIC, SystemVariable::SCOPE_SETTINGS];
 
-    #[OA\Get(
+    #[OAS\Operation\Get(
         path: '/user/settings/system/list',
         operationId: 'systemList',
         description: "Some variables need the role 'settings'",
         summary: 'List all settings.',
-        security: [['Session' => []]],
+        security: [new OAS\Security\Requirement(scheme: 'Session')],
         tags: ['Settings'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'List of settings.',
-                content: new OA\JsonContent(
+                content: new OAS\MediaType\Json(
                     type: 'array',
-                    items: new OA\Items(ref: '#/components/schemas/SystemVariable'),
+                    items: new OAS\Schema\Items(ref: '#/components/schemas/SystemVariable'),
                 ),
             ),
         ],
@@ -110,22 +110,21 @@ class SettingsController extends BaseController
     /**
      * @see EveMailToken::deleteToken();
      */
-    #[OA\Put(
+    #[OAS\Operation\Put(
         path: '/user/settings/system/change/{name}',
         operationId: 'systemChange',
         description: 'Needs role: settings',
         summary: 'Change a system settings variable.',
-        security: [['Session' => [], 'CSRF' => []]],
-        requestBody: new OA\RequestBody(
-            content: new OA\MediaType(
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
+        requestBody: new OAS\RequestBody(
+            content: new OAS\MediaType(
                 mediaType: 'application/x-www-form-urlencoded',
-                schema: new OA\Schema(
+                schema: new OAS\Schema(
                     required: ['value'],
                     properties: [
-                        new OA\Property(
+                        new OAS\Property(
                             property: 'value',
-                            description: 'New value for the variable.',
-                            type: 'string',
+                            schema: new OAS\Schema(description: 'New value for the variable.', type: 'string'),
                         ),
                     ],
                     type: 'object',
@@ -134,22 +133,22 @@ class SettingsController extends BaseController
         ),
         tags: ['Settings'],
         parameters: [
-            new OA\Parameter(
+            new OAS\Parameter(
                 name: 'name',
                 description: 'Name of the variable.',
                 in: 'path',
                 required: true,
-                schema: new OA\Schema(type: 'string'),
+                schema: new OAS\Schema(type: 'string'),
             ),
         ],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Variable value changed.',
-                content: new OA\JsonContent(ref: '#/components/schemas/SystemVariable'),
+                content: new OAS\MediaType\Json(ref: '#/components/schemas/SystemVariable'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
-            new OA\Response(response: '404', description: 'Variable not found.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '404', description: 'Variable not found.'),
         ],
     )]
     public function systemChange(
@@ -178,20 +177,20 @@ class SettingsController extends BaseController
         return $this->withJson($variable);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/settings/system/send-invalid-token-mail',
         operationId: 'sendInvalidTokenMail',
         description: 'Needs role: settings',
         summary: "Sends a 'invalid ESI token' test mail to the logged-in character.",
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Settings'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Error message, if available.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function sendInvalidTokenMail(EveMail $eveMail, UserAuth $userAuth): ResponseInterface
@@ -209,20 +208,20 @@ class SettingsController extends BaseController
         return $this->withJson($result);
     }
 
-    #[OA\Post(
+    #[OAS\Operation\Post(
         path: '/user/settings/system/send-missing-character-mail',
         operationId: 'sendMissingCharacterMail',
         description: 'Needs role: settings',
         summary: "Sends a 'missing character' test mail to the logged-in character.",
-        security: [['Session' => [], 'CSRF' => []]],
+        security: [new OAS\Security\Requirement(schemes: ['Session' => [], 'CSRF' => []])],
         tags: ['Settings'],
         responses: [
-            new OA\Response(
+            new OAS\Response(
                 response: '200',
                 description: 'Error message, if available.',
-                content: new OA\JsonContent(type: 'string'),
+                content: new OAS\MediaType\Json(type: 'string'),
             ),
-            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OAS\Response(response: '403', description: 'Not authorized.'),
         ],
     )]
     public function sendMissingCharacterMail(EveMail $eveMail, UserAuth $userAuth): ResponseInterface
