@@ -35,10 +35,23 @@ class TrackingTools
                 'properties' => [
                     'id' => ['type' => 'integer'],
                     'name' => ['type' => ['string', 'null']],
-                    'location' => ['type' => ['string', 'null']],
+                    'location' => [
+                        'type' => ['object', 'null'],
+                        'properties' => [
+                            'id' => ['type' => ['integer', 'null']],
+                            'category' => ['type' => ['string', 'null']],
+                            'name' => ['type' => ['string', 'null']],
+                        ],
+                    ],
                     'logoffDate' => ['type' => ['string', 'null']],
                     'logonDate' => ['type' => ['string', 'null']],
-                    'shipType' => ['type' => ['string', 'null']],
+                    'shipType' => [
+                        'type' => ['object', 'null'],
+                        'properties' => [
+                            'id' => ['type' => ['integer', 'null']],
+                            'name' => ['type' => ['string', 'null']],
+                        ],
+                    ],
                     'startDate' => ['type' => ['string', 'null']],
                     'missingCharacterMailSentDate' => ['type' => ['string', 'null']],
                     'missingCharacterMailSentResult' => ['type' => ['string', 'null']],
@@ -51,7 +64,7 @@ class TrackingTools
                             'main' => ['type' => 'boolean'],
                             'created' => ['type' => ['string', 'null']],
                             'lastUpdate' => ['type' => ['string', 'null']],
-                            'validToken' => ['type' => 'boolean'],
+                            'validToken' => ['type' => ['boolean', 'null']],
                             'validTokenTime' => ['type' => ['string', 'null']],
                             'tokenLastChecked' => ['type' => ['string', 'null']],
                         ],

@@ -34,11 +34,11 @@ class ServiceTools
                 'type' => 'object',
                 'properties' => [
                     'serviceId' => ['type' => 'integer'],
-                    'serviceName' => ['type' => 'string'],
+                    'se.envrviceName' => ['type' => 'string'],
                     'playerId' => ['type' => 'integer'],
                     'characterId' => ['type' => 'integer'],
                     'username' => ['type' => 'string'],
-                    'status' => ['type' => 'string'],
+                    'status' => ['type' => ['string', 'null']],
                     'name' => ['type' => ['string', 'null']],
                 ],
                 'required' => ['serviceId', 'serviceName', 'playerId', 'characterId', 'username', 'status', 'name'],

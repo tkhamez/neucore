@@ -58,7 +58,7 @@ class CharacterTools
                             'main' => ['type' => 'boolean'],
                             'created' => ['type' => ['string', 'null']],
                             'lastUpdate' => ['type' => ['string', 'null']],
-                            'validToken' => ['type' => 'boolean'],
+                            'validToken' => ['type' => ['boolean', 'null']],
                             'validTokenTime' => ['type' => ['string', 'null']],
                             'tokenLastChecked' => ['type' => ['string', 'null']],
                             'corporation' => AffiliationTools::SCHEMA_CORPORATION_NULLABLE,

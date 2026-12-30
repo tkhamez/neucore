@@ -10,6 +10,7 @@ dd mm yyyy
 
 - **Breaking Change**: Dropped PHP 8.1 support, the minimum required version is now 8.2.0.
 - **New**: Added OpenAPI 3.1 interface description file at `/application-api-3.1.yml` for the app API.
+- **Fix**: Fixed output schema for the MCP tools `get_member_tracking`, `get_service_accounts` and `get_player`.
 - Updated backend dependencies
 
 ## 3.6.0

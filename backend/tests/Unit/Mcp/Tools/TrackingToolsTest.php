@@ -515,19 +515,40 @@ class TrackingToolsTest extends TestCase
     {
         $corporation = $this->createMock(Corporation::class);
         $member = $this->createMock(CorporationMember::class);
+        // Fully populated data covering every field of the output schema,
+        // so the schema validation exercises the complete schema.
         $member->method('jsonSerialize')->willReturn([
             'id' => 1,
             'name' => 'Member 1',
-            'location' => null,
-            'logoffDate' => null,
-            'logonDate' => null,
-            'shipType' => null,
-            'startDate' => null,
-            'missingCharacterMailSentDate' => null,
-            'missingCharacterMailSentResult' => null,
-            'missingCharacterMailSentNumber' => null,
-            'character' => null,
-            'player' => null,
+            'location' => [
+                'id' => 30000142,
+                'category' => 'station',
+                'name' => 'Jita IV - Moon 4 - Caldari Navy Assembly Plant',
+            ],
+            'logoffDate' => '2026-12-30T12:00:00Z',
+            'logonDate' => '2026-12-30T10:00:00Z',
+            'shipType' => [
+                'id' => 587,
+                'name' => 'Retribution',
+            ],
+            'startDate' => '2020-01-01T00:00:00Z',
+            'missingCharacterMailSentDate' => '2026-12-01T00:00:00Z',
+            'missingCharacterMailSentResult' => 'success',
+            'missingCharacterMailSentNumber' => 2,
+            'character' => [
+                'id' => 123,
+                'name' => 'Char 1',
+                'main' => true,
+                'created' => '2020-01-01T00:00:00Z',
+                'lastUpdate' => '2026-12-30T00:00:00Z',
+                'validToken' => null,
+                'validTokenTime' => null,
+                'tokenLastChecked' => null,
+            ],
+            'player' => [
+                'id' => 456,
+                'name' => 'Player 1',
+            ],
         ]);
 
         $repository = $this->createMock(CorporationMemberRepository::class);
