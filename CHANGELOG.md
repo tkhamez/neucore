@@ -4,9 +4,9 @@
 - [2.0.0](#200)
 - [1.0.0](#100)
 
-## next
+## 3.7.0
 
-dd mm yyyy
+30 Dec 2026
 
 - **Breaking Change**: Dropped PHP 8.1 support, the minimum required version is now 8.2.0.
 - **New**: Added OpenAPI 3.1 interface description file at `/application-api-3.1.yml` for the app API.
