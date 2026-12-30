@@ -108,6 +108,8 @@ abstract class WebTestCase extends TestCase
             return null;
         }
 
+        $app->shutdown();
+
         // Return the response
         return $response;
     }

@@ -296,6 +296,12 @@ class Application
         return $console;
     }
 
+    public function shutdown(): void
+    {
+        restore_error_handler();
+        restore_exception_handler();
+    }
+
     /**
      * @param App $app
      * @throws ContainerExceptionInterface

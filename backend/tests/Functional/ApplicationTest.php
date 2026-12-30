@@ -4,7 +4,6 @@ namespace Functional;
 
 use Neucore\Application;
 use PHPUnit\Framework\TestCase;
-use Tests\Helper;
 use Tests\RequestFactory;
 
 class ApplicationTest extends TestCase
@@ -21,5 +20,7 @@ class ApplicationTest extends TestCase
         $content = (string) ob_get_clean();
 
         self::assertSame('', $content);
+
+        $app->shutdown();
     }
 }

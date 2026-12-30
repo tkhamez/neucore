@@ -54,6 +54,8 @@ abstract class ConsoleTestCase extends TestCase
         $commandTester = new CommandTester($command);
         $commandTester->execute($input);
 
+        $app->shutdown();
+
         return $commandTester->getDisplay();
     }
 }

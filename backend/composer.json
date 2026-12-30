@@ -59,10 +59,10 @@
     "require-dev": {
         "arokettu/composer-license-manager": "^1.2",
         "friendsofphp/php-cs-fixer": "^3.95",
-        "maglnet/composer-require-checker": "^4.15",
+        "maglnet/composer-require-checker": "^4.18",
         "phpcompatibility/php-compatibility": "^10.0.0-alpha2",
         "phpstan/phpstan": "^2.0",
-        "phpunit/phpunit": "^10.5",
+        "phpunit/phpunit": "^11.5",
         "web-token/jwt-library": "^3.2"
     },
     "suggest": {
@@ -132,7 +132,7 @@
                 ]
             },
             "advisories": {
-                "ignore": ["web-token/jwt-library"]
+                "ignore": ["web-token/jwt-library", "azjezz/psl"]
             }
         }
     },
