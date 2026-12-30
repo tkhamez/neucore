@@ -6,7 +6,7 @@ Compact guide for AI coding agent sessions working in this repo.
 
 ## Project shape
 
-- **Backend**: PHP 8.1–8.5, Slim 4 + PHP-DI + Doctrine ORM/Migrations. Lives in `backend/`.
+- **Backend**: PHP 8.2–8.5, Slim 4 + PHP-DI + Doctrine ORM/Migrations. Lives in `backend/`.
 - **MCP server** (end-user feature, see `doc/MCP-Server.md`): `POST /api/app/v1/mcp`, implemented with the
   `mcp/sdk` library in `backend/src/Mcp/`.
   Character/player data and access restrictions apply to both the REST API and the MCP tools — keep them in sync.

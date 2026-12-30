@@ -229,7 +229,7 @@ the plugin), for example:
 A Linux server (others may work but were not tested).
 
 To run the application:
-* PHP 8.1.0–8.5 (64bit version), see [backend/composer.json](../backend/composer.json) for
+* PHP 8.2.0–8.5 (64bit version), see [backend/composer.json](../backend/composer.json) for
   necessary and suggested extensions (apcu, memcached and sodium highly recommended).
 * MariaDB or MySQL Server (tested with MariaDB 10.11, 11.4, 11.8, 12.3 and MySQL 8.0.22, 8.4, 9.7).
   Unit tests can also be run with an SQLite in-memory database.

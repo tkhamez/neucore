@@ -11,7 +11,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - php-version: '8.1'
+          - php-version: '8.2'
             db-image: mariadb
             db-version: '10.11'
           - php-version: '8.2'

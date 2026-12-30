@@ -3,11 +3,11 @@
     "type": "project",
     "require": {
         "bravecollective/neucore-api": "^3",
-        "tkhamez/eve-api": "^16"
+        "tkhamez/eve-api": "^17.20261119"
     },
     "config": {
         "platform": {
-            "php": "8.1.0"
+            "php": "8.2.0"
         },
         "sort-packages": true
     }

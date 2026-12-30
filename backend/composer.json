@@ -106,7 +106,7 @@
         "phpstan": "phpstan analyse --ansi --memory-limit 512M .",
         "test": "phpunit --colors=always",
         "test:cov": "phpunit --colors=always --coverage-html var/phpunit",
-        "compat": "phpcs --standard=PHPCompatibility --runtime-set testVersion 8.1-8.5 --colors -p src tests",
+        "compat": "phpcs --standard=PHPCompatibility --runtime-set testVersion 8.2-8.5 --colors -p src tests",
         "style:check": "php-cs-fixer fix --config config/php-cs-fixer.dist.php --dry-run --diff --ansi",
         "style:fix": "php-cs-fixer fix --config config/php-cs-fixer.dist.php --ansi",
         "licenses-scan": "composer licenses:scan",
