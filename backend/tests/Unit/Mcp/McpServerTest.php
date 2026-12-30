@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp;
 
-use Mcp\Capability\RegistryInterface;
 use Mcp\Schema\ResourceDefinition;
 use Mcp\Schema\Tool;
+use Mcp\Server\Capability\RegistryInterface;
 use Mcp\Server\Handler\Request\ListToolsHandler;
 use Mcp\Server\Stateless\StatelessProtocol;
 use Neucore\Entity\Role;

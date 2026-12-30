@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Neucore\Mcp\Tools;
 
-use Mcp\Capability\Attribute\McpTool;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server\Capability\Attribute\McpTool;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\Config;

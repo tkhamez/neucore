@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Mcp\Tools;
 
-use Mcp\Capability\Attribute\McpTool;
-use Mcp\Capability\Registry;
-use Mcp\Capability\Registry\ReferenceHandler;
-use Mcp\Exception\ToolCallException;
 use Mcp\Schema\JsonRpc\Response;
 use Mcp\Schema\Request\CallToolRequest;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Schema\Tool;
+use Mcp\Server\Capability\Attribute\McpTool;
+use Mcp\Server\Capability\Registry;
+use Mcp\Server\Capability\Registry\ReferenceHandler;
+use Mcp\Server\Exception\ToolCallException;
 use Mcp\Server\Handler\Request\CallToolHandler;
 use Mcp\Server\Session\SessionInterface;
 use Neucore\Entity\App;

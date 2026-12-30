@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Neucore\Mcp\Tools;
 
-use Mcp\Capability\Attribute\McpTool;
-use Mcp\Capability\Attribute\Schema;
-use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server\Capability\Attribute\McpTool;
+use Mcp\Server\Capability\Attribute\Schema;
+use Mcp\Server\Exception\ToolCallException;
 use Neucore\Entity\CorporationMember;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Service\AppAuth;

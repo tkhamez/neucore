@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Neucore\Mcp\Tools;
 
-use Mcp\Capability\Attribute\McpTool;
-use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server\Capability\Attribute\McpTool;
+use Mcp\Server\Exception\ToolCallException;
 use Neucore\Mcp\Resources\DocResources;
 
 /**

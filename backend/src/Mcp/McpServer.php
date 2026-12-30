@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Neucore\Mcp;
 
-use Mcp\Capability\Attribute\McpResource;
-use Mcp\Capability\Attribute\McpTool;
 use Mcp\Schema\ServerCapabilities;
-use Mcp\Server;
 use Mcp\Server\Builder;
+use Mcp\Server\Capability\Attribute\McpResource;
+use Mcp\Server\Capability\Attribute\McpTool;
+use Mcp\Server\Server;
 use Mcp\Server\Stateless\StatelessProtocol;
 use Neucore\Entity\Role;
 use Neucore\Entity\SystemVariable;
 use Neucore\Factory\RepositoryFactory;
 use Neucore\Mcp\Resources\DocResources;
+use Neucore\Mcp\Tools\AffiliationTools;
+use Neucore\Mcp\Tools\CharacterTools;
 use Neucore\Mcp\Tools\DocTools;
 use Neucore\Mcp\Tools\EsiTools;
 use Neucore\Mcp\Tools\GroupTools;
-use Neucore\Mcp\Tools\CharacterTools;
-use Neucore\Mcp\Tools\AffiliationTools;
 use Neucore\Mcp\Tools\RateLimitTools;
 use Neucore\Mcp\Tools\ServiceTools;
 use Neucore\Mcp\Tools\TrackingTools;

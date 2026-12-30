@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Neucore\Mcp\Resources;
 
-use Mcp\Capability\Attribute\McpResource;
+use Mcp\Server\Capability\Attribute\McpResource;
 use Neucore\Middleware\Psr15\RateLimit;
 use Neucore\Service\EsiClient;
 

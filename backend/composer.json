@@ -30,7 +30,7 @@
         "guzzlehttp/psr7": "^3.7",
         "kevinrob/guzzle-cache-middleware": "^8.0",
         "league/oauth2-client": "^2.10",
-        "mcp/sdk": "^0.9.0",
+        "mcp/sdk": "^0.10.0",
         "monolog/monolog": "^3.8",
         "paragonie/sodium_compat": "^2.0",
         "php-di/php-di": "^7.1",
