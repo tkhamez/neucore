@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Tests\Functional\Controller\App;
 
 use GuzzleHttp\Exception\TransferException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Neucore\Controller\App\EsiController;
 use Neucore\Data\EsiRateLimit;
@@ -738,7 +739,7 @@ class EsiControllerTest extends WebTestCase
 
         $httpClient = new Client();
         $httpClient->setMiddleware(function () {
-            throw new TransferException("error message", 500);
+            throw new TransferException("error message", new Request('GET', '/'), 500);
         });
         $httpClient->setResponse(new Response());
 

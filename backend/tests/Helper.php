@@ -111,7 +111,7 @@ class Helper
     ): array {
         // create key
         $kid = 'JWT-Signature-Key';
-        $jwk = JWKFactory::createRSAKey(2048, ['alg' => 'RS256', 'use' => 'sig', 'kid' => $kid]);
+        $jwk = (new JWKFactory())->rsa(2048, ['alg' => 'RS256', 'use' => 'sig', 'kid' => $kid]);
 
         // create token
         $algorithmManager = new AlgorithmManager([new RS256()]);
@@ -126,7 +126,6 @@ class Helper
             'iss' => 'login.eveonline.com',
         ]);
         $jws = $jwsBuilder
-            ->create()
             ->withPayload($payload)
             ->addSignature($jwk, ['alg' => $jwk->get('alg'), 'kid' => $kid])
             ->build();

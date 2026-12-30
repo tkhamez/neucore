@@ -26,10 +26,10 @@
         "doctrine/orm": "^3.8",
         "doctrine/persistence": "^4.2",
         "graylog2/gelf-php": "^2.0",
-        "guzzlehttp/guzzle": "^7.19",
-        "guzzlehttp/psr7": "^2.13",
-        "kevinrob/guzzle-cache-middleware": "^7.0",
-        "league/oauth2-client": "^2.2",
+        "guzzlehttp/guzzle": "^8.8",
+        "guzzlehttp/psr7": "^3.7",
+        "kevinrob/guzzle-cache-middleware": "^8.0",
+        "league/oauth2-client": "^2.10",
         "mcp/sdk": "^0.9.0",
         "monolog/monolog": "^3.8",
         "paragonie/sodium_compat": "^2.0",
@@ -51,7 +51,7 @@
         "symfony/polyfill-php84": "^1.43",
         "symfony/yaml": "^7.4",
         "tkhamez/eve-api": "^17.20261119",
-        "tkhamez/eve-sso": "^6.2",
+        "tkhamez/eve-sso": "^7.0",
         "tkhamez/neucore-plugin": "^7.0",
         "tkhamez/slim-role-auth": "^6.1",
         "zircote/swagger-php": "^5.8"
@@ -63,7 +63,7 @@
         "phpcompatibility/php-compatibility": "^10.0.0-alpha2",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^11.5",
-        "web-token/jwt-library": "^3.2"
+        "web-token/jwt-library": "^4.3"
     },
     "suggest": {
         "ext-apcu": "*",
@@ -128,11 +128,12 @@
                   "tkhamez/eve-api",
                   "tkhamez/eve-sso",
                   "tkhamez/neucore-plugin",
-                  "tkhamez/slim-role-auth"
+                  "tkhamez/slim-role-auth",
+                  "spomky-labs/pki-framework"
                 ]
             },
             "advisories": {
-                "ignore": ["web-token/jwt-library", "azjezz/psl"]
+                "ignore": ["azjezz/psl"]
             }
         }
     },

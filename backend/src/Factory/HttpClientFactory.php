@@ -7,7 +7,7 @@ namespace Neucore\Factory;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ResponseException;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -147,7 +147,7 @@ class HttpClientFactory implements HttpClientFactoryInterface
                 // directly, while for send()/request() the "http_errors" middleware below turns
                 // it into an exception, so in that case the response must be derived from the
                 // exception.
-                if ($response === null && $exception instanceof RequestException) {
+                if ($response === null && $exception instanceof ResponseException) {
                     $response = $exception->getResponse();
                 }
                 if ($response && $response->getStatusCode() >= 500) {
