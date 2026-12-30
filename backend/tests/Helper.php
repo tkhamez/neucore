@@ -276,7 +276,7 @@ class Helper
     {
         if (self::$em === null) {
             // Don't build the container here to get the EntityManager, because that roughly
-            // doubles the time it takes to run all the tests (with sqlite memory db).
+            // doubles the time it takes to run all the tests (with SQLite memory db).
             $config = (new Application())->loadSettings(true);
             self::$em = Container::getDefinitions()[EntityManagerInterface::class](null, $config);
         }
@@ -774,13 +774,14 @@ class Helper
         $platform = $connection->getDatabasePlatform();
 
         // Get all tables
-        $tables = $connection->createSchemaManager()->listTables();
+        $tables = $connection->createSchemaManager()->introspectTables();
 
         // Disable foreign key checks
         $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0;');
 
         foreach ($tables as $table) {
-            $dropTableSql = $platform->getDropTableSQL($table->getName());
+            $name = $table->getObjectName()->toSQL($platform);
+            $dropTableSql = $platform->getDropTableSQL($name);
             $connection->executeStatement($dropTableSql);
         }
 
