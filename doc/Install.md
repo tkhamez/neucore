@@ -332,7 +332,12 @@ Adjust `web/dist/custom.js` if you want to add you own JavaScript code, e.g. for
 
 #### DNS Rebinding Protection
 
-Make sure to set the environment variable `NEUCORE_ALLOWED_HOSTS` to an appropriate value.
+Make sure to set the `NEUCORE_ALLOWED_HOSTS` environment variable to an appropriate value - that is, your domain.
+
+#### Rate Limits
+
+Configure IP-based rate limiting by setting the `NEUCORE_RATE_LIMIT_` environment variables to the
+appropriate values (see [.env.dist](../backend/.env.dist)).
 
 #### ESI Token Encryption
 
