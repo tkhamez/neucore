@@ -79,6 +79,7 @@ return [
     '/api/app/v1/alliance-groups'           => ['POST', [AppGroupController::class, 'allianceGroupsBulkV1']],
     '/api/app/v1/groups-with-fallback'      => ['GET',  [AppGroupController::class, 'groupsWithFallbackV1']],
     '/api/app/v1/group-members/{groupId}'   => ['GET',  [AppGroupController::class, 'members']],
+    '/api/app/v1/group/{id}'                => ['GET',  [AppGroupController::class, 'groupV1']],
 
     '/api/app/v1/mcp' => ['POST', [McpController::class, 'handle']],
 

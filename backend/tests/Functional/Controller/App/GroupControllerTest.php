@@ -623,6 +623,56 @@ class GroupControllerTest extends WebTestCase
         $this->assertSame([789], $this->parseJsonBody($response));
     }
 
+    public function testGroupV1403()
+    {
+        $response = $this->runApp('GET', '/api/app/v1/group/123');
+        $this->assertEquals(403, $response->getStatusCode());
+
+        $this->helper->emptyDb();
+        $a0id = $this->helper->addApp('A0', 's0', [Role::APP])->getId();
+        $headers = ['Authorization' => 'Bearer ' . base64_encode($a0id . ':s0')];
+        $response2 = $this->runApp('GET', '/api/app/v1/group/123', null, $headers);
+        $this->assertEquals(403, $response2->getStatusCode());
+    }
+
+    public function testGroupV1404()
+    {
+        $this->setUpDb();
+
+        $headers = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')];
+
+        // group does not exist
+        $response1 = $this->runApp('GET', '/api/app/v1/group/9999', null, $headers);
+        $this->assertEquals(404, $response1->getStatusCode());
+        $this->assertEquals('Group not found.', $response1->getReasonPhrase());
+
+        // group exists but is not in the app's groups (group2Id is not added to the app)
+        $response2 = $this->runApp('GET', '/api/app/v1/group/' . $this->group2Id, null, $headers);
+        $this->assertEquals(404, $response2->getStatusCode());
+        $this->assertEquals('Group not found.', $response2->getReasonPhrase());
+    }
+
+    public function testGroupV1200()
+    {
+        $this->setUpDb();
+
+        $headers = ['Authorization' => 'Bearer ' . base64_encode($this->appId . ':s1')];
+        $response = $this->runApp('GET', '/api/app/v1/group/' . $this->group1Id, null, $headers);
+
+        $this->assertEquals(200, $response->getStatusCode());
+
+        $body = $this->parseJsonBody($response);
+        $this->assertSame([
+            'id' => $this->group1Id,
+            'name' => 'g1',
+            'description' => null,
+            'visibility' => 'private',
+            'autoAccept' => false,
+            'isDefault' => false,
+            'isAutoManaged' => null,
+        ], $body);
+    }
+
     private function setUpDb(int $invalidHours = 0): void
     {
         $this->helper->emptyDb();

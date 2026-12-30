@@ -476,6 +476,7 @@ Application - Groups API
 - Return groups of multiple alliances. `POST /app/v1/alliance-groups`
 - Returns groups from the character's account, if available, or the corporation and alliance. `GET /app/v1/groups-with-fallback`
 - Returns the main character IDs from all group members. `GET /app/v1/group-members/{groupId}`
+- Returns a single group with all properties but without collections. `GET /app/v1/group/{id}`
 
 #### app-chars
 

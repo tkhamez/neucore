@@ -20,12 +20,14 @@ dd mm yyyy
   tokens are skipped, so the command can be executed multiple times.
 - For plugins, the new `themes.css` file has been added, with a minimal light and dark theme with
   the same colours and fonts that Neucore uses.
+- New app API endpoint `GET /api/app/v1/group/{id}`: Returns a single group with all properties.
 
 **Breaking Changes**
 
 - App API and MCP tools: All endpoints and tools with group data now return only `id` and `name` for
   each group instead of the full group data, so `description`, `visibility`, `autoAccept`, `isDefault`
-  and `isAutoManaged` were removed. All these properties were already optional.
+  and `isAutoManaged` were removed. All these properties were already optional. Use the new endpoint
+  `GET /api/app/v1/group/{id}` if you really need that data.
 - MCP: `esi_request` now always contains the result of ESI under the key `body`; previously, the key 
   `result` was used for scalar values, while all other values were returned at the top level.
 - MCP: `find_players` and `find_characters` are now paginated (cursor-based).

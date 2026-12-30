@@ -555,6 +555,43 @@ class GroupController extends BaseController
         return $this->withJson($members);
     }
 
+    #[OA\Get(
+        path: '/app/v1/group/{id}',
+        operationId: 'groupV1',
+        description: 'Needs role: app-groups.',
+        summary: 'Returns a single group with all properties.',
+        security: [['BearerAuth' => []]],
+        tags: ['Application - Groups'],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                description: 'Group ID.',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'integer'),
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: '200',
+                description: 'The group with all scalar properties (no collections).',
+                content: new OA\JsonContent(ref: '#/components/schemas/Group'),
+            ),
+            new OA\Response(response: '403', description: 'Not authorized.'),
+            new OA\Response(response: '404', description: 'Group not found or app may not see it.'),
+            new OA\Response(response: '500', description: '', content: new OA\JsonContent(type: 'string')),
+        ],
+    )]
+    public function groupV1(string $id, ServerRequestInterface $request): ResponseInterface
+    {
+        $group = $this->getGroup((int) $id, $request);
+        if ($group === null) {
+            return $this->response->withStatus(404, 'Group not found.');
+        }
+
+        return $this->withJson($group->jsonSerialize());
+    }
+
     private function corpOrAllianceGroups(string $id, string $type, ServerRequestInterface $request): ResponseInterface
     {
         $appGroups = $this->getAppGroups($request);
