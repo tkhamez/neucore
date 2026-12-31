@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a32cd85450cf25ef90a9db683e3bdeff",
+    "content-hash": "a3fdf0bbae81fc02d94d4514fbe49a2c",
     "packages": [
         {
             "name": "brick/math",
@@ -5609,16 +5609,16 @@
         },
         {
             "name": "tkhamez/eve-api",
-            "version": "17.20261119.0",
+            "version": "18.20261119.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/tkhamez/eve-api-php.git",
-                "reference": "2cb7e1c79108c8f7076bedf909987a9ad46e863f"
+                "reference": "dd6f255fff8f4e0d63b86fd4c1f48b4acd7c29bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/tkhamez/eve-api-php/zipball/2cb7e1c79108c8f7076bedf909987a9ad46e863f",
-                "reference": "2cb7e1c79108c8f7076bedf909987a9ad46e863f",
+                "url": "https://api.github.com/repos/tkhamez/eve-api-php/zipball/dd6f255fff8f4e0d63b86fd4c1f48b4acd7c29bb",
+                "reference": "dd6f255fff8f4e0d63b86fd4c1f48b4acd7c29bb",
                 "shasum": ""
             },
             "require": {
@@ -5665,10 +5665,10 @@
             ],
             "support": {
                 "issues": "https://github.com/tkhamez/eve-api-php/issues",
-                "source": "https://github.com/tkhamez/eve-api-php/tree/17.20261119.0"
+                "source": "https://github.com/tkhamez/eve-api-php/tree/18.20261119.0"
             },
-            "time": "2026-12-28T17:03:13+00:00",
-            "published-time": "2026-12-28T17:03:47+00:00"
+            "time": "2026-12-31T12:40:31+00:00",
+            "published-time": "2026-12-31T12:41:07+00:00"
         },
         {
             "name": "tkhamez/eve-sso",
