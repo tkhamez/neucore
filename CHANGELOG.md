@@ -4,6 +4,13 @@
 - [2.0.0](#200)
 - [1.0.0](#100)
 
+## next
+
+dd mm yyyy
+
+- **Fix**: The `encrypt-tokens` command counted empty ESI token fields as already encrypted.
+  Empty fields (access and/or refresh token) are now counted and reported separately.
+
 ## 3.7.0
 
 30 Dec 2026

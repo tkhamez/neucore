@@ -17,8 +17,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Encrypts all existing plain text ESI tokens in the database.
  *
- * Already encrypted tokens and empty values are skipped, so the command can be executed
- * multiple times. Requires NEUCORE_TOKEN_ENCRYPTION_KEY to be set.
+ * Already encrypted token fields are skipped and empty fields are counted separately,
+ * so the command can be executed multiple times.
+ * Requires NEUCORE_TOKEN_ENCRYPTION_KEY to be set.
  */
 class EncryptTokens extends Command
 {
@@ -54,6 +55,7 @@ class EncryptTokens extends Command
 
         $encrypted = 0;
         $skipped = 0;
+        $empty = 0;
 
         $ids = $this->tokenRepo->createQueryBuilder('t')
             ->select('t.id')
@@ -63,21 +65,21 @@ class EncryptTokens extends Command
         foreach (array_chunk($ids, self::BATCH_SIZE) as $idChunk) {
             $tokens = $this->tokenRepo->findBy(['id' => $idChunk]);
             foreach ($tokens as $esiToken) {
-                $changed = false;
-
                 $accessToken = $esiToken->getAccessToken();
-                if ($accessToken !== '' && !$this->tokenCrypt->isEncrypted($accessToken)) {
+                if ($accessToken === '') {
+                    $empty++;
+                } elseif (!$this->tokenCrypt->isEncrypted($accessToken)) {
                     $esiToken->setAccessToken($this->tokenCrypt->encrypt($accessToken));
-                    $changed = true;
+                    $encrypted++;
+                } else {
+                    $skipped++;
                 }
 
                 $refreshToken = $esiToken->getRefreshToken();
-                if ($refreshToken !== '' && !$this->tokenCrypt->isEncrypted($refreshToken)) {
+                if ($refreshToken === '') {
+                    $empty++;
+                } elseif (!$this->tokenCrypt->isEncrypted($refreshToken)) {
                     $esiToken->setRefreshToken($this->tokenCrypt->encrypt($refreshToken));
-                    $changed = true;
-                }
-
-                if ($changed) {
                     $encrypted++;
                 } else {
                     $skipped++;
@@ -88,7 +90,12 @@ class EncryptTokens extends Command
             $this->em->clear(); // keep memory usage low for large token sets
         }
 
-        $output->writeln(sprintf('ESI tokens: %d encrypted, %d already encrypted.', $encrypted, $skipped));
+        $output->writeln(sprintf(
+            'ESI token fields: %d encrypted, %d already encrypted, %d empty.',
+            $encrypted,
+            $skipped,
+            $empty
+        ));
         $output->writeln($this->encryptMailToken());
 
         return Command::SUCCESS;

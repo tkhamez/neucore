@@ -72,17 +72,24 @@ class EncryptTokensTest extends TestCase
         $esiToken3->setAccessToken('');
         $esiToken3->setRefreshToken(''); // empty values stay empty
 
+        $char4 = $this->helper->addCharacterMain('Name4', 4);
+        $esiToken4 = $char4->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken4->setAccessToken(''); // only one field empty, refresh stays plain text
+
         $this->em->flush();
 
         $tester = $this->getTester();
         $exitCode = $tester->execute([]);
 
         self::assertSame(0, $exitCode);
-        self::assertStringContainsString('ESI tokens: 2 encrypted, 1 already encrypted.', $tester->getDisplay());
+        self::assertStringContainsString(
+            'ESI token fields: 4 encrypted, 1 already encrypted, 3 empty.',
+            $tester->getDisplay()
+        );
 
         $this->em->clear();
         $tokens = $this->repoFactory->getEsiTokenRepository()->findBy([], ['id' => 'ASC']);
-        self::assertCount(3, $tokens);
+        self::assertCount(4, $tokens);
 
         self::assertStringStartsWith('enc:v1:', $tokens[0]->getAccessToken());
         self::assertSame('at', $this->crypt->decrypt($tokens[0]->getAccessToken()));
@@ -94,6 +101,10 @@ class EncryptTokensTest extends TestCase
 
         self::assertSame('', $tokens[2]->getAccessToken());
         self::assertSame('', $tokens[2]->getRefreshToken());
+
+        self::assertSame('', $tokens[3]->getAccessToken()); // empty field stays empty
+        self::assertStringStartsWith('enc:v1:', $tokens[3]->getRefreshToken());
+        self::assertSame('rt', $this->crypt->decrypt($tokens[3]->getRefreshToken()));
     }
 
     public function testExecute_MailToken(): void
