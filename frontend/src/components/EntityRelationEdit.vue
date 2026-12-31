@@ -84,7 +84,9 @@ Select and table to add and remove objects from other objects.
                 for permissions for each role.
             </p>
             <p v-cloak v-if="type === 'App' && contentType === 'eveLogins'">
-                The app can only use ESI tokens from selected EVE logins.
+                The app can only use ESI tokens from selected EVE logins.<br>
+                This does not apply to the MCP server; the app can always use tokens from
+                "core.default" as long as it has been assigned the "app-mcp-esi-proxy" role.
             </p>
             <p v-cloak v-if="type === 'Corporation' && contentType === 'groups'">
                 Members of these groups can view the tracking data of the selected corporation.<br>
