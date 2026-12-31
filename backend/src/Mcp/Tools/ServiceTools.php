@@ -34,7 +34,7 @@ class ServiceTools
                 'type' => 'object',
                 'properties' => [
                     'serviceId' => ['type' => 'integer'],
-                    'se.envrviceName' => ['type' => 'string'],
+                    'serviceName' => ['type' => 'string'],
                     'playerId' => ['type' => 'integer'],
                     'characterId' => ['type' => 'integer'],
                     'username' => ['type' => 'string'],
