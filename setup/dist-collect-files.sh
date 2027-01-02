@@ -21,7 +21,7 @@ cp -r "${DIR}"/../doc "${DIR}"/../../neucore/doc
 rm -r "${DIR}"/../../neucore/doc/screenshots
 rm    "${DIR}"/../../neucore/doc/api-examples/php/.gitignore
 rm    "${DIR}"/../../neucore/doc/API.tpl.md
-rm    "${DIR}"/../../neucore/doc/er-model.mwb
+rm    "${DIR}"/../../neucore/doc/img/er-model.mwb
 
 mkdir "${DIR}"/../../neucore/setup
 cp    "${DIR}"/../setup/docker-nginx.conf "${DIR}"/../../neucore/setup/docker-nginx.conf
