@@ -86,7 +86,7 @@ bin/doc-api-gen.php
 # in the neucore_node container
 npm run toc ../doc/API.md -i
 ./openapi.sh
-cd .. && npm run build
+npm run build
 ```
 
 ## Database Migrations
