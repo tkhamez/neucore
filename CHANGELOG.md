@@ -9,6 +9,8 @@
 dd mm yyyy
 
 - **New** Added `decrypt` argument to `encrypt-tokens` command.
+- **New** Added `NEUCORE_TOKEN_ENCRYPTION_ENABLED` to control encryption of new tokens independently
+  of the key. Set it to `0` while decrypting to prevent new tokens from being encrypted.
 - **Fix**: The `encrypt-tokens` command counted empty ESI token fields as already encrypted.
   Empty fields (access and/or refresh token) are now counted and reported separately.
 - **Fix** Fixed a type in the output schema of the service tool.

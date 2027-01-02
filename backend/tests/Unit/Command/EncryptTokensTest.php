@@ -36,11 +36,6 @@ class EncryptTokensTest extends TestCase
         ]), null);
     }
 
-    private function getTester(?TokenCrypt $crypt = null): CommandTester
-    {
-        return new CommandTester(new EncryptTokens($this->repoFactory, $this->em, $crypt ?? $this->crypt));
-    }
-
     public function testExecute_NoEncryptionKey(): void
     {
         $this->helper->addCharacterMain('Name', 1); // token 'at'/'rt'
@@ -302,5 +297,58 @@ class EncryptTokensTest extends TestCase
         $tester->execute(['--decrypt' => true]);
 
         self::assertStringContainsString('Mail token already decrypted.', $tester->getDisplay());
+    }
+
+    public function testExecute_EncryptionDisabled(): void
+    {
+        $this->helper->addCharacterMain('Name', 1); // token 'at'/'rt'
+
+        $tester = $this->getTester($this->getCryptWithEncryptionEnabled());
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(1, $exitCode);
+        self::assertStringContainsString('NEUCORE_TOKEN_ENCRYPTION_ENABLED is 0', $tester->getDisplay());
+
+        $this->em->clear();
+        $token = $this->repoFactory->getEsiTokenRepository()->findOneBy([]);
+        self::assertNotNull($token);
+        self::assertSame('at', $token->getAccessToken());
+        self::assertSame('rt', $token->getRefreshToken());
+    }
+
+    public function testExecute_DecryptWithEncryptionDisabled(): void
+    {
+        $char = $this->helper->addCharacterMain('Name', 1);
+        $esiToken = $char->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken->setAccessToken($this->crypt->encrypt('at'));
+        $esiToken->setRefreshToken($this->crypt->encrypt('rt'));
+        $this->em->flush();
+
+        $tester = $this->getTester($this->getCryptWithEncryptionEnabled());
+        $exitCode = $tester->execute(['--decrypt' => true]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('ESI token fields: 2 decrypted', $tester->getDisplay());
+
+        $this->em->clear();
+        $token = $this->repoFactory->getEsiTokenRepository()->findOneBy([]);
+        self::assertNotNull($token);
+        self::assertSame('at', $token->getAccessToken());
+        self::assertSame('rt', $token->getRefreshToken());
+    }
+
+    private function getTester(?TokenCrypt $crypt = null): CommandTester
+    {
+        return new CommandTester(new EncryptTokens($this->repoFactory, $this->em, $crypt ?? $this->crypt));
+    }
+
+    private function getCryptWithEncryptionEnabled(): TokenCrypt
+    {
+        return new TokenCrypt(new Config([
+            'eve' => [
+                'token_encryption_key' => base64_encode(str_repeat('k', 32)),
+                'token_encryption_enabled' => '0',
+            ],
+        ]), null);
     }
 }

@@ -21,6 +21,7 @@ return [
         'NEUCORE_RATE_LIMIT_MAX'            => '0',
         'NEUCORE_RATE_LIMIT_TIME'           => '0',
         'NEUCORE_USE_MAIL_TOKEN_FOR_UNAUTHENTICATED_REQUESTS' => '0',
+        'NEUCORE_TOKEN_ENCRYPTION_ENABLED'  => '1',
         'NEUCORE_ESI_HEADER_STORAGE'        => Container::STORAGE_DATABASE,
         'NEUCORE_TRUSTED_PROXIES'           => '',
         'NEUCORE_MEMCACHED_CONNECT_TIMEOUT' => '200',
@@ -74,19 +75,20 @@ return [
     ],
 
     'eve' => [
-        'client_id'              => '${NEUCORE_EVE_CLIENT_ID}',
-        'secret_key'             => '${NEUCORE_EVE_SECRET_KEY}',
-        'token_encryption_key'   => '${NEUCORE_TOKEN_ENCRYPTION_KEY}',
-        'callback_url'           => '${NEUCORE_EVE_CALLBACK_URL}',
-        'scopes'                 => '${NEUCORE_EVE_SCOPES}',
-        'esi_host'               => 'https://esi.evetech.net',
-        'oauth_urls'             => [], // only used for tests
-        'oauth_verify_signature' => true,
+        'client_id'                => '${NEUCORE_EVE_CLIENT_ID}',
+        'secret_key'               => '${NEUCORE_EVE_SECRET_KEY}',
+        'token_encryption_key'     => '${NEUCORE_TOKEN_ENCRYPTION_KEY}',
+        'token_encryption_enabled' => '${NEUCORE_TOKEN_ENCRYPTION_ENABLED}',
+        'callback_url'             => '${NEUCORE_EVE_CALLBACK_URL}',
+        'scopes'                   => '${NEUCORE_EVE_SCOPES}',
+        'esi_host'                 => 'https://esi.evetech.net',
+        'oauth_urls'               => [], // only used for tests
+        'oauth_verify_signature'   => true,
         'use_mail_token_for_unauthenticated_requests' => '${NEUCORE_USE_MAIL_TOKEN_FOR_UNAUTHENTICATED_REQUESTS}',
         // The API client tkhamez/eve-api must use the same date.
         // Also make sure that all compatibility dates are included in GenerateEveApiFiles::API_VERSIONS.
-        'esi_compatibility_date' => '2026-11-19',
-        'esi_header_storage'     => '${NEUCORE_ESI_HEADER_STORAGE}',
+        'esi_compatibility_date'   => '2026-11-19',
+        'esi_header_storage'       => '${NEUCORE_ESI_HEADER_STORAGE}',
     ],
 
     'esi' => [

@@ -342,17 +342,24 @@ appropriate values (see [.env.dist](../backend/.env.dist)).
 #### ESI Token Encryption
 
 ESI tokens (access and refresh tokens of characters as well as the mail token) are stored
-encrypted in the database if the environment variable `NEUCORE_TOKEN_ENCRYPTION_KEY` is set.
-The value must be a base64-encoded, 32 byte key, generated for example with:
+encrypted in the database if `NEUCORE_TOKEN_ENCRYPTION_KEY` is set and
+`NEUCORE_TOKEN_ENCRYPTION_ENABLED` is `1` (the default). The key value must be a base64-encoded,
+32 byte key, generated for example with:
 
 ```shell
 php -r "echo base64_encode(sodium_crypto_secretbox_keygen());"
 ```
 
-If the variable is not set, tokens are stored unencrypted. Tokens stored before encryption
-was enabled keep working and are encrypted automatically the next time they are updated.
-Keep the key secret and back it up: without the correct key, encrypted tokens cannot be
-decrypted and characters have to log in again.
+If the key is not set or `NEUCORE_TOKEN_ENCRYPTION_ENABLED` is `0`, newly stored tokens are
+unencrypted. Existing tokens keep working and are encrypted automatically the next time they are
+updated while encryption is enabled.
+
+To decrypt all existing tokens without encrypting new ones, set `NEUCORE_TOKEN_ENCRYPTION_ENABLED=0`
+and run `bin/console encrypt-tokens --decrypt`. The key is still required for decryption. Set
+`NEUCORE_TOKEN_ENCRYPTION_ENABLED=1` afterwards to resume encrypting new tokens.
+
+Keep the key secret and back it up: without the correct key, encrypted tokens cannot be decrypted
+and characters have to log in again.
 
 #### HTTP Header
 

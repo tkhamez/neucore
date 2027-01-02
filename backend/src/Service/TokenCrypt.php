@@ -14,7 +14,8 @@ use Psr\Log\LoggerInterface;
  * treated as plain text, so tokens stored before encryption was enabled keep working.
  * Empty strings are never encrypted.
  *
- * Encryption is disabled if NEUCORE_TOKEN_ENCRYPTION_KEY is not set (see doc/Install.md).
+ * Encryption is disabled if NEUCORE_TOKEN_ENCRYPTION_KEY is not set or
+ * NEUCORE_TOKEN_ENCRYPTION_ENABLED is 0 (see doc/Install.md).
  * Use libsodium via ext-sodium or the paragonie/sodium_compat polyfill.
  */
 class TokenCrypt
@@ -22,6 +23,8 @@ class TokenCrypt
     private const PREFIX = 'enc:v1:';
 
     private ?string $key;
+
+    private bool $encryptionEnabled;
 
     public function __construct(Config $config, private readonly ?LoggerInterface $logger)
     {
@@ -34,12 +37,23 @@ class TokenCrypt
             );
         }
         $this->key = is_string($key) ? $key : null;
+
+        $encryptionEnabled = is_array($eve) ? ($eve['token_encryption_enabled'] ?? '1') : '1';
+        $this->encryptionEnabled = $encryptionEnabled === '' || $encryptionEnabled;
     }
 
     /**
-     * Whether token encryption is enabled (NEUCORE_TOKEN_ENCRYPTION_KEY is set).
+     * Whether token encryption is enabled (key set and NEUCORE_TOKEN_ENCRYPTION_ENABLED not 0).
      */
     public function isEnabled(): bool
+    {
+        return $this->hasKey() && $this->encryptionEnabled;
+    }
+
+    /**
+     * Whether an encryption key is configured, regardless of the encryption switch.
+     */
+    public function hasKey(): bool
     {
         return $this->key !== null;
     }
@@ -53,13 +67,16 @@ class TokenCrypt
     }
 
     /**
-     * Encrypts a token for storage. Returns the input unchanged if encryption is disabled
-     * or the token is empty.
+     * Encrypts a token for storage. If encryption is disabled, encrypted input is decrypted first,
+     * so the returned value is always plain text. Empty tokens are returned unchanged.
      */
     public function encrypt(string $plaintext): string
     {
-        if ($plaintext === '' || $this->key === null) {
+        if ($plaintext === '') {
             return $plaintext;
+        }
+        if ($this->key === null || !$this->encryptionEnabled) {
+            return $this->decrypt($plaintext);
         }
 
         try {

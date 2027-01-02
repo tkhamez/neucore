@@ -61,6 +61,23 @@ class TokenCryptTest extends TestCase
         self::assertSame('plain-token', $crypt->decrypt('plain-token'));
     }
 
+    public function testEncryptionDisabledButDecryptionRemainsAvailable(): void
+    {
+        $encrypted = self::getCrypt()->encrypt('my-token');
+        $crypt = new TokenCrypt(new Config([
+            'eve' => [
+                'token_encryption_key' => self::$encodedKey,
+                'token_encryption_enabled' => '0',
+            ],
+        ]), null);
+
+        self::assertTrue($crypt->hasKey());
+        self::assertFalse($crypt->isEnabled());
+        self::assertSame('plain-token', $crypt->encrypt('plain-token'));
+        self::assertSame('my-token', $crypt->encrypt($encrypted));
+        self::assertSame('my-token', $crypt->decrypt($encrypted));
+    }
+
     public function testDecryptEncryptedWithoutKeyThrows(): void
     {
         $encrypted = self::getCrypt()->encrypt('my-token');

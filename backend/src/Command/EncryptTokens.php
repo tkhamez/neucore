@@ -20,7 +20,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * In encrypt mode, already encrypted token fields are skipped. In decrypt mode, plain text fields
  * are skipped. Empty fields are counted separately, so the command can be executed multiple times.
- * Requires NEUCORE_TOKEN_ENCRYPTION_KEY to be set. The --decrypt option stores tokens as plain text.
+ * Requires NEUCORE_TOKEN_ENCRYPTION_KEY to be set. The default mode requires
+ * NEUCORE_TOKEN_ENCRYPTION_ENABLED=1; --decrypt also works with it set to 0.
+ * The --decrypt option stores tokens as plain text.
  */
 class EncryptTokens extends Command
 {
@@ -55,12 +57,16 @@ class EncryptTokens extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        if (!$this->tokenCrypt->isEnabled()) {
+        $decrypt = (bool) $input->getOption('decrypt');
+        if (!$this->tokenCrypt->hasKey()) {
             $output->writeln('Error: NEUCORE_TOKEN_ENCRYPTION_KEY is not set, token encryption is disabled.');
             return Command::FAILURE;
         }
+        if (!$decrypt && !$this->tokenCrypt->isEnabled()) {
+            $output->writeln('Error: NEUCORE_TOKEN_ENCRYPTION_ENABLED is 0, token encryption is disabled.');
+            return Command::FAILURE;
+        }
 
-        $decrypt = (bool) $input->getOption('decrypt');
         $changed = 0;
         $skipped = 0;
         $empty = 0;
