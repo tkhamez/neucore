@@ -8,6 +8,7 @@
 
 dd mm yyyy
 
+- **New** Added `decrypt` argument to `encrypt-tokens` command.
 - **Fix**: The `encrypt-tokens` command counted empty ESI token fields as already encrypted.
   Empty fields (access and/or refresh token) are now counted and reported separately.
 - **Fix** Fixed a type in the output schema of the service tool.

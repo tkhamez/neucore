@@ -12,14 +12,15 @@ use Neucore\Repository\SystemVariableRepository;
 use Neucore\Service\TokenCrypt;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Encrypts all existing plain text ESI tokens in the database.
+ * Encrypts or decrypts all existing ESI tokens in the database.
  *
- * Already encrypted token fields are skipped and empty fields are counted separately,
- * so the command can be executed multiple times.
- * Requires NEUCORE_TOKEN_ENCRYPTION_KEY to be set.
+ * In encrypt mode, already encrypted token fields are skipped. In decrypt mode, plain text fields
+ * are skipped. Empty fields are counted separately, so the command can be executed multiple times.
+ * Requires NEUCORE_TOKEN_ENCRYPTION_KEY to be set. The --decrypt option stores tokens as plain text.
  */
 class EncryptTokens extends Command
 {
@@ -43,7 +44,13 @@ class EncryptTokens extends Command
     protected function configure(): void
     {
         $this->setName('encrypt-tokens')
-            ->setDescription('Encrypt all existing plain text ESI tokens in the database.');
+            ->setDescription('Encrypt or decrypt all existing ESI tokens in the database.')
+            ->addOption(
+                'decrypt',
+                null,
+                InputOption::VALUE_NONE,
+                'Decrypt encrypted tokens instead of encrypting plain text tokens.',
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -53,7 +60,8 @@ class EncryptTokens extends Command
             return Command::FAILURE;
         }
 
-        $encrypted = 0;
+        $decrypt = (bool) $input->getOption('decrypt');
+        $changed = 0;
         $skipped = 0;
         $empty = 0;
 
@@ -68,9 +76,9 @@ class EncryptTokens extends Command
                 $accessToken = $esiToken->getAccessToken();
                 if ($accessToken === '') {
                     $empty++;
-                } elseif (!$this->tokenCrypt->isEncrypted($accessToken)) {
-                    $esiToken->setAccessToken($this->tokenCrypt->encrypt($accessToken));
-                    $encrypted++;
+                } elseif ($this->tokenCrypt->isEncrypted($accessToken) === $decrypt) {
+                    $esiToken->setAccessToken($this->transformToken($accessToken, $decrypt));
+                    $changed++;
                 } else {
                     $skipped++;
                 }
@@ -78,9 +86,9 @@ class EncryptTokens extends Command
                 $refreshToken = $esiToken->getRefreshToken();
                 if ($refreshToken === '') {
                     $empty++;
-                } elseif (!$this->tokenCrypt->isEncrypted($refreshToken)) {
-                    $esiToken->setRefreshToken($this->tokenCrypt->encrypt($refreshToken));
-                    $encrypted++;
+                } elseif ($this->tokenCrypt->isEncrypted($refreshToken) === $decrypt) {
+                    $esiToken->setRefreshToken($this->transformToken($refreshToken, $decrypt));
+                    $changed++;
                 } else {
                     $skipped++;
                 }
@@ -91,17 +99,24 @@ class EncryptTokens extends Command
         }
 
         $output->writeln(sprintf(
-            'ESI token fields: %d encrypted, %d already encrypted, %d empty.',
-            $encrypted,
+            'ESI token fields: %d %s, %d %s, %d empty.',
+            $changed,
+            $decrypt ? 'decrypted' : 'encrypted',
             $skipped,
-            $empty
+            $decrypt ? 'already decrypted' : 'already encrypted',
+            $empty,
         ));
-        $output->writeln($this->encryptMailToken());
+        $output->writeln($this->processMailToken($decrypt));
 
         return Command::SUCCESS;
     }
 
-    private function encryptMailToken(): string
+    private function transformToken(string $token, bool $decrypt): string
+    {
+        return $decrypt ? $this->tokenCrypt->decrypt($token) : $this->tokenCrypt->encrypt($token);
+    }
+
+    private function processMailToken(bool $decrypt): string
     {
         $varToken = $this->sysVarRepo->find(SystemVariable::MAIL_TOKEN);
         $value = $varToken?->getValue();
@@ -117,19 +132,23 @@ class EncryptTokens extends Command
         $changed = false;
         foreach ([SystemVariable::TOKEN_ACCESS, SystemVariable::TOKEN_REFRESH] as $field) {
             $fieldValue = $values[$field] ?? null;
-            if (is_string($fieldValue) && $fieldValue !== '' && !$this->tokenCrypt->isEncrypted($fieldValue)) {
-                $values[$field] = $this->tokenCrypt->encrypt($fieldValue);
+            if (
+                is_string($fieldValue)
+                && $fieldValue !== ''
+                && $this->tokenCrypt->isEncrypted($fieldValue) === $decrypt
+            ) {
+                $values[$field] = $this->transformToken($fieldValue, $decrypt);
                 $changed = true;
             }
         }
 
         if (!$changed) {
-            return 'Mail token already encrypted.';
+            return $decrypt ? 'Mail token already decrypted.' : 'Mail token already encrypted.';
         }
 
         $varToken->setValue((string) json_encode($values));
         $this->em->flush();
 
-        return 'Mail token encrypted.';
+        return $decrypt ? 'Mail token decrypted.' : 'Mail token encrypted.';
     }
 }

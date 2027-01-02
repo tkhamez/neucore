@@ -84,7 +84,7 @@ class EncryptTokensTest extends TestCase
         self::assertSame(0, $exitCode);
         self::assertStringContainsString(
             'ESI token fields: 4 encrypted, 1 already encrypted, 3 empty.',
-            $tester->getDisplay()
+            $tester->getDisplay(),
         );
 
         $this->em->clear();
@@ -183,5 +183,124 @@ class EncryptTokensTest extends TestCase
         $tester->execute([]);
 
         self::assertStringContainsString('No mail token found.', $tester->getDisplay());
+    }
+
+    public function testExecute_DecryptsTokens(): void
+    {
+        $char1 = $this->helper->addCharacterMain('Name', 1);
+        $esiToken1 = $char1->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken1->setAccessToken($this->crypt->encrypt('at'));
+        $esiToken1->setRefreshToken($this->crypt->encrypt('rt'));
+
+        $char2 = $this->helper->addCharacterMain('Name2', 2);
+        $esiToken2 = $char2->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken2->setAccessToken('already'); // plain text, remains unchanged
+        $esiToken2->setRefreshToken($this->crypt->encrypt('rt'));
+
+        $char3 = $this->helper->addCharacterMain('Name3', 3);
+        $esiToken3 = $char3->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken3->setAccessToken('');
+        $esiToken3->setRefreshToken(''); // empty values stay empty
+
+        $char4 = $this->helper->addCharacterMain('Name4', 4);
+        $esiToken4 = $char4->getEsiToken(EveLogin::NAME_DEFAULT);
+        $esiToken4->setAccessToken(''); // only one field empty, refresh is encrypted
+        $esiToken4->setRefreshToken($this->crypt->encrypt('rt'));
+
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $exitCode = $tester->execute(['--decrypt' => true]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString(
+            'ESI token fields: 4 decrypted, 1 already decrypted, 3 empty.',
+            $tester->getDisplay(),
+        );
+
+        $this->em->clear();
+        $tokens = $this->repoFactory->getEsiTokenRepository()->findBy([], ['id' => 'ASC']);
+        self::assertCount(4, $tokens);
+
+        self::assertSame('at', $tokens[0]->getAccessToken());
+        self::assertSame('rt', $tokens[0]->getRefreshToken());
+
+        self::assertSame('already', $tokens[1]->getAccessToken()); // unchanged
+        self::assertSame('rt', $tokens[1]->getRefreshToken());
+
+        self::assertSame('', $tokens[2]->getAccessToken());
+        self::assertSame('', $tokens[2]->getRefreshToken());
+
+        self::assertSame('', $tokens[3]->getAccessToken()); // empty field stays empty
+        self::assertSame('rt', $tokens[3]->getRefreshToken());
+    }
+
+    public function testExecute_DecryptMailToken(): void
+    {
+        $varToken = new SystemVariable(SystemVariable::MAIL_TOKEN);
+        $varToken->setValue((string) json_encode([
+            'id' => 123,
+            'access' => $this->crypt->encrypt('access-token'),
+            'refresh' => $this->crypt->encrypt('refresh-token'),
+            'expires' => 1542546430,
+        ]));
+        $this->em->persist($varToken);
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $exitCode = $tester->execute(['--decrypt' => true]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('Mail token decrypted.', $tester->getDisplay());
+
+        $this->em->clear();
+        $actual = $this->repoFactory->getSystemVariableRepository()->find(SystemVariable::MAIL_TOKEN);
+        $values = json_decode($actual?->getValue() ?? '', true);
+        self::assertSame(123, $values['id']);
+        self::assertSame(1542546430, $values['expires']);
+        self::assertSame('access-token', $values['access']);
+        self::assertSame('refresh-token', $values['refresh']);
+    }
+
+    public function testExecute_DecryptMailTokenAlreadyDecrypted(): void
+    {
+        $varToken = new SystemVariable(SystemVariable::MAIL_TOKEN);
+        $varToken->setValue((string) json_encode([
+            'id' => 123,
+            'access' => 'access-token',
+            'refresh' => $this->crypt->encrypt('refresh-token'),
+            'expires' => 1542546430,
+        ]));
+        $this->em->persist($varToken);
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $tester->execute(['--decrypt' => true]);
+
+        self::assertStringContainsString('Mail token decrypted.', $tester->getDisplay());
+
+        $this->em->clear();
+        $actual = $this->repoFactory->getSystemVariableRepository()->find(SystemVariable::MAIL_TOKEN);
+        $values = json_decode($actual?->getValue() ?? '', true);
+        self::assertSame('access-token', $values['access']); // unchanged, not double decrypted
+        self::assertSame('refresh-token', $values['refresh']);
+    }
+
+    public function testExecute_DecryptMailTokenAlreadyDecryptedComplete(): void
+    {
+        $varToken = new SystemVariable(SystemVariable::MAIL_TOKEN);
+        $varToken->setValue((string) json_encode([
+            'id' => 123,
+            'access' => 'access-token',
+            'refresh' => 'refresh-token',
+            'expires' => 1542546430,
+        ]));
+        $this->em->persist($varToken);
+        $this->em->flush();
+
+        $tester = $this->getTester();
+        $tester->execute(['--decrypt' => true]);
+
+        self::assertStringContainsString('Mail token already decrypted.', $tester->getDisplay());
     }
 }
