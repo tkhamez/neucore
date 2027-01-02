@@ -34,6 +34,7 @@ services:
     tty: true
     stop_grace_period: 2s
     volumes: [".:/app"]
+    #user: "1000:1000"
     environment:
       BACKEND_HOST: http://localhost:8080
     ports: ["127.0.0.1:5173:5173"]
@@ -54,6 +55,7 @@ services:
         ".:/app",
         #"/path/to/plugin:/plugins/plugin-name",
     ]
+    #user: "1000:1000"
     environment:
       PHP_IDE_CONFIG: serverName=docker # for PhpStorm
     working_dir: /app/backend
