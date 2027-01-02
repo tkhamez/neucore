@@ -4,12 +4,12 @@
 - [2.0.0](#200)
 - [1.0.0](#100)
 
-## next
+## 3.7.1
 
-dd mm yyyy
+2 Jan 2027
 
-- **New** Added `decrypt` argument to `encrypt-tokens` command.
 - **New** Added `NEUCORE_TOKEN_ENCRYPTION_ENABLED` to control encryption of new tokens independently
+- **New** Added `decrypt` argument to `encrypt-tokens` command.
   of the key. Set it to `0` while decrypting to prevent new tokens from being encrypted.
 - **Fix**: The `encrypt-tokens` command counted empty ESI token fields as already encrypted.
   Empty fields (access and/or refresh token) are now counted and reported separately.
